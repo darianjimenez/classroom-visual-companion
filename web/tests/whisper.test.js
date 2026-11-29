@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { cleanText, FRAME, RATE, Resampler, Segmenter } from "../src/app/whisper/segmenter.ts"
-import { lessonWords, whisperHint } from "../src/app/whisper/hint.ts"
+import { scriptHint, talkHint } from "../src/app/whisper/hint.ts"
 import { loadEngine } from "./engine.js"
 
 // a stand-in for a voice: a tone loud enough to count as talking, and a quiet hiss for the room
@@ -76,11 +76,13 @@ test("the cutter takes any detector's word for what is speech", () => {
   assert.equal(seg.talking, false)
 })
 
-test("the hint is the lesson's own words: names and long words, each once", () => {
-  const words = lessonWords("A Punnett square helps us predict traits. Gregor Mendel grew peas, and the Punnett square shows why. Because it's important.")
-  assert.deepEqual(words, ["Punnett", "square", "predict", "traits", "Gregor", "Mendel"])
-  assert.equal(whisperHint(["Punnett", "Mendel"], "We grew peas."), "Punnett, Mendel. We grew peas.")
-  assert.equal(whisperHint([], ""), "")
+test("the hint is ordinary text: the script around the teacher's place, or what was just said", () => {
+  const script = ["One.", "Two.", "A Punnett square.", "Four.", "Five."]
+  assert.equal(scriptHint(script, 0), "One. Two.")
+  assert.equal(scriptHint(script, 2), "Two. A Punnett square. Four.")
+  assert.equal(scriptHint(script, 4), "Four. Five.")
+  // words Whisper wasn't sure of stay out, so a mishearing isn't repeated
+  assert.equal(talkHint(["Beast visit flowers.", "They drink nectar."], (w) => w === "Beast"), "visit flowers. They drink nectar.")
 })
 
 test("a word the recogniser wasn't sure of gets no picture", async () => {

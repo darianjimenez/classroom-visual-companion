@@ -4,7 +4,7 @@ import { hideRecap, setBoardHeading, updateDots, updateProgress } from "./board.
 import { E, get, set } from "./core.ts"
 import { finished, loadScript, needsReload, pause, stepCore } from "./playback.ts"
 import { rt } from "./runtime.ts"
-import { lessonWords, whisperHint } from "../whisper/hint.ts"
+import { scriptHint, talkHint } from "../whisper/hint.ts"
 import { WhisperRecognizer } from "../whisper/recognizer.ts"
 import { ON_DEVICE, recognizerFor, voiceBlurb, type RecognizerClass } from "./speech.ts"
 import { flushPending, setLive, voicePhrase } from "./talk.ts"
@@ -52,15 +52,13 @@ function followWord(w: string) {
  * words it got right scored higher */
 const DOUBT = 0.4
 function hint(): string {
-  // reading aloud: the script's words around where the teacher is, and the sentence just read
+  // reading aloud: the script around where the teacher is
   if (rt.follow.on && rt.sentences.length) {
     const cur = rt.idx < rt.words.length ? rt.wordMap[rt.idx].s : rt.sentences.length - 1
-    const near = rt.sentences.slice(Math.max(0, cur - 1), cur + 4).map((s) => s.text).join(" ")
-    return whisperHint(lessonWords(near), cur > 0 ? rt.sentences[cur - 1].text : "")
+    return scriptHint(rt.sentences.map((s) => s.text), cur)
   }
-  // Just talk: the talk's own words so far (the ones heard clearly), and the last thing said
-  const said = rt.transcript.slice(-12).join(" ").split(/\s+/).filter((w) => !rt.doubt[E.normalize(w)]).join(" ")
-  return whisperHint(lessonWords(said, 30), rt.transcript.slice(-1).join(" "))
+  // Just talk: what was said just before
+  return talkHint(rt.transcript.slice(-6), (w) => !!rt.doubt[E.normalize(w)])
 }
 
 // ---------- the recogniser ----------

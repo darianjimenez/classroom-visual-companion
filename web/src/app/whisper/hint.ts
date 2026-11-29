@@ -1,24 +1,15 @@
-// What Whisper is told to expect. Reading a script aloud, that's the lesson's own words (Punnett, Pangaea, photosynthesis),
-// which it would otherwise hear as everyday ones; in Just talk, what was said just before.
+// What Whisper is told came just before. It copies the hint's wording and style, so the hint is always ordinary text: never a
+// list of words, or it starts writing "Gregor, Mendel, studied".
 
-// long words every lesson uses, which tell Whisper nothing
-const COMMON = new Set(("because before another between without something everything important remember different " +
-  "together usually really little people always called really through around school students everyone sometimes").split(" "))
-
-/** the distinctive words of a script, in order: names, and words of six letters or more */
-export function lessonWords(text: string, max = 40): string[] {
-  const seen = new Set<string>(), out: string[] = []
-  for (const raw of String(text).split(/\s+/)) {
-    const w = raw.replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, "").replace(/'s$/, "")
-    const k = w.toLowerCase()
-    if (!w || seen.has(k) || COMMON.has(k)) continue
-    if (w.length >= 6 || (/^[A-Z]/.test(w) && w.length >= 3 && k !== "the")) { seen.add(k); out.push(w) }
-    if (out.length >= max) break
-  }
-  return out
+/** Reading a script aloud: the sentence just read, this one and the next, as written. It fixes the names Whisper would hear as
+ * everyday words ("Upon its square" is "A Punnett square" again), and in tests it didn't put script words into an aside the
+ * teacher made, or into a cough. Follow-along only uses the words to keep its place, so a wrong guess can't draw a picture. */
+export function scriptHint(sentences: string[], cur: number): string {
+  return sentences.slice(Math.max(0, cur - 1), cur + 2).join(" ")
 }
 
-/** Whisper reads the hint as text that came before; a list of the lesson's words, then what was just said */
-export function whisperHint(lesson: string[], before: string): string {
-  return [lesson.length ? lesson.join(", ") + "." : "", before].filter(Boolean).join(" ")
+/** Just talk: the last things said, about 60 words, leaving out words Whisper wasn't sure of */
+export function talkHint(said: string[], unsure: (word: string) => boolean): string {
+  const words = said.join(" ").split(/\s+/).filter((w) => w && !unsure(w))
+  return words.slice(-60).join(" ")
 }
