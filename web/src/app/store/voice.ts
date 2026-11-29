@@ -1,9 +1,10 @@
 // The microphone: the browser's speech recogniser, and following along when the teacher reads the script aloud.
 import { toast } from "sonner"
 import { hideRecap, setBoardHeading, updateDots, updateProgress } from "./board.ts"
-import { get, set } from "./core.ts"
+import { E, get, set } from "./core.ts"
 import { finished, loadScript, needsReload, pause, stepCore } from "./playback.ts"
 import { rt } from "./runtime.ts"
+import { lessonWords, whisperHint } from "../whisper/hint.ts"
 import { WhisperRecognizer } from "../whisper/recognizer.ts"
 import { ON_DEVICE, recognizerFor, voiceBlurb, type RecognizerClass } from "./speech.ts"
 import { flushPending, setLive, voicePhrase } from "./talk.ts"
@@ -46,13 +47,32 @@ function followWord(w: string) {
   }
 }
 
+// ---------- what Whisper should expect, and words it wasn't sure of ----------
+/** below this, Whisper is guessing: in tests "Peace" for "Bees" scored 0.25 and "Upon its" for "Punnett" 0.16, while 99% of
+ * words it got right scored higher */
+const DOUBT = 0.4
+function hint(): string {
+  // reading aloud: the script's words around where the teacher is, and the sentence just read
+  if (rt.follow.on && rt.sentences.length) {
+    const cur = rt.idx < rt.words.length ? rt.wordMap[rt.idx].s : rt.sentences.length - 1
+    const near = rt.sentences.slice(Math.max(0, cur - 1), cur + 4).map((s) => s.text).join(" ")
+    return whisperHint(lessonWords(near), cur > 0 ? rt.sentences[cur - 1].text : "")
+  }
+  // Just talk: the talk's own words so far (the ones heard clearly), and the last thing said
+  const said = rt.transcript.slice(-12).join(" ").split(/\s+/).filter((w) => !rt.doubt[E.normalize(w)]).join(" ")
+  return whisperHint(lessonWords(said, 30), rt.transcript.slice(-1).join(" "))
+}
+
 // ---------- the recogniser ----------
 function makeRecognizer(Rec: RecognizerClass) {
   const r = new Rec()
   r.continuous = true; r.interimResults = true; r.lang = "en-US"
-  if (r instanceof WhisperRecognizer) r.accurate = get().prefs.accurateVoice
+  if (r instanceof WhisperRecognizer) { r.accurate = get().prefs.accurateVoice; r.hint = hint; r.onlog = logVoice }
   r.onstatus = (msg) => {
-    logVoice(msg); setVoice({ status: msg })
+    // download progress arrives many times a second: the log keeps only news
+    if (msg === get().voice.status) return
+    if (!/^Downloading/.test(msg)) logVoice(msg)
+    setVoice({ status: msg })
     if (get().talk) setLive(msg)
   }
   r.onstart = () => logVoice(r instanceof WhisperRecognizer ? "on-device recognizer (Whisper) started" : "recognizer started")
@@ -65,14 +85,15 @@ function makeRecognizer(Rec: RecognizerClass) {
     let interim = ""
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript, fin = e.results[i].isFinal
-      if (fin) logVoice('final: "' + t.trim() + '"')
+      const unsure = (e.results[i][0].words || []).filter((x) => x.p < DOUBT).map((x) => x.w)
+      if (fin) logVoice('final: "' + t.trim() + '"' + (unsure.length ? " (unsure: " + unsure.join(", ") + ")" : ""))
       if (rt.follow.on) {
         // use words as they're heard (not just after pauses); hold back the last interim word, it may still change
         const ws = t.split(/\s+/).map(normWord).filter(Boolean), done = rt.follow.processed[i] || 0
         const upto = fin ? ws.length : Math.max(done, ws.length - 1)
         for (let k = done; k < upto; k++) followWord(ws[k])
         rt.follow.processed[i] = Math.max(done, upto)
-      } else if (fin) voicePhrase(t)
+      } else if (fin) voicePhrase(t, unsure)
       if (!fin) interim += t
     }
     setVoice({ interim: interim ? "hearing: " + interim : "" })

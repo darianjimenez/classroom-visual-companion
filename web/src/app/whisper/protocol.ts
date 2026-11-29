@@ -1,3 +1,6 @@
+import type { SegmentEvent } from "./segmenter.ts"
+import type { HeardWord } from "./transcribe.ts"
+
 // What the app and the Whisper worker say to each other, and which model a device gets.
 export type WhisperModel = {
   id: string
@@ -17,10 +20,14 @@ export const MODELS = {
 
 export type ToWorker =
   | { type: "load"; model: WhisperModel }
-  | { type: "run"; id: number; audio: Float32Array; final: boolean }
+  | { type: "run"; id: number; audio: Float32Array; final: boolean; hint: string }
 
 export type FromWorker =
   | { type: "progress"; loaded: number; total: number }
   | { type: "ready"; model: WhisperModel; ms: number }
-  | { type: "result"; id: number; text: string; final: boolean; ms: number }
+  | { type: "result"; id: number; text: string; words: HeardWord[]; final: boolean; ms: number }
   | { type: "error"; message: string }
+
+// the speech detector's worker: microphone audio in (16 kHz), sentences out
+export type ToVad = { type: "audio"; samples: Float32Array } | { type: "reset" }
+export type FromVad = { type: "events"; events: SegmentEvent[] } | { type: "detector"; silero: boolean; error?: string }

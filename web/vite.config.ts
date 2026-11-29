@@ -19,12 +19,13 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,woff2,json}"],
         // about 1,500 symbol pictures and the diagram files: each is cached the first time a lesson shows it, not all at install
         // (the small table of which word shows which symbol, symbols/index.json, is cached at install)
-        globIgnores: ["symbols/*.svg", "diagrams/**"],
+        // on-device voice (the workers, below) is fetched by the people who use it, not by everyone at install
+        globIgnores: ["symbols/*.svg", "diagrams/**", "assets/*worker-*.js"],
         runtimeCaching: [
           { urlPattern: /\/(symbols|diagrams)\/[^/]+\.svg$/, handler: "CacheFirst", options: { cacheName: "pictures", expiration: { maxEntries: 3000 } } },
-          // on-device voice: the speech engine (27 MB) is fetched the first time someone uses it, then kept for offline use.
-          // The Whisper model itself is kept by transformers.js in its own cache.
-          { urlPattern: /\.wasm$/, handler: "CacheFirst", options: { cacheName: "speech", expiration: { maxEntries: 4 } } },
+          // on-device voice: its two workers and the speech engine (27 MB) are fetched the first time someone uses it, then kept
+          // for offline use. The Whisper and Silero models themselves are kept by transformers.js in its own cache.
+          { urlPattern: /(\.wasm|worker-[^/]+\.js)$/, handler: "CacheFirst", options: { cacheName: "speech", expiration: { maxEntries: 8 } } },
         ],
         // the OpenMoji picture bundle is about 5 MB
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

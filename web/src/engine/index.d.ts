@@ -50,7 +50,11 @@ export interface PlanItem {
 export type Extra = Record<string, string>
 
 /** What live talk carries from one phrase to the next. */
-export interface TalkContext { words: string[]; subject: SceneItem | null; next: string[] }
+export interface TalkContext {
+  words: string[]; subject: SceneItem | null; next: string[]
+  /** words the speech recogniser wasn't sure of: they get no picture */
+  doubt?: string[]
+}
 
 /** The symbol table in public/symbols/index.json. */
 export interface SymbolTable { words: Record<string, string>; phrases: Record<string, string>; minor?: string[]; override?: string[] }

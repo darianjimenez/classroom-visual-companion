@@ -1,7 +1,9 @@
 // On-device voice: how the microphone's audio is cut into sentences for Whisper, and what's thrown away from what it hears.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { cleanText, RATE, Resampler, Segmenter } from "../src/app/whisper/segmenter.ts"
+import { cleanText, FRAME, RATE, Resampler, Segmenter } from "../src/app/whisper/segmenter.ts"
+import { lessonWords, whisperHint } from "../src/app/whisper/hint.ts"
+import { loadEngine } from "./engine.js"
 
 // a stand-in for a voice: a tone loud enough to count as talking, and a quiet hiss for the room
 const ms = (n) => Math.round(RATE * n / 1000)
@@ -63,4 +65,33 @@ test("what Whisper says to silence is dropped; real words are kept", () => {
   assert.equal(cleanText(" (upbeat music) ", 3000), "")
   assert.equal(cleanText(" Thank you.", 4000), "Thank you.")
   assert.equal(cleanText(" Plants need sunlight [inaudible] and water.", 3000), "Plants need sunlight and water.")
+})
+
+test("the cutter takes any detector's word for what is speech", () => {
+  const seg = new Segmenter(), f = new Float32Array(FRAME)
+  const said = (on, n) => Array.from({ length: n }, () => seg.frame(f, on)).flat()
+  // even silent frames count as talking if the detector says so (Silero hears quiet voices that loudness misses)
+  const ev = [...said(false, 10), ...said(true, 40), ...said(false, 30)]
+  assert.equal(ev.filter((e) => e.type === "final").length, 1)
+  assert.equal(seg.talking, false)
+})
+
+test("the hint is the lesson's own words: names and long words, each once", () => {
+  const words = lessonWords("A Punnett square helps us predict traits. Gregor Mendel grew peas, and the Punnett square shows why. Because it's important.")
+  assert.deepEqual(words, ["Punnett", "square", "predict", "traits", "Gregor", "Mendel"])
+  assert.equal(whisperHint(["Punnett", "Mendel"], "We grew peas."), "Punnett, Mendel. We grew peas.")
+  assert.equal(whisperHint([], ""), "")
+})
+
+test("a word the recogniser wasn't sure of gets no picture", async () => {
+  const { E } = loadEngine()
+  const ctx = (doubt) => ({ words: [], subject: null, next: [], doubt })
+  const keys = (sc) => E.sceneKeys(sc).join(" ")
+  // "Peace visit flowers": a dove for a misheard "bees" is worse than no picture
+  assert.match(keys(E.analyze("Peace visit flowers to drink nectar.", {}, ctx([]))), /dove/)
+  const unsure = keys(E.analyze("Peace visit flowers to drink nectar.", {}, ctx(["peace"])))
+  assert.doesNotMatch(unsure, /dove/)
+  assert.match(unsure, /flower/)
+  // nor does a phrase with a doubtful word in it
+  assert.doesNotMatch(keys(E.analyze("We read about the power plant.", {}, ctx(["plant"]))), /factory/)
 })

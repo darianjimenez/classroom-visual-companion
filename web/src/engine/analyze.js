@@ -114,10 +114,12 @@ function analyze(text, extra, context){
   if (dsc) return dsc;
   if (negated(text)) return emptyScene();
   var cues = norm.concat(context && context.words || [], context && context.next || []), names = spokenNames(raw, norm);
+  // words the speech recogniser wasn't sure of ("Peace visit flowers"): no picture is better than a wrong one
+  var doubt = toSet(context && context.doubt || []);
   var concepts = [], rels = [];
   for (i = 0; i < n; i++){
     var w = norm[i];
-    if (w === "into") continue;
+    if (w === "into" || doubt[w]) continue;
     // before the phrases, which would read "make up" as cosmetics
     // "was made up of city-states" (the whole holds its parts); "cells make up tissues" (the other way round)
     if (/^(make|makes|made|making)$/.test(w) && norm[i + 1] === "up" && !/^(on|wear|wears|wearing|wore|her|his|some|of|the)$/.test(norm[i - 1] || "")){
@@ -129,7 +131,7 @@ function analyze(text, extra, context){
     // a phrase that means one thing ("american football", "cell phone") is one picture, or none
     var ph = phraseAt(norm, i);
     if (ph){
-      if (ph.c) concepts.push({ i: i, icon: ph.c.icon, emoji: ph.c.emoji, sym: ph.c.sym, key: ph.c.key, label: raw.slice(i, i + ph.len).map(labelOf).join(" "), weak: false });
+      if (ph.c && !norm.slice(i, i + ph.len).some(function(x){ return doubt[x]; })) concepts.push({ i: i, icon: ph.c.icon, emoji: ph.c.emoji, sym: ph.c.sym, key: ph.c.key, label: raw.slice(i, i + ph.len).map(labelOf).join(" "), weak: false });
       i += ph.len - 1;
       continue;
     }

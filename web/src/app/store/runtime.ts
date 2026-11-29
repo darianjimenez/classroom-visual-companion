@@ -23,6 +23,8 @@ export const rt = {
   liveQueue: [] as Scene[], liveTimer: undefined as Timer | undefined, lastLiveAt: 0, voiceSeq: 0,
   transcript: [] as string[], talkCtx: { words: [] as string[], subject: null as SceneItem | null },
   pending: "", pendingTimer: undefined as Timer | undefined,
+  /** words the recogniser wasn't sure of, and until when that counts: they get no picture */
+  doubt: {} as Record<string, number>,
   // Claude
   aiPlan: null as { script: string; scenes: (PlanItem | null)[] } | null,
   sample: null as Sample | null, planning: null as AbortController | null,

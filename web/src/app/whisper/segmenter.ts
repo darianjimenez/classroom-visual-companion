@@ -1,7 +1,8 @@
 // Turns the microphone's stream into sentences for Whisper: brings the audio down to 16,000 samples a second, finds where
 // the teacher is talking, and cuts at the pauses. Whisper works on whole stretches of audio, so this decides what it hears.
 export const RATE = 16000
-const FRAME = 480 // 30 ms
+/** 32 ms: the window Silero reads */
+export const FRAME = 512
 const MS = FRAME / RATE * 1000
 
 /** box-filter resampling: plenty for speech, and cheap enough to run on every buffer */
@@ -38,21 +39,46 @@ export const SEGMENT = {
   interimMs: 1000,
 }
 
-export class Segmenter {
-  private frame = new Float32Array(FRAME); private fn = 0
+/** cuts a stream into the 32 ms frames the speech detectors read */
+export class Framer {
+  private f = new Float32Array(FRAME); private n = 0
+  push(x: Float32Array): Float32Array[] {
+    const out: Float32Array[] = []
+    for (let i = 0; i < x.length; i++) {
+      this.f[this.n++] = x[i]
+      if (this.n === FRAME) { out.push(this.f); this.f = new Float32Array(FRAME); this.n = 0 }
+    }
+    return out
+  }
+}
+export function rms(f: Float32Array) {
+  let s = 0
+  for (let i = 0; i < f.length; i++) s += f[i] * f[i]
+  return Math.sqrt(s / f.length)
+}
+/** The simple detector: louder than the room. Used until the Silero model has loaded, or if it can't. Chairs, clicks and
+ * the heating count as talking to it. */
+export class Loudness {
   private floor = 0.002
-  private loud = 0 // loud frames in a row, before speech is counted as started
+  speech(f: Float32Array, talking: boolean) {
+    const r = rms(f), loud = r > Math.max(0.005, this.floor * 2.5)
+    // the room's own noise level, followed while nobody is talking
+    if (!talking && !loud) this.floor = Math.max(0.0005, this.floor * 0.95 + r * 0.05)
+    return loud
+  }
+}
+
+export class Segmenter {
+  private framer = new Framer(); private loudness = new Loudness()
+  private loud = 0 // speech frames in a row, before talking is counted as started
   private pre: Float32Array[] = []
   private seg: Float32Array[] = []; private levels: number[] = []
   private inSpeech = false; private quietMs = 0; private speechMs = 0; private sinceInterim = 0
 
+  get talking() { return this.inSpeech }
+  /** audio, with loudness deciding what is speech */
   push(x: Float32Array): SegmentEvent[] {
-    const ev: SegmentEvent[] = []
-    for (let i = 0; i < x.length; i++) {
-      this.frame[this.fn++] = x[i]
-      if (this.fn === FRAME) { this.onFrame(this.frame, ev); this.frame = new Float32Array(FRAME); this.fn = 0 }
-    }
-    return ev
+    return this.framer.push(x).flatMap((f) => this.frame(f, this.loudness.speech(f, this.inSpeech)))
   }
   /** the end of listening: whatever was being said */
   flush(): SegmentEvent | null {
@@ -61,32 +87,27 @@ export class Segmenter {
   }
   private reset() { this.seg = []; this.levels = []; this.inSpeech = false; this.quietMs = 0; this.speechMs = 0; this.sinceInterim = 0 }
 
-  private onFrame(f: Float32Array, ev: SegmentEvent[]) {
-    let s = 0
-    for (let i = 0; i < f.length; i++) s += f[i] * f[i]
-    const rms = Math.sqrt(s / f.length)
-    const loud = rms > Math.max(0.005, this.floor * 2.5)
+  /** one frame, and whether a detector heard speech in it */
+  frame(f: Float32Array, speech: boolean): SegmentEvent[] {
+    const ev: SegmentEvent[] = [], level = rms(f)
     if (!this.inSpeech) {
-      // the room's own noise level, followed while nobody is talking
-      if (!loud) this.floor = Math.max(0.0005, this.floor * 0.95 + rms * 0.05)
-      this.pre.push(f)
-      if (this.pre.length > SEGMENT.preRollMs / MS) this.pre.shift()
-      this.loud = loud ? this.loud + 1 : 0
+      this.pre.push(f); this.levels.push(level)
+      if (this.pre.length > SEGMENT.preRollMs / MS) { this.pre.shift(); this.levels.shift() }
+      this.loud = speech ? this.loud + 1 : 0
       if (this.loud >= 2) {
         this.inSpeech = true; this.seg = this.pre; this.pre = []
-        this.levels = this.seg.map(() => 0); this.levels[this.levels.length - 1] = rms
         this.speechMs = 2 * MS; this.quietMs = 0; this.sinceInterim = 0
         ev.push({ type: "speech" })
       }
-      return
+      return ev
     }
-    this.seg.push(f); this.levels.push(rms)
-    if (loud) { this.speechMs += MS; this.quietMs = 0 } else this.quietMs += MS
+    this.seg.push(f); this.levels.push(level)
+    if (speech) { this.speechMs += MS; this.quietMs = 0 } else this.quietMs += MS
     this.sinceInterim += MS
     if (this.quietMs >= SEGMENT.endSilenceMs) {
       if (this.speechMs >= SEGMENT.minSpeechMs) ev.push({ type: "final", audio: join(this.seg), speechMs: this.speechMs })
       this.reset(); this.loud = 0
-      return
+      return ev
     }
     if (this.seg.length * MS >= SEGMENT.maxMs) {
       // no pause: cut at the quietest frame of the last 3 seconds and carry the rest on
@@ -96,9 +117,10 @@ export class Segmenter {
       ev.push({ type: "final", audio: join(this.seg.slice(0, cut)), speechMs: this.speechMs })
       this.seg = this.seg.slice(cut); this.levels = this.levels.slice(cut)
       this.speechMs = this.seg.length * MS; this.sinceInterim = 0
-      return
+      return ev
     }
     if (this.sinceInterim >= SEGMENT.interimMs) { this.sinceInterim = 0; ev.push({ type: "interim", audio: join(this.seg) }) }
+    return ev
   }
 }
 

@@ -34,11 +34,12 @@ function flushLive() { clearTimeout(rt.liveTimer); while (rt.liveQueue.length) s
 // next: the words said just after this phrase. Live talk waits for them, so "it" and "they", and what a word means, can settle.
 function phraseScene(text: string, next: string[]): "none" | "same" | "words" | "shown" {
   if (get().talk) rt.transcript.push(text)
-  const words = text.split(/\s+/).filter(Boolean)
-  let sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: next || [] })
+  const words = text.split(/\s+/).filter(Boolean), now = Date.now()
+  const doubt = words.map(E.normalize).filter((w) => rt.doubt[w] > now)
+  let sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: next || [], doubt })
   if (!sc.show) sc = E.wordScene(text, { live: true })
   const hl = E.highlightAts(sc)
-  words.forEach((w, k) => tick(w, hl[k]))
+  words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
   if (!sc.show) return "none"
   if (sc.subjects && sc.subjects.length) rt.talkCtx.subject = sc.subjects[0]
@@ -79,9 +80,11 @@ function drawPhrase(raw: string, nextText: string) {
 // one idea ("we're learning about American" … "football"), the two halves are joined; otherwise the next phrase becomes
 // context for this one. A little later on screen, but far fewer wrong pictures.
 const LOOKAHEAD_MS = 1200
-export function voicePhrase(raw: string) {
+export function voicePhrase(raw: string, unsure: string[] = []) {
   let text = String(raw).trim()
   if (!text) return
+  const until = Date.now() + 30000
+  unsure.forEach((w) => { const k = E.normalize(w); if (k) rt.doubt[k] = until })
   clearTimeout(rt.pendingTimer)
   if (rt.pending && E.dangling(rt.pending)) text = rt.pending + " " + text
   else if (rt.pending) drawPhrase(rt.pending, text)

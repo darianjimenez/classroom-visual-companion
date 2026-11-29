@@ -1,8 +1,9 @@
 // Speech recognition on the device, with Whisper, for browsers without Chrome's speech service (Safari, Firefox, Brave) or
 // for teachers who'd rather the audio stayed in the room. It looks like the browser's own recogniser to the rest of the app.
 import type { Recognizer, SpeechResults } from "../store/speech.ts"
-import { MODELS, type FromWorker, type WhisperModel } from "./protocol.ts"
-import { cleanText, Resampler, Segmenter, type SegmentEvent } from "./segmenter.ts"
+import { MODELS, type FromVad, type FromWorker, type ToVad, type WhisperModel } from "./protocol.ts"
+import { cleanText, Resampler, type SegmentEvent } from "./segmenter.ts"
+import type { HeardWord } from "./transcribe.ts"
 
 type Nav = Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }
 
@@ -36,10 +37,21 @@ function ensureWorker(model: WhisperModel) {
   W.worker.onerror = (e) => { W.to?.({ type: "error", message: e.message || "the speech worker stopped" }); W.worker?.terminate(); W.worker = null; W.model = null }
   W.worker.postMessage({ type: "load", model })
 }
-function run(id: number, audio: Float32Array, final: boolean) {
+function run(id: number, audio: Float32Array, final: boolean, hint: string) {
   W.busy++
-  W.worker?.postMessage({ type: "run", id, audio, final }, [audio.buffer])
+  W.worker?.postMessage({ type: "run", id, audio, final, hint }, [audio.buffer])
 }
+
+// ---------- the speech detector's worker, also kept between sessions ----------
+const V: { worker: Worker | null; silero: boolean; to: ((m: FromVad) => void) | null } = { worker: null, silero: false, to: null }
+function vadWorker() {
+  if (!V.worker) {
+    V.worker = new Worker(new URL("./vad-worker.ts", import.meta.url), { type: "module" })
+    V.worker.onmessage = (e: MessageEvent<FromVad>) => { if (e.data.type === "detector") V.silero = e.data.silero; V.to?.(e.data) }
+  }
+  return V.worker
+}
+const toVad = (m: ToVad, transfer: Transferable[] = []) => vadWorker().postMessage(m, transfer)
 
 // the AudioWorklet that hands the microphone's samples over, about 20 times a second
 const TAP = `class Tap extends AudioWorkletProcessor {
@@ -66,13 +78,16 @@ export class WhisperRecognizer implements Recognizer {
   onend: (() => void) | null = null
   /** download progress and other news for the status line */
   onstatus: ((msg: string) => void) | null = null
+  /** the words to expect: asked for each time, since the place in the lesson moves */
+  hint: () => string = () => ""
+  /** notes for Settings → Voice diagnostics */
+  onlog: ((msg: string) => void) | null = null
 
   private on = false
   private stream: MediaStream | null = null
   private ctx: AudioContext | null = null
-  private seg = new Segmenter()
   private seq = 0
-  private results: { isFinal: boolean; 0: { transcript: string } }[] = []
+  private results: { isFinal: boolean; 0: { transcript: string; words: HeardWord[] } }[] = []
   private speechMs: Record<number, number> = {}
 
   start() {
@@ -88,6 +103,7 @@ export class WhisperRecognizer implements Recognizer {
     if (!this.on) return
     this.on = false
     if (W.to === this.hear) W.to = null
+    if (V.to === this.detected) { V.to = null; toVad({ type: "reset" }) }
     this.stream?.getTracks().forEach((t) => t.stop())
     this.ctx?.close().catch(() => {})
     this.stream = null; this.ctx = null
@@ -100,6 +116,8 @@ export class WhisperRecognizer implements Recognizer {
     const model = await chooseModel(this.accurate)
     W.to = this.hear
     ensureWorker(model)
+    V.to = this.detected
+    toVad({ type: "reset" })
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
     if (!this.on) { stream.getTracks().forEach((t) => t.stop()); return }
     this.stream = stream
@@ -112,7 +130,12 @@ export class WhisperRecognizer implements Recognizer {
     mute.gain.value = 0
     src.connect(tap); tap.connect(mute); mute.connect(ctx.destination)
     const rs = new Resampler(ctx.sampleRate)
-    tap.port.onmessage = (e: MessageEvent<Float32Array>) => { if (this.on) this.feed(this.seg.push(rs.push(e.data))) }
+    tap.port.onmessage = (e: MessageEvent<Float32Array>) => {
+      if (!this.on) return
+      const x = rs.push(e.data)
+      toVad({ type: "audio", samples: x }, [x.buffer])
+    }
+    this.onlog?.(V.silero ? "speech detector: Silero" : "speech detector: loudness, until Silero has loaded")
     this.onaudiostart?.()
     this.onstatus?.(W.ready ? "Listening on this device. Say a few sentences out loud."
       : "Getting the speech model ready (" + model.mb + " MB the first time; after that it works offline)…")
@@ -123,12 +146,17 @@ export class WhisperRecognizer implements Recognizer {
       if (e.type === "speech") this.onspeechstart?.()
       // until the model is ready, what's said is let go rather than drawn minutes late
       else if (!W.ready) continue
-      else if (e.type === "interim") { if (W.busy === 0) run(this.seq, e.audio, false) }
-      else { this.speechMs[this.seq] = e.speechMs; run(this.seq++, e.audio, true) }
+      else if (e.type === "interim") { if (W.busy === 0) run(this.seq, e.audio, false, this.hint()) }
+      else { this.speechMs[this.seq] = e.speechMs; run(this.seq++, e.audio, true, this.hint()) }
     }
   }
 
-  // arrow function: it is handed to the worker as its listener
+  // arrow functions: they are handed to the workers as their listeners
+  private detected = (m: FromVad) => {
+    if (!this.on) return
+    if (m.type === "detector") this.onlog?.(m.silero ? "speech detector: Silero loaded" : "Silero couldn't load (" + m.error + "); listening by loudness")
+    else this.feed(m.events)
+  }
   private hear = (m: FromWorker) => {
     if (!this.on) return
     if (m.type === "progress") { if (m.total) this.onstatus?.("Downloading the speech model: " + mb(m.loaded) + " of " + mb(m.total) + " MB. This happens once.") }
@@ -139,7 +167,8 @@ export class WhisperRecognizer implements Recognizer {
       if (this.results[k]?.isFinal) return
       const text = cleanText(m.text, m.final ? this.speechMs[k] ?? 0 : 9999)
       if (!m.final && !text) return
-      this.results[k] = { isFinal: m.final, 0: { transcript: text } }
+      const words = text ? m.words.filter((x) => /[A-Za-z0-9]/.test(x.w) && !/^[[(*♪]/.test(x.w)) : []
+      this.results[k] = { isFinal: m.final, 0: { transcript: text, words } }
       this.onresult?.({ resultIndex: k, results: this.results as unknown as SpeechResults })
     }
   }

@@ -89,7 +89,7 @@ export function clearBoard() {
   rt.active = null; rt.frameCount = 0
   rt.shownKeys = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
   clearTimeout(rt.liveTimer); rt.liveQueue = []; rt.lastLiveAt = 0
-  clearTimeout(rt.pendingTimer); rt.pending = ""
+  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.doubt = {}
   set({ frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "", recapOpen: false })
   showEmpty()
   updatePace()
@@ -135,9 +135,9 @@ export const toggleRecap = () => (get().recapOpen ? hideRecap() : showRecap())
 
 // ---------- the spoken-word line ----------
 let tickSeq = 0
-export function tick(raw: string, hit?: boolean) {
+export function tick(raw: string, hit?: boolean, misheard?: boolean) {
   set((s) => {
-    const t = s.ticker.concat({ t: raw, hit: !!hit, unsure: E.isUnsure(raw, s.extra), id: ++tickSeq })
+    const t = s.ticker.concat({ t: raw, hit: !!hit, unsure: !!misheard || E.isUnsure(raw, s.extra), id: ++tickSeq })
     return { ticker: t.slice(-18) }
   })
 }

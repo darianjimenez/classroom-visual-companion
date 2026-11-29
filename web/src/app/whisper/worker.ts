@@ -2,6 +2,7 @@
 // first time and kept in the browser's cache after that; the audio never leaves the device.
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline, type ProgressInfo } from "@huggingface/transformers"
 import type { FromWorker, ToWorker, WhisperModel } from "./protocol.ts"
+import { transcribe } from "./transcribe.ts"
 
 env.allowLocalModels = false
 
@@ -28,15 +29,14 @@ function load(model: WhisperModel) {
 self.onmessage = async (e: MessageEvent<ToWorker>) => {
   const m = e.data
   if (m.type === "load") { load(m.model).catch(() => {}); return }
-  if (!asr) { post({ type: "result", id: m.id, text: "", final: m.final, ms: 0 }); return }
+  if (!asr) { post({ type: "result", id: m.id, text: "", words: [], final: m.final, ms: 0 }); return }
   try {
     const p = await asr
     const t0 = performance.now()
-    const out = await p(m.audio, {})
-    const text = (Array.isArray(out) ? out.map((o) => o.text).join(" ") : out.text) || ""
-    post({ type: "result", id: m.id, text, final: m.final, ms: Math.round(performance.now() - t0) })
+    const { text, words } = await transcribe(p, m.audio, m.hint)
+    post({ type: "result", id: m.id, text, words, final: m.final, ms: Math.round(performance.now() - t0) })
   } catch (err) {
-    post({ type: "result", id: m.id, text: "", final: m.final, ms: 0 })
+    post({ type: "result", id: m.id, text: "", words: [], final: m.final, ms: 0 })
     post({ type: "error", message: (err as Error)?.message || String(err) })
   }
 }

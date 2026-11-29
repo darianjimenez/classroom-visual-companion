@@ -5,7 +5,7 @@ import type { Prefs } from "./types.ts"
 // the webkit-prefixed name.
 export interface SpeechResults {
   length: number
-  [i: number]: { isFinal: boolean; [alt: number]: { transcript: string } }
+  [i: number]: { isFinal: boolean; [alt: number]: { transcript: string; confidence?: number; words?: { w: string; p: number }[] } }
 }
 export interface Recognizer {
   continuous: boolean; interimResults: boolean; lang: string
