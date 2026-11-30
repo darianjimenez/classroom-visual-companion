@@ -195,6 +195,7 @@
 .board.is-fullscreen .board-title { font-size: 1.5rem; }
 /* words that got a picture stand out by weight and brightness, not by colour */
 .board .ticker .hit { color: var(--board-foreground); }
+.board .ticker .hearing { color: var(--board-foreground); opacity: 0.55; }
 .board.show-unsure .ticker .unsure { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .board.no-ticker .ticker { visibility: hidden; }
 .live-dot { background: var(--board-muted); }

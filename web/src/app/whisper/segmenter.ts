@@ -35,9 +35,9 @@ export const SEGMENT = {
   minSpeechMs: 250,
   /** a stretch with no pause is cut here, at its quietest moment in the last 3 seconds */
   maxMs: 12000,
-  /** how often a sentence still being spoken is sent for a first guess (skipped while Whisper is still busy), so its
-   * pictures can go up before it ends */
-  interimMs: 600,
+  /** how often a sentence still being spoken is sent for a first guess (skipped while the model is still busy with the last
+   * one), so its words show and its pictures can go up before it ends */
+  interimMs: 300,
 }
 
 /** cuts a stream into the 32 ms frames the speech detectors read */

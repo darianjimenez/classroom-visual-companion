@@ -48,7 +48,7 @@ function initial(): AppData {
   heading: { tag: "Lesson", color: "var(--sub-mine)", title: "" }, start: { mode: "ready", icons: [], title: "", meta: "", hasScript: false },
   stage: "empty", frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "",
   recapOpen: false, recap: { title: "The storyboard", restartLabel: "Start over", canSave: false },
-  ticker: [], dots: [], count: null, progress: "", paceStat: 0, fullscreen: false, omVersion: 0,
+  ticker: [], hearing: "", dots: [], count: null, progress: "", paceStat: 0, fullscreen: false, omVersion: 0,
   // playback, Just talk and the microphone
   playing: false, listening: false, talk: false, boardIsTalk: false, lastTalk: [],
   live: { msg: "", miss: false }, talkBig: "Start talking",

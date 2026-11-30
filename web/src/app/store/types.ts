@@ -41,6 +41,8 @@ export interface AppData {
   frames: Frame[]; viewing: number | null; activeN: number | null; revealAt: number; heroMode: "" | "enter" | "history" | "settled"
   recapOpen: boolean; recap: { title: string; restartLabel: string; canSave: boolean }
   ticker: TickerWord[]; dots: Dot[]
+  /** words heard but not drawn yet: the sentence still being said, and one waiting for what comes next */
+  hearing: string
   count: { cur: number; total: number; done: boolean } | null; progress: string; paceStat: number
   fullscreen: boolean; omVersion: number
   // playback, Just talk and the microphone

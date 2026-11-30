@@ -1,7 +1,7 @@
 // Speech recognition on the device, with Whisper, for browsers without Chrome's speech service (Safari, Firefox, Brave) or
 // for teachers who'd rather the audio stayed in the room. It looks like the browser's own recogniser to the rest of the app.
 import type { Recognizer, SpeechResults } from "../store/speech.ts"
-import { MODELS, type FromVad, type FromWorker, type ToVad, type WhisperModel } from "./protocol.ts"
+import { LIVE_MODEL, MODELS, type FromVad, type FromWorker, type ToVad, type WhisperModel } from "./protocol.ts"
 import { cleanText, Resampler, type SegmentEvent } from "./segmenter.ts"
 import type { HeardWord } from "./transcribe.ts"
 
@@ -18,28 +18,30 @@ async function chooseModel(accurate: boolean): Promise<WhisperModel> {
   return MODELS.accurate
 }
 
-// ---------- the worker, kept between listening sessions so the model loads once ----------
-const W: { worker: Worker | null; model: WhisperModel | null; ready: boolean; busy: number; to: ((m: FromWorker) => void) | null } =
-  { worker: null, model: null, ready: false, busy: 0, to: null }
-function ensureWorker(model: WhisperModel) {
-  if (W.worker && W.model && W.model.id === model.id && W.model.device === model.device) return
-  W.worker?.terminate()
-  W.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })
-  W.model = model; W.ready = false; W.busy = 0
-  W.worker.onmessage = (e: MessageEvent<FromWorker>) => {
+// ---------- the workers, kept between listening sessions so the models load once ----------
+// W: Whisper, for finished sentences (and first guesses until L is ready). L: Moonshine, for fast first guesses.
+type Slot = { worker: Worker | null; model: WhisperModel | null; ready: boolean; busy: number; to: ((m: FromWorker) => void) | null; failed: boolean }
+const slot = (): Slot => ({ worker: null, model: null, ready: false, busy: 0, to: null, failed: false })
+const W = slot(), L = slot()
+function ensureWorker(S: Slot, model: WhisperModel) {
+  if (S.worker && S.model && S.model.id === model.id && S.model.device === model.device) return
+  S.worker?.terminate()
+  S.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })
+  S.model = model; S.ready = false; S.busy = 0
+  S.worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data
-    if (m.type === "ready") W.ready = true
-    if (m.type === "result") W.busy = Math.max(0, W.busy - 1)
+    if (m.type === "ready") S.ready = true
+    if (m.type === "result") S.busy = Math.max(0, S.busy - 1)
     // the model didn't load (a dropped download): start afresh next time rather than keep a worker with no model
-    if (m.type === "error" && !W.ready) { W.worker?.terminate(); W.worker = null; W.model = null }
-    W.to?.(m)
+    if (m.type === "error" && !S.ready) { S.worker?.terminate(); S.worker = null; S.model = null }
+    S.to?.(m)
   }
-  W.worker.onerror = (e) => { W.to?.({ type: "error", message: e.message || "the speech worker stopped" }); W.worker?.terminate(); W.worker = null; W.model = null }
-  W.worker.postMessage({ type: "load", model })
+  S.worker.onerror = (e) => { S.to?.({ type: "error", message: e.message || "the speech worker stopped" }); S.worker?.terminate(); S.worker = null; S.model = null }
+  S.worker.postMessage({ type: "load", model })
 }
-function run(id: number, audio: Float32Array, final: boolean, hint: string) {
-  W.busy++
-  W.worker?.postMessage({ type: "run", id, audio, final, hint }, [audio.buffer])
+function run(S: Slot, id: number, audio: Float32Array, final: boolean, hint: string) {
+  S.busy++
+  S.worker?.postMessage({ type: "run", id, audio, final, hint }, [audio.buffer])
 }
 
 // ---------- the speech detector's worker, also kept between sessions ----------
@@ -103,6 +105,7 @@ export class WhisperRecognizer implements Recognizer {
     if (!this.on) return
     this.on = false
     if (W.to === this.hear) W.to = null
+    if (L.to === this.guessed) L.to = null
     if (V.to === this.detected) { V.to = null; toVad({ type: "reset" }) }
     this.stream?.getTracks().forEach((t) => t.stop())
     this.ctx?.close().catch(() => {})
@@ -115,7 +118,8 @@ export class WhisperRecognizer implements Recognizer {
   private async begin() {
     const model = await chooseModel(this.accurate)
     W.to = this.hear
-    ensureWorker(model)
+    ensureWorker(W, model)
+    if (!L.failed) { L.to = this.guessed; ensureWorker(L, LIVE_MODEL) }
     V.to = this.detected
     toVad({ type: "reset" })
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
@@ -138,7 +142,7 @@ export class WhisperRecognizer implements Recognizer {
     this.onlog?.(V.silero ? "speech detector: Silero" : "speech detector: loudness, until Silero has loaded")
     this.onaudiostart?.()
     this.onstatus?.(W.ready ? "Listening on this device. Say a few sentences out loud."
-      : "Getting the speech model ready (" + model.mb + " MB the first time; after that it works offline)…")
+      : "Getting the speech models ready (" + (model.mb + (L.failed ? 0 : LIVE_MODEL.mb)) + " MB the first time; after that they work offline)…")
   }
 
   private feed(events: SegmentEvent[]) {
@@ -146,8 +150,12 @@ export class WhisperRecognizer implements Recognizer {
       if (e.type === "speech") this.onspeechstart?.()
       // until the model is ready, what's said is let go rather than drawn minutes late
       else if (!W.ready) continue
-      else if (e.type === "interim") { if (W.busy === 0) run(this.seq, e.audio, false, this.hint()) }
-      else { this.speechMs[this.seq] = e.speechMs; run(this.seq++, e.audio, true, this.hint()) }
+      // first guesses: Moonshine when it's ready, and only when it has finished the last one, so guesses never queue up
+      else if (e.type === "interim") {
+        if (L.ready && !L.failed) { if (L.busy === 0) run(L, this.seq, e.audio, false, "") }
+        else if (W.busy === 0) run(W, this.seq, e.audio, false, this.hint())
+      }
+      else { this.speechMs[this.seq] = e.speechMs; run(W, this.seq++, e.audio, true, this.hint()) }
     }
   }
 
@@ -156,6 +164,13 @@ export class WhisperRecognizer implements Recognizer {
     if (!this.on) return
     if (m.type === "detector") this.onlog?.(m.silero ? "speech detector: Silero loaded" : "Silero couldn't load (" + m.error + "); listening by loudness")
     else this.feed(m.events)
+  }
+  // Moonshine's first guesses: shown like Whisper's. If it can't run here, first guesses come from Whisper as before.
+  private guessed = (m: FromWorker) => {
+    if (!this.on) return
+    if (m.type === "ready") this.onlog?.("first guesses: Moonshine ready (" + m.ms + " ms)")
+    else if (m.type === "error") { L.failed = true; this.onlog?.("Moonshine couldn't run (" + m.message + "); first guesses come from Whisper") }
+    else if (m.type === "result") this.hear(m)
   }
   private hear = (m: FromWorker) => {
     if (!this.on) return

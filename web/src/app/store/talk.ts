@@ -54,15 +54,22 @@ function dropEarly(old: Scene) {
   if (i >= 0) rt.liveQueue.splice(i, 1)
   else dropFrameScene(old)
 }
+// The spoken-word line shows words as they're heard, faint until the sentence is drawn: what is waiting to be drawn, then
+// the recogniser's guess at what is being said now.
+function showHearing() {
+  const guesses = Object.keys(rt.heard).map(Number).sort((a, b) => a - b).map((k) => rt.heard[k])
+  const h = [rt.pending, ...guesses].filter(Boolean).join(" ")
+  if (h !== get().hearing) set({ hearing: h })
+}
 /** a first guess at the sentence being said (key: which sentence, as the recogniser numbers them) */
 export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
+  rt.heard[key] = String(raw).trim(); showHearing()
   holdHalf()
-  if (rt.early && rt.early.key !== key) rt.early = null
   // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
   if (ws.length < 4) return
   const text = ws.slice(0, -1).join(" ")
-  const e = rt.early || (rt.early = { key, text: "", sc: null })
+  const e = rt.early[key] || (rt.early[key] = { text: "", sc: null })
   if (e.text === text) return
   e.text = text
   const now = Date.now(), shaky = new Set(unsure.map(E.normalize))
@@ -76,7 +83,7 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   queueScene(sc)
 }
 /** listening stopped or restarted: a sentence that was being said won't be finished, so its picture stays as it is */
-export function forgetEarly() { rt.early = null }
+export function forgetEarly() { rt.early = {}; rt.heard = {}; showHearing() }
 
 // ---------- second thoughts about the last few pictures ----------
 // found: what the engine first made of it, which may not be what went up ("the pyramids were built…" right after a pyramid
@@ -170,16 +177,19 @@ function holdHalf() {
   rt.pendingTimer = setTimeout(flushPending, Math.min(HALF_MS, left))
 }
 export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
-  const mine = rt.early && rt.early.key === key ? rt.early.sc : null
-  if (rt.early && rt.early.key === key) rt.early = null
+  const mine = key != null && rt.early[key] ? rt.early[key].sc : null
+  if (key != null) delete rt.early[key]
   let text = String(raw).trim(), early = mine ? [mine] : []
-  if (!text) { early.forEach(dropEarly); return }
+  // this sentence's guesses (and any older ones left over) give way to its final version, even an empty one (a cough)
+  for (const k of Object.keys(rt.heard)) if (key == null || +k <= key) delete rt.heard[+k]
+  if (!text) { early.forEach(dropEarly); showHearing(); return }
   const until = Date.now() + 30000
   unsure.forEach((w) => { const k = E.normalize(w); if (k) rt.doubt[k] = until })
   clearTimeout(rt.pendingTimer)
   if (rt.pending && E.dangling(rt.pending)) { text = rt.pending + " " + text; early = rt.pendingEarly.concat(early) }
   else if (rt.pending) drawPhrase(rt.pending, text, rt.pendingEarly)
   rt.pending = text; rt.pendingEarly = early; rt.pendingAt = Date.now()
+  showHearing()
   rt.pendingTimer = setTimeout(flushPending, E.dangling(text) ? HALF_MS : LOOKAHEAD_MS)
 }
 export function flushPending() {
@@ -187,6 +197,7 @@ export function flushPending() {
   const t = rt.pending, early = rt.pendingEarly
   rt.pending = ""; rt.pendingEarly = []
   if (t) drawPhrase(t, "", early)
+  showHearing()
 }
 
 export function enterTalk() {

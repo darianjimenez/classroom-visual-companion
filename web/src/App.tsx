@@ -45,7 +45,7 @@ export default function App() {
     <TooltipProvider delay={400}>
       <Header />
       <main className={talk
-        ? "mx-auto grid max-w-[1100px] gap-5 px-3 py-4 sm:px-5 sm:py-5"
+        ? "mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-5 px-3 py-4 sm:px-5 sm:py-5"
         : "mx-auto grid max-w-[1440px] items-start gap-5 px-3 py-4 sm:px-5 sm:py-5 lg:grid-cols-[minmax(0,1fr)_360px]"}>
         <Board />
         {!talk && <LessonList />}

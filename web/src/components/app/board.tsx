@@ -235,10 +235,11 @@ function Filmstrip() {
   const ref = React.useRef<HTMLDivElement>(null)
   const done = frames.filter((f) => f.done).slice(-60)
   const last = done.length ? done[done.length - 1].n : 0
-  React.useEffect(() => { if (ref.current) ref.current.scrollLeft = ref.current.scrollWidth }, [last])
+  // a full row wraps onto a new line; the strip keeps its height and shows the newest row (earlier rows scroll up)
+  React.useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [last])
   if (stage !== "hero") return null
   return (
-    <div ref={ref} className="thumb-scroll flex h-25 shrink-0 gap-3 overflow-x-auto overflow-y-hidden border-t border-board-line px-2 pt-3" aria-label="Scenes so far">
+    <div ref={ref} className="thumb-scroll flex h-25 shrink-0 flex-wrap content-start gap-3 overflow-x-hidden overflow-y-auto border-t border-board-line px-2 pt-3 pb-1" aria-label="Scenes so far">
       {!done.length && <p className="self-center px-1 text-sm text-board-muted">Earlier pictures line up here.</p>}
       {done.map((f) => (
         <button key={f.n + "-" + (f.revised || 0)} type="button" onClick={() => a.viewFrame(f.n)} aria-label={"Scene " + f.n + ": " + (f.scene.caption || f.scene.words?.say)}
@@ -279,18 +280,21 @@ function TalkBar() {
 
 function Ticker() {
   const ticker = useApp((s) => s.ticker)
+  const hearing = useApp((s) => s.hearing)
   const a = useApp((s) => s.actions)
   return (
     <div className="ticker mt-2 shrink-0 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted" aria-hidden="true">
       <div className="flex h-[2lh] flex-col justify-end overflow-hidden">
         <p>
-          {ticker.length === 0 && <span className="italic opacity-70">Words show up here as you go. Tap one to change its picture.</span>}
+          {ticker.length === 0 && !hearing && <span className="italic opacity-70">Words show up here as you go. Tap one to change its picture.</span>}
           {ticker.map((w) => (
             <span key={w.id} onClick={() => a.openWord(w.t)} title="Choose a picture for this word"
               className={cn("cursor-pointer hover:underline hover:decoration-dotted hover:underline-offset-4", w.hit && "hit font-medium", w.unsure && "unsure")}>
               {w.t}{" "}
             </span>
           ))}
+          {/* heard but not drawn yet */}
+          {hearing && <span className="hearing">{hearing}</span>}
         </p>
       </div>
     </div>

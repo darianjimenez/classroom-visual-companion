@@ -190,6 +190,39 @@ test("Just talk: half a sentence waits for its other half, and a repeated pictur
   a().finishTalk(); a().showLessons()
 })
 
+test("Just talk: words show as they're heard, before the sentence is drawn", () => {
+  a().enterTalk()
+  talk.voiceInterim(0, "The sun heats")
+  assert.equal(S().hearing, "The sun heats")
+  // a fast first-guess model can start on the next sentence before this one's final version arrives
+  talk.voiceInterim(1, "A rocket")
+  assert.equal(S().hearing, "The sun heats A rocket")
+  talk.voicePhrase("The sun heats the ocean.", [], 0)
+  assert.equal(S().hearing, "The sun heats the ocean. A rocket")
+  // drawn: its words move to the line for good, with their pictures marked
+  mock.timers.tick(1500)
+  assert.equal(S().hearing, "A rocket")
+  assert.match(S().ticker.map((w) => w.t).join(" "), /The sun heats the ocean\.$/)
+  // an empty final (a cough) takes its guess away
+  talk.voicePhrase("", [], 1)
+  assert.equal(S().hearing, "")
+  a().finishTalk(); a().showLessons()
+})
+
+test("Just talk: an early picture is replaced by its own sentence, even when the next sentence has started", () => {
+  a().enterTalk()
+  talk.voiceInterim(0, "A volcano erupts with hot lava")
+  mock.timers.tick(500)
+  assert.equal(S().frames.length, 1)
+  // the next sentence's first guess comes before this one is finished
+  talk.voiceInterim(1, "The rocket flies to")
+  talk.voicePhrase("A volcano erupts with hot lava and ash.", [], 0)
+  mock.timers.tick(20000)
+  const captions = S().frames.map((f) => f.scene.caption)
+  assert.equal(captions.filter((c) => /volcano/i.test(c)).length, 1, captions.join(" | "))
+  a().finishTalk(); a().showLessons()
+})
+
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
 })

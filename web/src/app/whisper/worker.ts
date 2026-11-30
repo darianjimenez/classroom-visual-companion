@@ -1,5 +1,6 @@
-// Whisper, running in a worker so the board stays smooth while it listens. The model is downloaded from Hugging Face the
-// first time and kept in the browser's cache after that; the audio never leaves the device.
+// A speech model in a worker, so the board stays smooth while it listens: Whisper for finished sentences, or Moonshine for
+// first guesses. The model is downloaded from Hugging Face the first time and kept in the browser's cache after that; the
+// audio never leaves the device.
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline, type ProgressInfo } from "@huggingface/transformers"
 import type { FromWorker, ToWorker, WhisperModel } from "./protocol.ts"
 import { transcribe } from "./transcribe.ts"
@@ -8,9 +9,11 @@ env.allowLocalModels = false
 
 const post = (m: FromWorker) => self.postMessage(m)
 let asr: Promise<AutomaticSpeechRecognitionPipeline> | null = null
+let live = false
 
 function load(model: WhisperModel) {
   if (asr) return asr
+  live = !!model.live
   asr = (async () => {
     const t0 = performance.now()
     const p = await pipeline("automatic-speech-recognition", model.id, {
@@ -33,7 +36,7 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
   try {
     const p = await asr
     const t0 = performance.now()
-    const { text, words } = await transcribe(p, m.audio, m.hint)
+    const { text, words } = live ? { text: String(((await p(m.audio)) as { text: string }).text), words: [] } : await transcribe(p, m.audio, m.hint)
     post({ type: "result", id: m.id, text, words, final: m.final, ms: Math.round(performance.now() - t0) })
   } catch (err) {
     post({ type: "result", id: m.id, text: "", words: [], final: m.final, ms: 0 })
