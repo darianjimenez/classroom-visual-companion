@@ -30,7 +30,7 @@
       [
         "becomes", "become", "became", "forms", "form", "formed", "forming", "turns", "turn", "turned", "turning", "changes",
         "changed", "changing", "makes", "make", "made", "making", "creates", "create", "created", "produces", "produced",
-        "builds", "build", "built", "melts", "melted", "freezes", "froze", "condenses", "condensed"
+        "builds", "build", "built", "melts", "melted", "freezes", "froze", "condenses", "condensed", "wraps", "wrapped"
       ]
     ],
     [
@@ -110,7 +110,7 @@
     ],
     [
       "pulls",
-      ["pulls","pull","pulled","pushes","push","pushed","attracts","attract","attracted","lifts","lifted"]
+      ["pulls","pull","pulled","pushes","push","pushed","attracts","attract","attracted","lifts","lifted","lift"]
     ],
     [
       "leads",

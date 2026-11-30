@@ -47,8 +47,8 @@
   },
   "photosynthesis 5": {
    "tuned": "water=i:drop + carbon dioxide=i:co2 turns into→ sugar=i:sugar ‹Using the sun's energy, the leaf turns water and carbon dioxide into sugar›",
-   "rule": "energy=i:bolt + leaf=i:leaf turns into→ sugar=i:sugar ‹Using the sun's energy, the leaf turns water and carbon dioxide into sugar›",
-   "svg": "ae00949eaac4"
+   "rule": "leaf=i:leaf + water=i:drop + carbon dioxide=i:co2 turns into→ sugar=i:sugar ‹Using the sun's energy, the leaf turns water and carbon dioxide into sugar›",
+   "svg": "92420979bae9"
   },
   "photosynthesis 6": {
    "tuned": "plant=i:sprout releases→ oxygen=i:oxygen ‹As a bonus, the plant releases oxygen for us to breathe›",
@@ -197,8 +197,8 @@
   },
   "machines 2": {
    "tuned": "lever=i:lever lifts→ something heavy=i:cube ‹A lever helps you lift something heavy using less force›",
-   "rule": "lever=i:lever helps→ force=i:muscle ‹A lever helps you lift something heavy using less force›",
-   "svg": "7e531ea08475"
+   "rule": "lever=i:lever lift→ force=i:muscle ‹A lever helps you lift something heavy using less force›",
+   "svg": "300011945fe5"
   },
   "machines 3": {
    "tuned": "ramp=i:ramp helps push→ heavy box=i:cube ‹A ramp lets you push a heavy box up instead of lifting it›",
@@ -207,8 +207,8 @@
   },
   "machines 4": {
    "tuned": "pulley=i:pulley lifts→ a load=i:cube ‹A pulley uses a rope and a wheel to lift a load›",
-   "rule": "pulley=i:pulley uses→ wheel=i:gear ‹A pulley uses a rope and a wheel to lift a load›",
-   "svg": "82c2af46b2d5"
+   "rule": "pulley=i:pulley uses→ wheel=i:gear → lift load=i:cube ‹A pulley uses a rope and a wheel to lift a load›",
+   "svg": "77d349a417e8"
   },
   "machines 5": {
    "tuned": null,
@@ -267,33 +267,33 @@
   },
   "volcanoes 1": {
    "tuned": "rock=i:rock melts into→ magma=i:flame ‹Deep underground, rock melts into hot magma›",
-   "rule": "rock=i:rock melts into→ hot=i:flame + magma=i:volcano ‹Deep underground, rock melts into hot magma›",
-   "svg": "e19f6f3a261d"
+   "rule": "rock=i:rock melts into→ hot & magma=i:flame ‹Deep underground, rock melts into hot magma›",
+   "svg": "cd6b6d525e28"
   },
   "volcanoes 2": {
    "tuned": "magma=i:flame pushed up→ the surface=i:volcano ‹Pressure pushes the magma up toward the surface›",
-   "rule": "magma=i:volcano ‹Pressure pushes the magma up toward the surface›",
-   "svg": "761d7443e0bf"
+   "rule": "magma=i:flame ‹Pressure pushes the magma up toward the surface›",
+   "svg": "f3127e770a36"
   },
   "volcanoes 3": {
    "tuned": "volcano=i:volcano erupts→ lava=i:flame ‹When a volcano erupts, the magma pours out as lava›",
-   "rule": "volcano & magma=i:volcano ‹When a volcano erupts, the magma pours out as lava›",
-   "svg": "01a1bb0d5678"
+   "rule": "volcano=i:volcano erupts→ magma=i:flame ‹When a volcano erupts, the magma pours out as lava›",
+   "svg": "b24893710c30"
   },
   "volcanoes 4": {
    "tuned": "lava=i:flame cools & hardens→ new rock=i:rock ‹The lava cools and hardens into new rock›",
-   "rule": "lava=i:volcano cools→ rock=i:rock ‹The lava cools and hardens into new rock›",
-   "svg": "fd822516b4f1"
+   "rule": "lava=i:flame cools→ rock=i:rock ‹The lava cools and hardens into new rock›",
+   "svg": "4d81fa256604"
   },
   "volcanoes 5": {
    "tuned": "many eruptions=i:volcano grows into→ mountain=i:mountain ‹Over many eruptions, the volcano grows into a mountain›",
-   "rule": "eruptions & volcano=i:volcano grows into→ mountain=i:mountain ‹Over many eruptions, the volcano grows into a mountain›",
-   "svg": "8122fed8f2fe"
+   "rule": "volcano=i:volcano grows into→ mountain=i:mountain ‹Over many eruptions, the volcano grows into a mountain›",
+   "svg": "8d98ba69864c"
   },
   "light 1": {
    "tuned": "sun=i:sun 8 minutes→ Earth=i:globe ‹Light travels from the sun to Earth in about eight minutes›",
-   "rule": "sun=i:sun + earth=i:globe travels→ light=i:bulb ‹Light travels from the sun to Earth in about eight minutes›",
-   "svg": "a18c273db200"
+   "rule": "sun=i:sun travels to→ earth=i:globe + minutes=i:clock ‹Light travels from the sun to Earth in about eight minutes›",
+   "svg": "1484692fe612"
   },
   "light 2": {
    "tuned": "DIAGRAM prism ‹Sunlight looks white, but a prism splits it into a rainbow›",
@@ -302,13 +302,13 @@
   },
   "light 3": {
    "tuned": "colors=i:palette bounce into→ eye=i:eye ‹Our eyes see color when light bounces off objects and into the eye›",
-   "rule": "color=i:palette + light=i:bulb into→ eye=i:eye ‹Our eyes see color when light bounces off objects and into the eye›",
-   "svg": "406b79c53e28"
+   "rule": "eyes & eye=i:eye + color=i:palette ‹Our eyes see color when light bounces off objects and into the eye›",
+   "svg": "d7d32f4570b5"
   },
   "light 4": {
    "tuned": "telescope=i:telescope collects light→ distant stars=i:star ‹A telescope collects light so we can see distant stars›",
-   "rule": "telescope=i:telescope collects→ light=i:bulb + stars=i:stars ‹A telescope collects light so we can see distant stars›",
-   "svg": "101bda642c96"
+   "rule": "telescope=i:telescope collects→ stars=i:stars ‹A telescope collects light so we can see distant stars›",
+   "svg": "410bc1d20e7b"
   },
   "dinosaurs 1": {
    "tuned": "dinosaur=i:dinosaur ‹Dinosaurs lived on Earth millions of years ago›",
@@ -322,8 +322,8 @@
   },
   "dinosaurs 3": {
    "tuned": "bones=i:bone turned into→ stone fossils=i:fossil ‹Over time, the bones turned into fossils made of stone›",
-   "rule": "bones=i:bone turned into→ fossils=i:fossil → made stone=i:rock ‹Over time, the bones turned into fossils made of stone›",
-   "svg": "5d52b956d805"
+   "rule": "bones=i:bone turned into→ fossils=i:fossil ‹Over time, the bones turned into fossils made of stone›",
+   "svg": "8686ee20b7ba"
   },
   "dinosaurs 4": {
    "tuned": "scientists=i:person study→ fossil=i:fossil ‹Scientists dig up fossils and study them to learn how dinosaurs lived›",
@@ -332,8 +332,8 @@
   },
   "egypt 1": {
    "tuned": "Egypt=i:pyramid grew along→ Nile River=i:river ‹Ancient Egypt grew up along the Nile River›",
-   "rule": "ancient=m:🏺 + egypt=i:pyramid grew→ nile river=i:river ‹Ancient Egypt grew up along the Nile River›",
-   "svg": "50d0df7a92e3"
+   "rule": "egypt=i:pyramid grew→ nile river=i:river ‹Ancient Egypt grew up along the Nile River›",
+   "svg": "68239cce653c"
   },
   "egypt 2": {
    "tuned": "Nile floods=i:river floods feed→ wheat=i:wheat ‹Every year the river flooded and left rich soil for farmers to grow wheat›",
@@ -352,8 +352,8 @@
   },
   "egypt 5": {
    "tuned": "scribes=i:quill wrote→ papyrus scrolls=i:scroll ‹Scribes wrote records on papyrus scrolls›",
-   "rule": "scribes=i:quill wrote→ papyrus=i:scroll + scrolls=m:📜 ‹Scribes wrote records on papyrus scrolls›",
-   "svg": "070020d66493"
+   "rule": "scribes=i:quill wrote→ papyrus scrolls=i:scroll ‹Scribes wrote records on papyrus scrolls›",
+   "svg": "7bd74a5bd7df"
   },
   "french-revolution 1": {
    "tuned": null,
@@ -372,8 +372,8 @@
   },
   "industrial 1": {
    "tuned": "industry=i:factory changed→ workers=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
-   "rule": "industrial=i:factory + revolution=i:fist changed→ people=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
-   "svg": "bcb44c9941cd"
+   "rule": "industrial revolution=i:factory changed→ people=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
+   "svg": "cae85659b600"
   },
   "industrial 2": {
    "tuned": null,
@@ -382,8 +382,8 @@
   },
   "industrial 3": {
    "tuned": "farms=i:farm moved to→ cities=i:city ‹Many families moved from farms to crowded cities›",
-   "rule": "families=i:group + farms=i:farm + cities=i:city ‹Many families moved from farms to crowded cities›",
-   "svg": "6d206a4278a6"
+   "rule": "farms=i:farm moved to→ cities=i:city ‹Many families moved from farms to crowded cities›",
+   "svg": "d57e185bf449"
   },
   "industrial 4": {
    "tuned": "train=i:train carried→ coal=i:rock + goods=i:coins ‹Trains carried coal and goods across the country›",
@@ -407,23 +407,23 @@
   },
   "democracy 3": {
    "tuned": "Congress=i:columns writes→ laws=i:scroll ‹Congress writes the laws›",
-   "rule": "congress & laws=i:columns ‹Congress writes the laws›",
-   "svg": "e88303b42699"
+   "rule": "congress=i:columns writes→ laws=i:scroll ‹Congress writes the laws›",
+   "svg": "0e888788dbc8"
   },
   "democracy 4": {
    "tuned": "courts=i:scale decide→ what laws mean=i:scroll ‹Courts decide what the laws mean›",
-   "rule": "courts & laws=i:columns ‹Courts decide what the laws mean›",
-   "svg": "ec9c15be3a50"
+   "rule": "courts=i:scale + laws=i:scroll ‹Courts decide what the laws mean›",
+   "svg": "2ec1ac7054ac"
   },
   "democracy 5": {
    "tuned": "newspaper=i:newspaper informs→ citizens=i:group ‹A newspaper helps citizens learn the facts before they vote›",
-   "rule": "newspaper=i:newspaper helps→ citizens=i:group + vote=i:ballot ‹A newspaper helps citizens learn the facts before they vote›",
-   "svg": "43dd2d0620a1"
+   "rule": "newspaper=i:newspaper helps→ citizens=i:group ‹A newspaper helps citizens learn the facts before they vote›",
+   "svg": "6e4b6dbdd4d4"
   },
   "explorers 1": {
    "tuned": "explorers=i:ship sailed across→ ocean=i:wave → to find trade routes=i:map ‹Long ago, explorers sailed ships across the ocean to find new trade routes›",
-   "rule": "explorers=i:ship sailed→ ocean=i:wave + trade=i:coins ‹Long ago, explorers sailed ships across the ocean to find new trade routes›",
-   "svg": "0e829c0571d7"
+   "rule": "explorers=i:ship sailed→ ocean=i:wave ‹Long ago, explorers sailed ships across the ocean to find new trade routes›",
+   "svg": "f6b0ef1fd723"
   },
   "explorers 2": {
    "tuned": null,
@@ -482,23 +482,23 @@
   },
   "measurement 1": {
    "tuned": "length=i:ruler ‹We use a ruler to measure length›",
-   "rule": "ruler & measure=i:ruler ‹We use a ruler to measure length›",
-   "svg": "082c4c75a3bf"
+   "rule": "ruler & length=i:ruler ‹We use a ruler to measure length›",
+   "svg": "0dcb372b1710"
   },
   "measurement 2": {
    "tuned": "weight=i:scale ‹A scale measures weight›",
-   "rule": "scale & weight=i:scale + measures=i:ruler ‹A scale measures weight›",
-   "svg": "4d2953a64d39"
+   "rule": "scale & weight=i:scale ‹A scale measures weight›",
+   "svg": "9bd57062227c"
   },
   "measurement 3": {
    "tuned": "temperature=i:thermometer ‹A thermometer measures temperature›",
-   "rule": "thermometer & temperature=i:thermometer + measures=i:ruler ‹A thermometer measures temperature›",
-   "svg": "bfab2239ecbe"
+   "rule": "thermometer & temperature=i:thermometer ‹A thermometer measures temperature›",
+   "svg": "26fb4d3b7012"
   },
   "measurement 4": {
    "tuned": "time=i:clock + days=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
-   "rule": "clock=i:clock + measures=i:ruler + calendar=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
-   "svg": "e79333eb258c"
+   "rule": "clock=i:clock + calendar=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
+   "svg": "8240ce7ee393"
   },
   "story 1": {
    "tuned": "characters=i:person + setting=i:map + plot=i:puzzle ‹Every story has characters, a setting, and a plot›",
@@ -577,8 +577,8 @@
   },
   "immune 3": {
    "tuned": "vaccine=i:pill trains→ immune system=i:shield ‹A vaccine trains the immune system to recognize the virus early›",
-   "rule": "vaccine=i:pill + trains=i:train + immune=i:shield ‹A vaccine trains the immune system to recognize the virus early›",
-   "svg": "3f3e34281081"
+   "rule": "vaccine=i:pill + immune=i:shield + virus=i:virus ‹A vaccine trains the immune system to recognize the virus early›",
+   "svg": "a211093fa676"
   },
   "immune 4": {
    "tuned": "protection=i:shield keeps healthy→ you=i:person ‹That shield of protection keeps you healthy›",
@@ -674,8 +674,8 @@
   },
   "HS photosynthesis 5": {
    "text": "Cells break down glucose to produce ATP, which is the energy currency of the cell.",
-   "scene": "cells=i:cell break→ glucose=i:sugar + energy=i:bolt ‹Cells break down glucose to produce ATP, which is the energy currency of the cell›",
-   "svg": "9222eb229f89"
+   "scene": "cells=i:cell break→ glucose=i:sugar ‹Cells break down glucose to produce ATP, which is the energy currency of the cell›",
+   "svg": "512eb2ee1e71"
   },
   "HS photosynthesis 6": {
    "text": "Aerobic respiration requires oxygen, while anaerobic respiration does not.",
@@ -834,8 +834,8 @@
   },
   "MS earth 3": {
    "text": "Igneous rock forms when magma or lava cools.",
-   "scene": "igneous=m:🪨 + rock=i:rock forms→ magma & lava=i:volcano ‹Igneous rock forms when magma or lava cools›",
-   "svg": "4f6df0cac69a"
+   "scene": "igneous=m:🪨 + rock=i:rock forms→ magma & lava=i:flame ‹Igneous rock forms when magma or lava cools›",
+   "svg": "8f7112716202"
   },
   "MS earth 4": {
    "text": "Fossils are usually found in sedimentary rock.",
@@ -974,8 +974,8 @@
   },
   "World history 5": {
    "text": "The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World.",
-   "scene": "great pyramid of giza=m: + ancient=m:🏺 + world=i:globe ‹The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World›",
-   "svg": "a22fc0991019"
+   "scene": "great pyramid of giza=m: + world=i:globe ‹The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World›",
+   "svg": "edfc2fdeb719"
   },
   "World history 6": {
    "text": "The Hanging Gardens of Babylon may never have existed.",
@@ -999,8 +999,8 @@
   },
   "Government and economics 1": {
    "text": "The Constitution is the supreme law of the land.",
-   "scene": "constitution=i:scroll + law=i:columns ‹The Constitution is the supreme law of the land›",
-   "svg": "099df7ac92f6"
+   "scene": "constitution & law=i:scroll ‹The Constitution is the supreme law of the land›",
+   "svg": "b01789643cc7"
   },
   "Government and economics 2": {
    "text": "The judge listens to both sides before making a decision.",
@@ -1164,8 +1164,8 @@
   },
   "Elementary 12": {
    "text": "We use a ruler to measure the line.",
-   "scene": "ruler & measure=i:ruler ‹We use a ruler to measure the line›",
-   "svg": "cf900bd19709"
+   "scene": "ruler=i:ruler ‹We use a ruler to measure the line›",
+   "svg": "ef9c39865e57"
   },
   "Elementary 13": {
    "text": "The fire truck has a long ladder.",
@@ -1204,13 +1204,13 @@
   },
   "Science K-5 6": {
    "text": "The wind turbine turns wind into electricity.",
-   "scene": "wind turbine=i:turbine turns into→ electricity=i:bolt ‹The wind turbine turns wind into electricity›",
-   "svg": "05bd69c9cb80"
+   "scene": "wind turbine=i:turbine + wind=i:wind turns into→ electricity=i:bolt ‹The wind turbine turns wind into electricity›",
+   "svg": "6ad236df5efe"
   },
   "Science K-5 7": {
    "text": "Solar panels turn sunlight into electricity.",
-   "scene": "solar panels=i:solar turn into→ electricity=i:bolt ‹Solar panels turn sunlight into electricity›",
-   "svg": "cbb5a7cb76fb"
+   "scene": "solar panels=i:solar + sunlight=i:sun turn into→ electricity=i:bolt ‹Solar panels turn sunlight into electricity›",
+   "svg": "9ce82ce7431f"
   },
   "Science K-5 8": {
    "text": "Recycling bottles and cans helps the planet.",

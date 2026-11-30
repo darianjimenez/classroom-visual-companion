@@ -19,6 +19,11 @@
     "acid", "concentration"
   ],
   "loud": ["loud","louder","quiet","quieter","sound","sounds","music","speaker","hear","hearing","noise"],
+  "lightEnergy": [
+    "sun", "sunlight", "telescope", "telescopes", "prism", "rainbow", "eye", "eyes", "star", "stars", "travels", "speed",
+    "reflect", "reflects", "reflected", "bounces", "bounce", "mirror", "mirrors", "shadow", "shadows", "color", "colors",
+    "laser", "photosynthesis"
+  ],
   "sky": [
     "planet", "planets", "star", "stars", "rocket", "rockets", "astronaut", "astronauts", "orbit", "moon", "sun", "galaxy",
     "outer", "satellite"
@@ -161,7 +166,7 @@
     "train", "trains", "bark", "ring", "rings", "face", "faces", "check", "checks", "change", "changes", "park", "parks",
     "point", "points", "present", "show", "shows", "rock", "rocks", "wave", "fire", "match", "bear", "duck", "book", "hand",
     "head", "land", "mind", "object", "record", "sink", "stamp", "star", "tie", "trip", "type", "file", "mark", "iron", "box",
-    "light", "play", "run", "sign", "order", "watch", "saw", "fly", "ship", "bowl", "spring"
+    "light", "play", "run", "sign", "order", "watch", "saw", "fly", "ship", "bowl", "spring", "measure", "measures"
   ],
   "verbBefore": [
     "to", "can", "could", "will", "would", "should", "must", "might", "may", "lets", "please", "dont", "didnt", "doesnt",

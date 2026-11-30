@@ -40,15 +40,18 @@ export function lessonScene(E, text) {
 
 // live talk, as in the app's store: look-ahead, joining, splitting into ideas, recent words and the last subject as context
 export function replayLive(E, pieces) {
-  const ctx = { words: [], subject: null }, out = []
+  const ctx = { words: [], subject: null, recent: [] }, out = []
   const draw = (text, nextText) => {
     const parts = E.splitSpoken(text)
     parts.forEach((part, k) => {
       const next = parts.slice(k + 1).concat(nextText || "").join(" ").split(/\s+/).filter(Boolean).slice(0, 24).map(E.normalize)
-      let sc = E.analyze(part, {}, { words: ctx.words, subject: ctx.subject, next })
+      let sc = E.analyze(part, {}, { words: ctx.words, subject: ctx.subject, recent: ctx.recent, next })
       ctx.words = ctx.words.concat(part.split(/\s+/).filter(Boolean).map(E.normalize)).slice(-100)
       if (!sc.show) sc = E.wordScene(part, { live: true })
-      else if (sc.subjects && sc.subjects.length) ctx.subject = sc.subjects[0]
+      else {
+        if (sc.subjects && sc.subjects.length) ctx.subject = sc.subjects[0]
+        ctx.recent = ctx.recent.concat(sc).slice(-4)
+      }
       out.push(part + " | " + describe(sc))
     })
   }

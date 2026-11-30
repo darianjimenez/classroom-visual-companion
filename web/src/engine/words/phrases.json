@@ -124,6 +124,9 @@
       "rock and roll": "i:guitar"
     },
     "places, history, civics": {
+      "industrial revolution": "i:factory",
+      "trade route": "i:map",
+      "papyrus scroll": "i:scroll",
       "united states": "m:🇺🇸",
       "united states of america": "m:🇺🇸",
       "american flag": "m:🇺🇸",

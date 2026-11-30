@@ -97,6 +97,41 @@ var SPEECH_VERB = toSet(["says", "said", "say", "tells", "told", "tell", "explai
 var ASK_ABOUT = toSet(["question", "questions", "about", "if", "how", "what", "why", "who", "whether", "where", "when"]);
 // "it's your turn", "take turns": a turn in a game, not turning into something
 var TURN_BEFORE = toSet(["your", "my", "his", "her", "our", "their", "whose", "its", "take", "takes", "took", "taking", "next"]);
+var HELPER = toSet(["helps", "help", "helped", "lets", "let", "allows", "allow", "allowed"]);
+// a second thing after one of these is an aside: "helps citizens learn the facts before they vote", "sailed across the
+// ocean to find…", "a lever lifts it using less force"
+var ASIDE = toSet(["for", "during", "before", "after", "so", "because", "when", "while", "until", "using", "without"]);
+var DET = toSet(["the", "a", "an", "every", "each", "your", "my", "our", "their", "his", "her", "its", "this", "that", "these", "those", "all", "some"]);
+function trimAside(list, norm){
+  if (list.length < 2) return list;
+  for (var q = list[0].at + 1; q < list[1].at; q++) if (ASIDE[norm[q]] || (norm[q] === "to" && !DET[norm[q + 1]])) return list.slice(0, 1);
+  return list;
+}
+// an opening phrase that only sets the scene: "Using the sun's energy,", "Over many eruptions,", "Deep underground,"; where
+// it ends. ("In a parallel circuit," and "Inside each cell," are not: there the opening is what the sentence is about.)
+var FRONT = toSet(["using", "with", "without", "by", "over", "under", "deep", "through", "throughout", "across", "around", "long"]);
+// …except a time that is part of the picture: "In fall, the leaves change color", "At night, owls hunt" (and "During the war,",
+// "After the flood," don't count as openings at all)
+var WHEN = toSet(["fall", "autumn", "winter", "summer", "spring", "night", "morning", "evening", "dark", "rain", "storm"]);
+function frontPhraseEnd(raw, norm){
+  if (!FRONT[norm[0]]) return -1;
+  for (var k = 0; k < Math.min(raw.length - 1, 7); k++){
+    if (WHEN[norm[k]]) return -1;
+    if (/,$/.test(raw[k])) return k;
+  }
+  return -1;
+}
+// the things of the last few scenes that came up most, in the order they first came up, to complete a cycle
+function roundTheCycle(subs, recent){
+  var count = {}, first = {}, item = {}, k = 0;
+  recent.forEach(function(sc){ allItems(sc).forEach(function(x){ if (!(x.key in first)) first[x.key] = k++; count[x.key] = (count[x.key] || 0) + 1; item[x.key] = x; }); });
+  var have = {}; subs.forEach(function(x){ have[x.key] = 1; });
+  var more = Object.keys(count).filter(function(key){ return !have[key] && count[key] >= 2; }).sort(function(a, b){ return count[b] - count[a] || first[a] - first[b]; });
+  var out = subs.slice(), at = subs.length ? subs[subs.length - 1].at : 0;
+  while (out.length < 3 && more.length){ var x = item[more.shift()]; out.push({ icon: x.icon, emoji: x.emoji, sym: x.sym, key: x.key, label: x.label, at: at }); }
+  if (out.length < 3) return subs;
+  return out.sort(function(a, b){ return (a.key in first ? first[a.key] : 99) - (b.key in first ? first[b.key] : 99); });
+}
 function notALink(w, i, norm){
   var pv = norm[i - 1] || "", nx = norm[i + 1] || "";
   if (SPEECH_VERB[w]) return true;
@@ -122,6 +157,12 @@ function analyze(text, extra, context){
   for (i = 0; i < n; i++){
     var w = norm[i];
     if (w === "into" || doubt[w]) continue;
+    // "fossils made of stone", "a comet is made from ice": what it is made of, not a second change
+    if (/^(make|makes|made)$/.test(w) && (norm[i + 1] === "of" || norm[i + 1] === "from")){
+      rels.push({ i: i, type: "contains", upText: " " + norm[i + 1] });
+      i += 1;
+      continue;
+    }
     // before the phrases, which would read "make up" as cosmetics
     // "was made up of city-states" (the whole holds its parts); "cells make up tissues" (the other way round)
     if (/^(make|makes|made|making)$/.test(w) && norm[i + 1] === "up" && !/^(on|wear|wears|wearing|wore|her|his|some|of|the)$/.test(norm[i - 1] || "")){
@@ -154,6 +195,13 @@ function analyze(text, extra, context){
   }
   // An action or a state ("pour", "dig", "hungry") is pictured only when the sentence has little else to show, and the symbols added
   // for words the drawings and emoji don't cover give way first when there are more things than fit on the card.
+  // "In a democracy, citizens choose…", "Using the sun's energy, the leaf…", "Inside the chrysalis, the caterpillar…": an opening
+  // phrase sets the scene; the sentence is about what follows it
+  var front = frontPhraseEnd(raw, norm);
+  if (front >= 0 && concepts.some(function(c){ return c.i > front; })){
+    concepts = concepts.filter(function(c){ return c.i > front; });
+    rels = rels.filter(function(r){ return r.i > front; });
+  }
   var mainN = concepts.filter(function(c){ return !c.minor && !c.weak; }).length;
   if (mainN >= 2) concepts = concepts.filter(function(c){ return !c.minor; });
   // only an action to show, in a sentence that defines or names something ("A hypothesis is an educated guess"): the word card
@@ -179,11 +227,32 @@ function analyze(text, extra, context){
     else if (!rels.some(function(r){ return r.i < i && i - r.i <= 3; })) rels.push({ i: i, type: "leads", bare: true });
   }
   rels.sort(function(a, b){ return a.i - b.i; });
+  // "families moved from farms to crowded cities", "light travels from the sun to Earth": an arrow from one to the other
+  for (i = 0; i < n; i++){
+    if (norm[i] !== "from") continue;
+    for (var to = i + 2; to <= Math.min(n - 2, i + 6); to++){
+      if (norm[to] !== "to") continue;
+      var src = concepts.some(function(c){ return c.i > i && c.i < to; }), dst = concepts.some(function(c){ return c.i > to && c.i <= to + 4; });
+      if (src && dst && !rels.some(function(r){ return r.i > i && r.i < to; })){
+        var mover = i > 0 && RELATION[norm[i - 1]] ? norm[i - 1] : i > 0 && /ed$|s$/.test(norm[i - 1]) && !concepts.some(function(c){ return c.i === i - 1; }) ? norm[i - 1] : "";
+        rels = rels.filter(function(r){ return r.i !== i - 1; });
+        rels.push({ i: to, type: "leads", subjFrom: i, text: mover ? mover + " to" : "to" });
+        rels.sort(function(a, b){ return a.i - b.i; });
+      }
+      break;
+    }
+  }
+  // "a lever helps you lift…", "lets you see…": the action is the lifting, done by what came first. ("Uses X to…" keeps
+  // its X: "muscles use oxygen to make energy")
+  for (var h = 0; h < rels.length - 1; h++){
+    var hw = norm[rels[h].i], gap = rels[h + 1].i - rels[h].i;
+    if (HELPER[hw] && gap <= 3){ rels[h + 1].subjEnd = rels[h].i; rels[h + 1].subjFrom = -1; rels.splice(h, 1); h--; }
+  }
 
   var scene = emptyScene();
   if (!concepts.some(function(c){ return !c.weak; })) return scene;
   scene.show = true;
-  function verbText(r){ return r.bare ? "into" : labelOf(raw[r.i]).toLowerCase() + (r.into ? " into" : "") + (r.upText || ""); }
+  function verbText(r){ return r.text ? r.text : r.bare ? "into" : labelOf(raw[r.i]).toLowerCase() + (r.into ? " into" : "") + (r.upText || ""); }
   var all = uniq(concepts);
 
   if (rels.length && rels[0].type === "cycle"){
@@ -191,12 +260,14 @@ function analyze(text, extra, context){
     scene.verb = labelOf(raw[rels[0].i]).toLowerCase();
     scene.verbAt = rels[0].i;
     scene.subjects = all.slice(0, 3);
+    // live: "…and the cycle repeats" goes round what the talk has been about (egg, caterpillar, butterfly)
+    if (scene.subjects.length < 3 && context && context.recent) scene.subjects = roundTheCycle(scene.subjects, context.recent);
   } else {
     var steps = [], loose = null, prevI = -1;
     for (var j = 0; j < rels.length && steps.length < 2; j++){
       var r = rels[j], nextI = j + 1 < rels.length ? rels[j + 1].i : n;
       var objStart = r.objStart || r.i + 1;
-      var subjWin = concepts.filter(function(c){ return c.i > prevI && c.i < r.i; });
+      var subjWin = concepts.filter(function(c){ return c.i > (r.subjFrom != null ? r.subjFrom : prevI) && c.i < (r.subjEnd != null ? r.subjEnd : r.i); });
       var objWin = concepts.filter(function(c){ return c.i >= objStart && c.i < nextI; });
       var subs, objs;
       if (norm[r.i] === "inside" || norm[r.i] === "within"){
@@ -208,6 +279,12 @@ function analyze(text, extra, context){
         objs = uniq(objWin).slice(0, 2);
       } else {
         subs = uniq(subjWin).slice(-2);
+        // "the leaf turns water and carbon dioxide into sugar", "the turbine turns wind into electricity": what is turned is
+        // between the action and "into", next to what does the turning
+        if (r.into && r.type === "becomes"){
+          var mid = uniq(concepts.filter(function(c){ return c.i > r.i && c.i < objStart - 1; }));
+          if (mid.length) subs = subs.slice(-1).concat(mid).slice(0, 3);
+        }
         objs = uniq(objWin).filter(function(o){ return !subs.some(function(x){ return x.key === o.key; }); }).slice(0, 2);
         // live talk: "...and then it makes a chrysalis" - "it" is the last thing talked about
         if (!subs.length && context && context.subject){
@@ -219,7 +296,7 @@ function analyze(text, extra, context){
         }
         if (REVERSE_NEXT[norm[r.i + 1]] || r.swap){ var t = subs; subs = objs; objs = t; }
       }
-      objs = objs.filter(function(o){ return !subs.some(function(s){ return s.key === o.key; }); });
+      objs = trimAside(objs.filter(function(o){ return !subs.some(function(s){ return s.key === o.key; }); }), norm);
       prevI = r.i;
       if (subs.length && objs.length) steps.push({ type: r.type, verb: verbText(r), verbAt: r.i, subjects: subs, objects: objs });
       else if (!steps.length && !loose) loose = r;

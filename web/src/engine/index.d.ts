@@ -54,6 +54,8 @@ export interface TalkContext {
   words: string[]; subject: SceneItem | null; next: string[]
   /** words the speech recogniser wasn't sure of: they get no picture */
   doubt?: string[]
+  /** the last few scenes of the talk: "the cycle repeats" goes round what they showed */
+  recent?: Scene[]
 }
 
 /** The symbol table in public/symbols/index.json. */

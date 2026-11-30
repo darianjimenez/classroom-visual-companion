@@ -7,7 +7,6 @@ import { rt } from "./runtime.ts"
 import { canListen } from "./speech.ts"
 import { plural, scrollToBoard, splitSentences } from "./text.ts"
 import type { Scene } from "./types.ts"
-import type { SceneItem } from "../../engine/index.js"
 import { startListening, stopListening } from "./voice.ts"
 
 /** the status line under the board in Just talk; miss marks it as a problem */
@@ -68,7 +67,7 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   e.text = text
   const now = Date.now(), shaky = new Set(unsure.map(E.normalize))
   const doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now || shaky.has(w))
-  const sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: [], doubt })
+  const sc = E.analyze(text, get().extra, { ...rt.talkCtx, next: [], doubt })
   if (!sc.show || sc.words) return
   if (e.sc) { if (sceneSig(e.sc) !== sceneSig(sc)) { swapScene(e.sc, sc); e.sc = sc } return }
   const q = rt.liveQueue
@@ -82,7 +81,7 @@ export function forgetEarly() { rt.early = null }
 // ---------- second thoughts about the last few pictures ----------
 // found: what the engine first made of it, which may not be what went up ("the pyramids were built…" right after a pyramid
 // becomes its key words instead, so the same picture isn't shown twice)
-function remember(text: string, before: { words: string[]; subject: SceneItem | null }, next: string[], found: Scene, sc: Scene) {
+function remember(text: string, before: typeof rt.talkCtx, next: string[], found: Scene, sc: Scene) {
   rt.liveRecent.push({ text, ...before, after: (next || []).slice(), found: found.show ? sceneSig(found) : "", sc })
   if (rt.liveRecent.length > REVISE) rt.liveRecent.shift()
 }
@@ -94,7 +93,7 @@ function reviseRecent(words: string[]) {
   for (const r of rt.liveRecent) {
     r.after = r.after.concat(words).slice(0, 40)
     const now = Date.now(), doubt = r.text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
-    const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, next: r.after, doubt })
+    const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, recent: r.recent, next: r.after, doubt })
     // only a better picture: never one taken away, or turned into words, and only when the reading changed
     if (!sc.show || sc.words || sceneSig(sc) === r.found) continue
     swapScene(r.sc, sc, true)
@@ -109,7 +108,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   const words = text.split(/\s+/).filter(Boolean), now = Date.now()
   const doubt = words.map(E.normalize).filter((w) => rt.doubt[w] > now)
   reviseRecent(words.map(E.normalize))
-  const before = { words: rt.talkCtx.words, subject: rt.talkCtx.subject }
+  const before = { ...rt.talkCtx }
   const found = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
   let sc = found.show ? found : E.wordScene(text, { live: true })
   const hl = E.highlightAts(sc)
@@ -117,6 +116,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
   if (!sc.show) return "none"
   if (sc.subjects && sc.subjects.length) rt.talkCtx.subject = sc.subjects[0]
+  if (!sc.words) rt.talkCtx.recent = rt.talkCtx.recent.concat(sc).slice(-4)
   if (early.length && !sc.words) {
     // even with the same pictures, the caption is the whole sentence now
     swapScene(early.shift()!, sc)
@@ -193,7 +193,7 @@ export function enterTalk() {
   if (get().talk) { if (canListen && !get().listening) startListening(); return }
   pause(); hideRecap()
   if (get().listening) stopListening()
-  rt.loaded = false; rt.transcript = []; rt.talkCtx = { words: [], subject: null }
+  rt.loaded = false; rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [] }
   set({ talk: true, boardIsTalk: true, ticker: [], dots: [], count: null, panel: null })
   clearBoard()
   talkHeading()

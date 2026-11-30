@@ -10,6 +10,7 @@ var TEETH = cueSet(SENSES.teeth),
     CHEM = cueSet(SENSES.chem),
     LOUD = cueSet(SENSES.loud),
     SKY = cueSet(SENSES.sky),
+    LIGHT_ENERGY = cueSet(SENSES.lightEnergy),
     MUSIC = cueSet(SENSES.music),
     // speech recognizers sometimes write the wrong homophone; where it sits in the sentence usually gives it away
     MODAL = cueSet(SENSES.modal),
@@ -32,6 +33,8 @@ function contextual(w, i, raw, cues){
     case "solution": case "solutions": return hasCue(cues, CHEM) ? undefined : null;
     case "volume": return hasCue(cues, LOUD) ? em("🔊") : ic("beaker");
     case "space": return hasCue(cues, SKY) ? ic("rocket") : null;
+    // "light travels from the sun", "a telescope collects light": the light itself, which a light bulb would misname
+    case "light": return hasCue(cues, LIGHT_ENERGY) ? null : undefined;
     case "note": return hasCue(cues, MUSIC) ? undefined : null;
     case "plot": return hasCue(cues, STORY) ? undefined : null;
     case "capital": return raw[i + 1] && (/^[a-z]$/i.test(raw[i + 1]) || /^letters?$/i.test(raw[i + 1])) ? em("🔠") : null;
@@ -154,11 +157,15 @@ function dangling(text){
 var NEEDS_DET = cueSet(SENSES.needsDet);
 var NOUN_DET = cueSet(SENSES.nounDet);
 var NOUN_ADJ = cueSet(SENSES.nounAdj);
+// after "the rings", "the trains": still the things themselves
+var NOUN_AFTER = cueSet(["are", "were", "is", "was", "have", "had", "can", "will", "and", "or", "of", "in", "on"]);
 function usedAsVerb(w, i, norm){
   if (NEEDS_DET[w] && !NOUN_DET[norm[i - 1]] && !(NOUN_ADJ[norm[i - 1]] && NOUN_DET[norm[i - 2]])) return true;
   if (!NOUN_VERB[w]) return false;
   var pv = norm[i - 1] || "";
-  return !!VERB_BEFORE[pv];
+  if (VERB_BEFORE[pv]) return true;
+  // "a vaccine trains the immune system", "a scale measures weight": right after the thing that does it, it's what it does
+  return /s$/.test(w) && i >= 2 && !!NOUN_DET[norm[i - 2]] && !NOUN_DET[pv] && !NOUN_ADJ[pv] && !NOUN_AFTER[norm[i + 1] || "and"];
 }
 
 // Fraction pictures (pizza, halves...) only make sense in a maths sentence; "the whole cycle" must not show a pizza.
