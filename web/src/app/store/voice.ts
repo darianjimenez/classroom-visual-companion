@@ -100,16 +100,25 @@ function makeRecognizer(Rec: RecognizerClass) {
   r.onerror = (e) => {
     logVoice("error: " + e.error + (e.message ? " (" + e.message + ")" : ""))
     if (e.error === "no-speech" || e.error === "aborted") return
-    // Brave, Opera and other Chromium browsers have the recogniser but not Google's service behind it: listen on the device instead
-    if (e.error === "network" && ON_DEVICE && !(r instanceof WhisperRecognizer)) {
-      logVoice("Chrome's speech service isn't reachable; switching to on-device recognition")
+    const native = !(r instanceof WhisperRecognizer)
+    // The browser has a speech recogniser, but the service behind it won't work here: Brave and Opera have no Google service
+    // ("network"), Arc and other Chromium browsers refuse it, and Safari does when Dictation is off ("not-allowed",
+    // "service-not-allowed", with the microphone already allowed). Whisper on the device needs only the microphone.
+    const refused = e.error === "network" || e.error === "service-not-allowed" || (e.error === "not-allowed" && rt.micOk)
+    if (native && refused && ON_DEVICE) {
+      logVoice("this browser's speech service won't work here (" + e.error + "); switching to on-device recognition")
       rt.nativeFailed = true; rt.recognition = null
       try { r.abort() } catch { /* already stopped */ }
+      const msg = "This browser's speech service isn't available, so voice runs on this device instead."
+      setVoice({ status: msg })
+      if (get().talk) setLive(msg)
       startRecognizer()
       return
     }
-    stopListening(e.error === "not-allowed" || e.error === "service-not-allowed"
-      ? "Speech recognition was blocked. Allow the microphone for this site (the icon at the left of the address bar), then try again."
+    stopListening(e.error === "not-allowed" && (!rt.micOk || !native)
+      ? "Microphone access was blocked. Allow the microphone for this site (the icon at the left of the address bar), then try again."
+      : e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "The microphone works, but this browser won't turn speech into text here. In Safari, turn on Dictation (System Settings → Keyboard); or use Google Chrome."
       : e.error === "audio-capture" ? "No microphone audio. On a Mac, check System Settings → Privacy & Security → Microphone."
       : e.error === "network" ? "Couldn't reach Chrome's speech service. Brave, Opera and some other Chromium browsers don't include it. Use Google Chrome."
       : e.error === "whisper" ? "The speech model couldn't start" + (e.message ? " (" + e.message + ")" : "") + ". Check the internet connection the first time, then try again."
@@ -150,11 +159,11 @@ export function startListening() {
   logVoice("requesting microphone; secure: " + window.isSecureContext + "; framed: " + (window.top !== window.self))
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { startRecognizer(); return }
   navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-    logVoice("microphone granted")
+    logVoice("microphone granted"); rt.micOk = true
     stream.getTracks().forEach((t) => t.stop())
     if (get().listening) { setVoice({ status: "Starting…" }); startRecognizer() }
   }).catch((err: Error) => {
-    logVoice("getUserMedia failed: " + err.name)
+    logVoice("getUserMedia failed: " + err.name); rt.micOk = false
     stopListening(err.name === "NotAllowedError" ? "Microphone access was blocked. Allow the microphone for this site (the icon at the left of the address bar), then try again."
       : err.name === "NotFoundError" ? "No microphone found." : "Couldn't open the microphone (" + err.name + ").")
   })
