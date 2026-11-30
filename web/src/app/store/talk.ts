@@ -1,6 +1,6 @@
 // Just talk: no script. Each idea spoken (or typed) becomes a picture, and at the end there is a slideshow.
 import { toast } from "sonner"
-import { clearBoard, dropFrameScene, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
+import { clearBoard, dropFrameScene, fileFrame, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
 import { E, get, set } from "./core.ts"
 import { pause, resetPlayback } from "./playback.ts"
 import { rt } from "./runtime.ts"
@@ -19,25 +19,34 @@ function showLiveScene(sc: Scene) {
   rt.lastLiveAt = Date.now()
   if (get().talk) { set({ boardIsTalk: true }); talkHeading() }
 }
-// Live pictures each get a few seconds on screen, so students have time to look. Ones that arrive faster wait their turn;
-// if several pile up, each gets half the time (so the board doesn't fall behind the teacher) and the newest few are kept.
+// Live pictures each get a few seconds on screen, so students have time to look, and ones that arrive faster wait their
+// turn. But the board keeps up with the teacher: once a picture is ready it waits at most about 3 seconds, and a backlog
+// (a long stretch without a pause becomes several ideas at once) goes up 2 seconds apart. Without that, a 13-second
+// run-on left the last picture 16 seconds behind. The newest few are kept. Calm mode never hurries.
+const queuedAt = new WeakMap<Scene, number>()
 function pumpLive() {
   clearTimeout(rt.liveTimer)
-  if (!rt.liveQueue.length) return
-  const hold = rt.liveQueue.length > 1 && !get().prefs.calm ? Math.max(3000, liveHold() / 2) : liveHold()
-  const wait = rt.lastLiveAt + hold - Date.now()
+  const q = rt.liveQueue
+  if (!q.length) return
+  let showAt = rt.lastLiveAt + liveHold()
+  if (!get().prefs.calm) {
+    const quick = rt.lastLiveAt + Math.min(2000, liveHold())
+    showAt = Math.min(showAt, q.length > 1 ? quick : Math.max(quick, (queuedAt.get(q[0]) ?? Date.now()) + 3000))
+  }
+  const wait = showAt - Date.now()
   if (wait > 0) { rt.liveTimer = setTimeout(pumpLive, wait); return }
-  showLiveScene(rt.liveQueue.shift()!)
-  if (rt.liveQueue.length) rt.liveTimer = setTimeout(pumpLive, liveHold())
+  showLiveScene(q.shift()!)
+  pumpLive()
 }
 // finishing: anything still waiting goes straight into the slideshow
 function flushLive() { clearTimeout(rt.liveTimer); while (rt.liveQueue.length) showLiveScene(rt.liveQueue.shift()!) }
 function queueScene(sc: Scene) {
   if (!get().talk) set({ heading: { tag: "Live", color: "var(--live)", title: "Listening…" } })
   const q = rt.liveQueue
-  q.push(sc)
-  // too many waiting: the oldest word card goes first, then the oldest picture
-  while (q.length > 3) { const i = q.findIndex((x, k) => x.words && k < q.length - 1); q.splice(i >= 0 ? i : 0, 1) }
+  q.push(sc); queuedAt.set(sc, Date.now())
+  // too many waiting: the oldest goes straight into the storyboard, so nothing said is lost and the screen stays current
+  while (q.length > 3) fileFrame(q.shift()!)
+  if (get().talk) talkHeading()
   pumpLive()
 }
 
@@ -46,7 +55,7 @@ function queueScene(sc: Scene) {
 // sentence is in, that picture is swapped for the sentence's own scene, or taken down if the sentence had none.
 function swapScene(old: Scene, sc: Scene, revised?: boolean) {
   const i = rt.liveQueue.indexOf(old)
-  if (i >= 0) rt.liveQueue[i] = sc
+  if (i >= 0) { rt.liveQueue[i] = sc; queuedAt.set(sc, queuedAt.get(old) ?? Date.now()) }
   else replaceFrameScene(old, sc, revised)
 }
 function dropEarly(old: Scene) {
@@ -69,6 +78,9 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
   if (ws.length < 4) return
   const text = ws.slice(0, -1).join(" ")
+  // an earlier sentence is still on its way (being written, or waiting to be drawn): its pictures go up first, so the board
+  // keeps the order things were said in
+  if (!rt.early[key]?.sc && (rt.pending || Object.keys(rt.heard).some((k) => +k < key))) return
   const e = rt.early[key] || (rt.early[key] = { text: "", sc: null })
   if (e.text === text) return
   e.text = text

@@ -69,6 +69,15 @@ export function startFrame(id: number | string, sc: Scene, si: number) {
   set((s) => ({ frames: s.frames.concat(rec), stage: "hero", viewing: rec.n, heroMode: "enter", activeN: rec.n, revealAt: -1 }))
   updatePace()
 }
+/** a scene the live board had no time to show: it goes into the storyboard without taking the screen */
+export function fileFrame(sc: Scene) {
+  rt.frameCount++
+  E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
+  rt.shownSigs[sceneSig(sc)] = true
+  rt.recent.push(sceneSig(sc))
+  if (rt.recent.length > 20) rt.recent.shift()
+  set((s) => ({ frames: s.frames.concat({ ...makeFrame(rt.frameCount, sc, -1), done: true }) }))
+}
 /** A picture drawn mid-sentence, now that the whole sentence is in: show the better scene in its place */
 export function replaceFrameScene(old: Scene, sc: Scene, revised?: boolean) {
   const f = get().frames.find((x) => x.scene === old)

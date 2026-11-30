@@ -235,8 +235,17 @@ function Filmstrip() {
   const ref = React.useRef<HTMLDivElement>(null)
   const done = frames.filter((f) => f.done).slice(-60)
   const last = done.length ? done[done.length - 1].n : 0
-  // a full row wraps onto a new line; the strip keeps its height and shows the newest row (earlier rows scroll up)
+  // a full row wraps onto a new line; the strip keeps its height and shows the newest row (earlier rows scroll up), also when
+  // the screen changes size (a tablet turned round, full screen) and the rows re-flow
   React.useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight }, [last])
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    let w = el.clientWidth
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; el.scrollTop = el.scrollHeight } })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [stage])
   if (stage !== "hero") return null
   return (
     <div ref={ref} className="thumb-scroll flex h-25 shrink-0 flex-wrap content-start gap-3 overflow-x-hidden overflow-y-auto border-t border-board-line px-2 pt-3 pb-1" aria-label="Scenes so far">

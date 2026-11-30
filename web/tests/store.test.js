@@ -223,6 +223,35 @@ test("Just talk: an early picture is replaced by its own sentence, even when the
   a().finishTalk(); a().showLessons()
 })
 
+test("Just talk: pictures keep the order things were said in", () => {
+  a().enterTalk()
+  // a fast talker: a long stretch is still being written when the next sentence's first guess comes in
+  talk.voiceInterim(0, "The sun heats the ocean and")
+  talk.voiceInterim(1, "Then the rain flows into rivers")
+  talk.voicePhrase("The sun heats the ocean and the water evaporates. The vapor rises and cools and forms clouds.", [], 0)
+  talk.voiceInterim(1, "Then the rain flows into rivers and back")
+  mock.timers.tick(40000)
+  const caps = S().frames.map((f) => f.scene.caption || "")
+  const at = (re) => caps.findIndex((c) => re.test(c))
+  assert.ok(at(/sun heats/i) >= 0 && at(/vapor rises/i) > at(/sun heats/i), caps.join(" | "))
+  assert.ok(at(/rain/i) < 0 || at(/rain/i) > at(/vapor rises/i), caps.join(" | "))
+  a().finishTalk(); a().showLessons()
+})
+
+test("Just talk: the board keeps up when several ideas come at once", () => {
+  a().enterTalk()
+  a().sayTyped("A volcano erupts. The rocket flies to the moon. A whale swims in the ocean. The farmer feeds the cow. Bees visit flowers.")
+  // a backlog goes up 2 seconds apart, not a full hold each, and nothing is left out (the clock steps a second at a time:
+  // in one big step the test clock would already read the end when the first timer fires)
+  for (let i = 0; i < 7; i++) mock.timers.tick(1000)
+  assert.deepEqual(S().frames.map((f) => f.scene.caption), ["A volcano erupts", "The rocket flies to the moon", "A whale swims in the ocean", "The farmer feeds the cow", "Bees visit flowers"])
+  // and a single picture kept waiting goes up within about 3 seconds of being ready
+  a().sayTyped("The knight holds a shield.")
+  for (let i = 0; i < 31; i++) mock.timers.tick(100)
+  assert.equal(S().frames.length, 6)
+  a().finishTalk(); a().showLessons()
+})
+
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
 })
