@@ -67,6 +67,27 @@ export function startFrame(id: number | string, sc: Scene, si: number) {
   set((s) => ({ frames: s.frames.concat(rec), stage: "hero", viewing: rec.n, heroMode: "enter", activeN: rec.n, revealAt: -1 }))
   updatePace()
 }
+/** A picture drawn mid-sentence, now that the whole sentence is in: show the better scene in its place */
+export function replaceFrameScene(old: Scene, sc: Scene) {
+  const f = get().frames.find((x) => x.scene === old)
+  if (!f) return
+  E.sceneKeys(sc).forEach((k) => { rt.shownKeys[k] = true })
+  E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
+  const i = rt.recent.lastIndexOf(sceneSig(old))
+  if (i >= 0) rt.recent[i] = sceneSig(sc)
+  set((s) => ({ frames: s.frames.map((x) => (x === f ? { ...x, scene: sc, svg: E.renderScene(sc) } : x)) }))
+}
+/** ...or take it down, if the whole sentence turned out to have no picture (only while it's still the newest) */
+export function dropFrameScene(old: Scene) {
+  const frames = get().frames, f = frames[frames.length - 1]
+  if (!f || f.scene !== old) return
+  if (rt.active?.n === f.n) rt.active = null
+  const i = rt.recent.lastIndexOf(sceneSig(old))
+  if (i >= 0) rt.recent.splice(i, 1)
+  const rest = frames.slice(0, -1), prev = rest.length ? rest[rest.length - 1].n : null
+  set({ frames: rest, viewing: prev, activeN: null })
+  if (!rest.length) showEmpty()
+}
 export function renderHero(n: number, live: boolean) {
   clearTimeout(rt.settleTimer)
   const frames = get().frames
@@ -89,7 +110,7 @@ export function clearBoard() {
   rt.active = null; rt.frameCount = 0
   rt.shownKeys = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
   clearTimeout(rt.liveTimer); rt.liveQueue = []; rt.lastLiveAt = 0
-  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.doubt = {}
+  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.doubt = {}; rt.early = null; rt.pendingEarly = []
   set({ frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "", recapOpen: false })
   showEmpty()
   updatePace()

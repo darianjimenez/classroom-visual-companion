@@ -28,15 +28,16 @@ export type SegmentEvent =
 
 export const SEGMENT = {
   /** quiet this long ends a sentence */
-  endSilenceMs: 700,
+  endSilenceMs: 600,
   /** kept from just before the talking starts, so the first sound isn't clipped */
   preRollMs: 300,
   /** shorter than this is a cough or a chair, not words */
   minSpeechMs: 250,
   /** a stretch with no pause is cut here, at its quietest moment in the last 3 seconds */
   maxMs: 12000,
-  /** how often a sentence still being spoken is sent for a first guess */
-  interimMs: 1000,
+  /** how often a sentence still being spoken is sent for a first guess (skipped while Whisper is still busy), so its
+   * pictures can go up before it ends */
+  interimMs: 600,
 }
 
 /** cuts a stream into the 32 ms frames the speech detectors read */

@@ -1,6 +1,6 @@
 // Just talk: no script. Each idea spoken (or typed) becomes a picture, and at the end there is a slideshow.
 import { toast } from "sonner"
-import { clearBoard, finishActive, hideRecap, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
+import { clearBoard, dropFrameScene, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
 import { E, get, set } from "./core.ts"
 import { pause, resetPlayback } from "./playback.ts"
 import { rt } from "./runtime.ts"
@@ -20,19 +20,66 @@ function showLiveScene(sc: Scene) {
   if (get().talk) { set({ boardIsTalk: true }); talkHeading() }
 }
 // Live pictures each get a few seconds on screen, so students have time to look. Ones that arrive faster wait their turn;
-// if several pile up, the newest few are kept.
+// if several pile up, each gets half the time (so the board doesn't fall behind the teacher) and the newest few are kept.
 function pumpLive() {
   clearTimeout(rt.liveTimer)
   if (!rt.liveQueue.length) return
-  const wait = rt.lastLiveAt + liveHold() - Date.now()
+  const hold = rt.liveQueue.length > 1 && !get().prefs.calm ? Math.max(3000, liveHold() / 2) : liveHold()
+  const wait = rt.lastLiveAt + hold - Date.now()
   if (wait > 0) { rt.liveTimer = setTimeout(pumpLive, wait); return }
   showLiveScene(rt.liveQueue.shift()!)
   if (rt.liveQueue.length) rt.liveTimer = setTimeout(pumpLive, liveHold())
 }
 // finishing: anything still waiting goes straight into the slideshow
 function flushLive() { clearTimeout(rt.liveTimer); while (rt.liveQueue.length) showLiveScene(rt.liveQueue.shift()!) }
+function queueScene(sc: Scene) {
+  if (!get().talk) set({ heading: { tag: "Live", color: "var(--live)", title: "Listening…" } })
+  const q = rt.liveQueue
+  q.push(sc)
+  // too many waiting: the oldest word card goes first, then the oldest picture
+  while (q.length > 3) { const i = q.findIndex((x, k) => x.words && k < q.length - 1); q.splice(i >= 0 ? i : 0, 1) }
+  pumpLive()
+}
+
+// ---------- pictures while the sentence is still being said ----------
+// The recogniser's first guesses arrive word by word. As soon as they name something, its picture goes up; when the whole
+// sentence is in, that picture is swapped for the sentence's own scene, or taken down if the sentence had none.
+function swapEarly(old: Scene, sc: Scene) {
+  const i = rt.liveQueue.indexOf(old)
+  if (i >= 0) rt.liveQueue[i] = sc
+  else replaceFrameScene(old, sc)
+}
+function dropEarly(old: Scene) {
+  const i = rt.liveQueue.indexOf(old)
+  if (i >= 0) rt.liveQueue.splice(i, 1)
+  else dropFrameScene(old)
+}
+/** a first guess at the sentence being said (key: which sentence, as the recogniser numbers them) */
+export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
+  if (rt.early && rt.early.key !== key) rt.early = null
+  // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
+  const ws = String(raw).trim().split(/\s+/).filter(Boolean)
+  if (ws.length < 4) return
+  const text = ws.slice(0, -1).join(" ")
+  const e = rt.early || (rt.early = { key, text: "", sc: null })
+  if (e.text === text) return
+  e.text = text
+  const now = Date.now(), shaky = new Set(unsure.map(E.normalize))
+  const doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now || shaky.has(w))
+  const sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: [], doubt })
+  if (!sc.show || sc.words) return
+  if (e.sc) { if (sceneSig(e.sc) !== sceneSig(sc)) { swapEarly(e.sc, sc); e.sc = sc } return }
+  const q = rt.liveQueue
+  if (shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) return
+  e.sc = sc
+  queueScene(sc)
+}
+/** listening stopped or restarted: a sentence that was being said won't be finished, so its picture stays as it is */
+export function forgetEarly() { rt.early = null }
+
 // next: the words said just after this phrase. Live talk waits for them, so "it" and "they", and what a word means, can settle.
-function phraseScene(text: string, next: string[]): "none" | "same" | "words" | "shown" {
+// early: pictures already up from this phrase while it was being said; the first scene takes the first one's place.
+function phraseScene(text: string, next: string[], early: Scene[] = []): "none" | "same" | "words" | "shown" {
   if (get().talk) rt.transcript.push(text)
   const words = text.split(/\s+/).filter(Boolean), now = Date.now()
   const doubt = words.map(E.normalize).filter((w) => rt.doubt[w] > now)
@@ -43,31 +90,33 @@ function phraseScene(text: string, next: string[]): "none" | "same" | "words" | 
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
   if (!sc.show) return "none"
   if (sc.subjects && sc.subjects.length) rt.talkCtx.subject = sc.subjects[0]
+  if (early.length && !sc.words) {
+    // even with the same pictures, the caption is the whole sentence now
+    swapEarly(early.shift()!, sc)
+    return "shown"
+  }
   const q = rt.liveQueue
   if (shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) {
     const w = sc.words ? null : wordsInstead(text, true)
     if (!w || (q.length && sceneSig(q[q.length - 1]) === sceneSig(w))) return "same"
     sc = w
   }
-  if (!get().talk) set({ heading: { tag: "Live", color: "var(--live)", title: "Listening…" } })
-  q.push(sc)
-  // too many waiting: the oldest word card goes first, then the oldest picture
-  while (q.length > 3) { const i = q.findIndex((x, k) => x.words && k < q.length - 1); q.splice(i >= 0 ? i : 0, 1) }
-  pumpLive()
+  queueScene(sc)
   return sc.words ? "words" : "shown"
 }
 // One phrase becomes pictures. Long ones are split into ideas; recent words, the last subject and the words that
 // follow go along, so "it", "they" and the lesson's topic carry over.
-function drawPhrase(raw: string, nextText: string) {
+function drawPhrase(raw: string, nextText: string, early: Scene[] = []) {
   const text = String(raw).trim()
-  if (!text) return
+  if (!text) { early.forEach(dropEarly); return }
   let made = 0, words = 0, same = 0
   const parts = E.splitSpoken(text)
   parts.forEach((part, k) => {
     const next = parts.slice(k + 1).concat(nextText || "").join(" ").split(/\s+/).filter(Boolean).slice(0, 24).map(E.normalize)
-    const r = phraseScene(part, next)
+    const r = phraseScene(part, next, early)
     if (r === "shown") made++; else if (r === "words") words++; else if (r === "same") same++
   })
+  early.forEach(dropEarly)
   if (!get().talk) return
   const heard = "“" + (text.length > 90 ? text.slice(0, 88) + "…" : text) + "”"
   if (made && words) setLive(heard + " · " + (made + words) + " scenes")
@@ -78,24 +127,26 @@ function drawPhrase(raw: string, nextText: string) {
 }
 // The recogniser sends a phrase whenever the speaker pauses. Each one waits a moment before it is drawn: if the pause split
 // one idea ("we're learning about American" … "football"), the two halves are joined; otherwise the next phrase becomes
-// context for this one. A little later on screen, but far fewer wrong pictures.
+// context for this one. A picture drawn while it was being said is already up, so the wait doesn't hold the board back.
 const LOOKAHEAD_MS = 1200
-export function voicePhrase(raw: string, unsure: string[] = []) {
-  let text = String(raw).trim()
-  if (!text) return
+export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
+  const mine = rt.early && rt.early.key === key ? rt.early.sc : null
+  if (rt.early && rt.early.key === key) rt.early = null
+  let text = String(raw).trim(), early = mine ? [mine] : []
+  if (!text) { early.forEach(dropEarly); return }
   const until = Date.now() + 30000
   unsure.forEach((w) => { const k = E.normalize(w); if (k) rt.doubt[k] = until })
   clearTimeout(rt.pendingTimer)
-  if (rt.pending && E.dangling(rt.pending)) text = rt.pending + " " + text
-  else if (rt.pending) drawPhrase(rt.pending, text)
-  rt.pending = text
+  if (rt.pending && E.dangling(rt.pending)) { text = rt.pending + " " + text; early = rt.pendingEarly.concat(early) }
+  else if (rt.pending) drawPhrase(rt.pending, text, rt.pendingEarly)
+  rt.pending = text; rt.pendingEarly = early
   rt.pendingTimer = setTimeout(flushPending, LOOKAHEAD_MS)
 }
 export function flushPending() {
   clearTimeout(rt.pendingTimer)
-  const t = rt.pending
-  rt.pending = ""
-  if (t) drawPhrase(t, "")
+  const t = rt.pending, early = rt.pendingEarly
+  rt.pending = ""; rt.pendingEarly = []
+  if (t) drawPhrase(t, "", early)
 }
 
 export function enterTalk() {

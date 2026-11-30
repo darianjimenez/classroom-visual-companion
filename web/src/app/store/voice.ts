@@ -7,7 +7,7 @@ import { rt } from "./runtime.ts"
 import { scriptHint, talkHint } from "../whisper/hint.ts"
 import { WhisperRecognizer } from "../whisper/recognizer.ts"
 import { ON_DEVICE, recognizerFor, voiceBlurb, type RecognizerClass } from "./speech.ts"
-import { flushPending, setLive, voicePhrase } from "./talk.ts"
+import { flushPending, forgetEarly, setLive, voiceInterim, voicePhrase } from "./talk.ts"
 import type { AppData } from "./types.ts"
 
 /** Settings → Live voice shows this log, to work out why the microphone isn't working */
@@ -91,7 +91,8 @@ function makeRecognizer(Rec: RecognizerClass) {
         const upto = fin ? ws.length : Math.max(done, ws.length - 1)
         for (let k = done; k < upto; k++) followWord(ws[k])
         rt.follow.processed[i] = Math.max(done, upto)
-      } else if (fin) voicePhrase(t, unsure)
+      } else if (fin) voicePhrase(t, unsure, i)
+      else voiceInterim(i, t, unsure)
       if (!fin) interim += t
     }
     setVoice({ interim: interim ? "hearing: " + interim : "" })
@@ -138,7 +139,7 @@ function makeRecognizer(Rec: RecognizerClass) {
 function startRecognizer() {
   const Rec = recognizerFor(get().prefs, rt.nativeFailed)
   if (!Rec) return
-  rt.follow.processed = {}
+  rt.follow.processed = {}; forgetEarly()
   rt.recognition = makeRecognizer(Rec)
   try { rt.recognition.start() } catch (err) {
     const name = (err as Error).name
@@ -170,7 +171,7 @@ export function startListening() {
 }
 export function stopListening(msg?: string) {
   set({ listening: false }); clearTimeout(rt.restartTimer)
-  flushPending()
+  flushPending(); forgetEarly()
   const r = rt.recognition
   rt.recognition = null
   if (r) { try { r.abort() } catch { /* already stopped */ } }

@@ -39,7 +39,7 @@ test("a long stretch without a pause is cut, and nothing is lost", () => {
   const f = finals(ev)
   assert.equal(f.length, 1)
   assert.ok(f[0].audio.length <= ms(12000))
-  // while it goes on, a first guess is asked for about once a second
+  // while it goes on, a first guess is asked for more than once a second
   assert.ok(ev.filter((e) => e.type === "interim").length >= 15)
 })
 

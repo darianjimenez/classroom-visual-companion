@@ -23,6 +23,8 @@ export const rt = {
   liveQueue: [] as Scene[], liveTimer: undefined as Timer | undefined, lastLiveAt: 0, voiceSeq: 0,
   transcript: [] as string[], talkCtx: { words: [] as string[], subject: null as SceneItem | null },
   pending: "", pendingTimer: undefined as Timer | undefined,
+  /** a picture put up from the sentence still being said (key: the recogniser's result), and those of the phrase waiting to be drawn */
+  early: null as { key: number; text: string; sc: Scene | null } | null, pendingEarly: [] as Scene[],
   /** words the recogniser wasn't sure of, and until when that counts: they get no picture */
   doubt: {} as Record<string, number>,
   // Claude
