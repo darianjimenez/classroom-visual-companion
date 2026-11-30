@@ -117,6 +117,10 @@ test("blocks: a thing after a word like stone, an action before what it stops", 
   const { E } = loadEngine()
   assert.notEqual(E.analyze("Workers moved huge stone blocks with ramps and sleds.", {}).relation, "versus")
   assert.equal(E.analyze("The goalie blocks the ball.", {}).relation, "versus")
+  // "the blocks were heavy": the word before says it's the blocks themselves
+  const heavy = E.analyze("So the blocks were like really, really heavy.", {})
+  assert.notEqual(heavy.relation, "versus")
+  assert.equal(heavy.show, true)
 })
 
 test("a title's full stop doesn't end the sentence", () => {

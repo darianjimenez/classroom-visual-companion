@@ -57,6 +57,7 @@ function dropEarly(old: Scene) {
 }
 /** a first guess at the sentence being said (key: which sentence, as the recogniser numbers them) */
 export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
+  holdHalf()
   if (rt.early && rt.early.key !== key) rt.early = null
   // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
@@ -79,23 +80,25 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
 export function forgetEarly() { rt.early = null }
 
 // ---------- second thoughts about the last few pictures ----------
-function remember(text: string, before: { words: string[]; subject: SceneItem | null }, next: string[], sc: Scene) {
-  rt.liveRecent.push({ text, ...before, after: (next || []).slice(), sc })
+// found: what the engine first made of it, which may not be what went up ("the pyramids were built…" right after a pyramid
+// becomes its key words instead, so the same picture isn't shown twice)
+function remember(text: string, before: { words: string[]; subject: SceneItem | null }, next: string[], found: Scene, sc: Scene) {
+  rt.liveRecent.push({ text, ...before, after: (next || []).slice(), found: found.show ? sceneSig(found) : "", sc })
   if (rt.liveRecent.length > REVISE) rt.liveRecent.shift()
 }
 // What a word means often only shows later: "Grab your brush … go to the sink … clean your teeth" is a toothbrush, not a
 // paintbrush; "the bat" turns out to be baseball. The last few pictures are read again with everything said since, and one
-// that comes out differently is changed where it is.
+// that comes out differently from the first reading is changed where it is.
 const REVISE = 3
 function reviseRecent(words: string[]) {
   for (const r of rt.liveRecent) {
     r.after = r.after.concat(words).slice(0, 40)
     const now = Date.now(), doubt = r.text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
     const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, next: r.after, doubt })
-    // only a better picture: never one taken away, or turned into words
-    if (!sc.show || sc.words || sceneSig(sc) === sceneSig(r.sc)) continue
+    // only a better picture: never one taken away, or turned into words, and only when the reading changed
+    if (!sc.show || sc.words || sceneSig(sc) === r.found) continue
     swapScene(r.sc, sc, true)
-    r.sc = sc
+    r.sc = sc; r.found = sceneSig(sc)
   }
 }
 
@@ -107,8 +110,8 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   const doubt = words.map(E.normalize).filter((w) => rt.doubt[w] > now)
   reviseRecent(words.map(E.normalize))
   const before = { words: rt.talkCtx.words, subject: rt.talkCtx.subject }
-  let sc = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
-  if (!sc.show) sc = E.wordScene(text, { live: true })
+  const found = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
+  let sc = found.show ? found : E.wordScene(text, { live: true })
   const hl = E.highlightAts(sc)
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
@@ -117,7 +120,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   if (early.length && !sc.words) {
     // even with the same pictures, the caption is the whole sentence now
     swapScene(early.shift()!, sc)
-    remember(text, before, next, sc)
+    remember(text, before, next, found, sc)
     return "shown"
   }
   const q = rt.liveQueue
@@ -127,7 +130,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
     sc = w
   }
   queueScene(sc)
-  remember(text, before, next, sc)
+  remember(text, before, next, found, sc)
   return sc.words ? "words" : "shown"
 }
 // One phrase becomes pictures. Long ones are split into ideas; recent words, the last subject and the words that
@@ -155,6 +158,17 @@ function drawPhrase(raw: string, nextText: string, early: Scene[] = []) {
 // one idea ("we're learning about American" … "football"), the two halves are joined; otherwise the next phrase becomes
 // context for this one. A picture drawn while it was being said is already up, so the wait doesn't hold the board back.
 const LOOKAHEAD_MS = 1200
+// A phrase that stops mid-idea ("today we're gonna talk about" … "the pyramids") waits longer for the rest: on-device voice
+// only sends the second half once it too has ended, often 2 to 5 seconds later. While the teacher is still talking it keeps
+// waiting, up to a limit, so a half sentence is never drawn on its own just because the other half was long.
+const HALF_MS = 3000, HALF_MAX_MS = 10000
+function holdHalf() {
+  if (!rt.pending || !E.dangling(rt.pending)) return
+  const left = rt.pendingAt + HALF_MAX_MS - Date.now()
+  if (left <= 0) return
+  clearTimeout(rt.pendingTimer)
+  rt.pendingTimer = setTimeout(flushPending, Math.min(HALF_MS, left))
+}
 export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   const mine = rt.early && rt.early.key === key ? rt.early.sc : null
   if (rt.early && rt.early.key === key) rt.early = null
@@ -165,8 +179,8 @@ export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   clearTimeout(rt.pendingTimer)
   if (rt.pending && E.dangling(rt.pending)) { text = rt.pending + " " + text; early = rt.pendingEarly.concat(early) }
   else if (rt.pending) drawPhrase(rt.pending, text, rt.pendingEarly)
-  rt.pending = text; rt.pendingEarly = early
-  rt.pendingTimer = setTimeout(flushPending, LOOKAHEAD_MS)
+  rt.pending = text; rt.pendingEarly = early; rt.pendingAt = Date.now()
+  rt.pendingTimer = setTimeout(flushPending, E.dangling(text) ? HALF_MS : LOOKAHEAD_MS)
 }
 export function flushPending() {
   clearTimeout(rt.pendingTimer)

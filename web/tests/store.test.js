@@ -24,6 +24,7 @@ globalThis.fetch = async (url) => {
 mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 1_700_000_000_000 })
 
 const { useApp } = await import("../src/app/store/index.ts")
+const talk = await import("../src/app/store/talk.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)) }
@@ -165,6 +166,27 @@ test("Just talk: a picture changes when what's said next shows what a word meant
   a().sayTyped("We hit the ball in the baseball game.")
   mock.timers.tick(60000)
   assert.ok(!keys().some((k) => /⚾/.test(k) && /bat/.test(k)))
+  a().finishTalk(); a().showLessons()
+})
+
+test("Just talk: half a sentence waits for its other half, and a repeated picture stays as words", () => {
+  a().enterTalk()
+  // a pause in the middle: on-device voice sends the second half 3 seconds later, while the first is still waiting
+  talk.voicePhrase("Okay, um, so today we are gonna talk about", [], 0)
+  mock.timers.tick(1500)
+  talk.voiceInterim(1, "the pyramids in Egypt")
+  mock.timers.tick(1500)
+  talk.voicePhrase("the pyramids in Egypt.", [], 1)
+  mock.timers.tick(3000)
+  assert.equal(S().frames.length, 1)
+  assert.match(S().frames[0].scene.caption, /talk about the pyramids in Egypt$/)
+  // the same picture again becomes the key words, and reading it again later doesn't bring the picture back
+  talk.voicePhrase("So the pyramids were built long ago.", [], 2)
+  for (const [k, t] of [[3, "They used ramps and sleds."], [4, "It took many years."]]) { mock.timers.tick(1500); talk.voicePhrase(t, [], k) }
+  mock.timers.tick(30000)
+  const second = S().frames[1]
+  assert.ok(second.scene.words, "the second pyramid sentence is a word card")
+  assert.ok(!second.revised)
   a().finishTalk(); a().showLessons()
 })
 

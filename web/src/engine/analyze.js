@@ -75,11 +75,13 @@ function negated(text){
   }
   return false;
 }
-// "stone blocks", "building blocks with ramps": a thing, not the action of blocking
+// "stone blocks", "building blocks with ramps", "the blocks were heavy": a thing, not the action of blocking
 var BLOCK_NOUN_NEXT = { with: 1, and: 1, or: 1, to: 1, for: 1, of: 1, in: 1, on: 1, from: 1, into: 1, at: 1, by: 1, that: 1, which: 1 };
+var BLOCK_NOUN_BEFORE = toSet(["the", "these", "those", "some", "many", "my", "your", "his", "her", "our", "their", "its", "two", "three",
+  "stone", "wooden", "toy", "building", "big", "huge", "heavy", "giant", "concrete", "ice", "limestone", "granite"]);
 function blocksIsNoun(norm, i){
   if (norm[i] !== "blocks") return false;
-  return i === norm.length - 1 || !!BLOCK_NOUN_NEXT[norm[i + 1]];
+  return i === norm.length - 1 || !!BLOCK_NOUN_NEXT[norm[i + 1]] || !!BLOCK_NOUN_BEFORE[norm[i - 1] || ""];
 }
 // Speech recognisers write numbers as digits: "50%" is "fifty percent"
 function normTok(t){ return /\d%/.test(t) ? "percent" : /^0[.,;:!?]*$/.test(t) ? "zero" : normalize(t); }
@@ -141,7 +143,8 @@ function analyze(text, extra, context){
     if (names[i] || isName(raw, norm, i)) continue;
     var own = extraConcept(w, extra) !== undefined;
     if (!own && usedAsVerb(w, i, norm)) continue;
-    var c = conceptFor(w, extra), cx = own ? undefined : contextual(w, i, raw, cues);
+    // "blocks" is listed as an action ("the goalie blocks the ball"), so the thing is looked up as "block"
+    var c = conceptFor(w === "blocks" ? "block" : w, extra), cx = own ? undefined : contextual(w, i, raw, cues);
     if (cx === undefined && !own) cx = senseOf(w, i, norm, cues);
     if (cx !== undefined) c = cx;
     if (c && (c.emoji === "🐭" || c.icon === "mouse") && hasCue(cues, COMPUTER_CUES)) c = { emoji: "🖱️", key: "m:🖱️" };
