@@ -1,15 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/lexend";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-caption: 'Lexend Variable', 'Geist Variable', sans-serif;
+    --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-caption: var(--font-sans);
     /* one strong ease-out curve for every transition and enter/exit animation */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
@@ -159,7 +158,7 @@
 }
 /* ---------- the board: scenes, captions and states drawn from the picture engine ---------- */
 .scene { display: block; width: 100%; height: auto; }
-/* two typefaces only: Geist for the interface and picture labels, Lexend for what students read */
+/* one typeface, Atkinson Hyperlegible Next (made by the Braille Institute so letters like I, l and 1 can't be confused), for the interface, picture labels and what students read */
 .scene text[font-family^="Caveat"] { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
 .scene text[font-family^="Figtree"] { font-family: var(--font-sans); }
 .board .scene .el { transition: opacity 300ms var(--ease-out); }
