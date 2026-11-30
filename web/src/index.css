@@ -200,6 +200,11 @@
 .live-dot { background: var(--board-muted); }
 .board.mic-on .live-dot { background: var(--live); animation: live-pulse 1.6s ease-in-out infinite; }
 @keyframes live-pulse { 50% { opacity: 0.35; } }
+/* a picture a later sentence corrected: it glows for a moment, so the change isn't missed */
+.revised { animation: revised-glow 1.6s var(--ease-out) 2; }
+@keyframes revised-glow { 30% { opacity: 1; box-shadow: 0 0 0 3px var(--live); } }
+.revised-art { animation: hero-in 400ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .revised, .revised-art { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .board.mic-on .live-dot { animation: none; } }
 .tabular { font-variant-numeric: tabular-nums; }
 .thumb-scroll { scrollbar-width: thin; scrollbar-color: var(--board-line) transparent; }

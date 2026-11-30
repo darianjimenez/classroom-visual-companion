@@ -149,6 +149,25 @@ test("no microphone in this browser: Just talk says so", () => {
   a().showLessons()
 })
 
+test("Just talk: a picture changes when what's said next shows what a word meant", () => {
+  a().enterTalk()
+  a().sayTyped("Grab your brush.")
+  a().sayTyped("Then go to the sink.")
+  const keys = () => S().frames.map((f) => f.scene.objects.concat(f.scene.subjects).map((x) => x.key).join("+"))
+  assert.match(keys()[0], /paintbrush/)
+  // two sentences on, the teeth make it a toothbrush, in the same place on the board
+  a().sayTyped("Clean your teeth.")
+  mock.timers.tick(20000)
+  assert.match(keys()[0], /🪥/)
+  assert.ok(S().frames[0].revised)
+  // only the last three are read again: older pictures stay as they were
+  for (const t of ["The bat sleeps in the cave.", "A whale swims in the ocean.", "The rocket flies to the moon.", "The farmer feeds the cow."]) a().sayTyped(t)
+  a().sayTyped("We hit the ball in the baseball game.")
+  mock.timers.tick(60000)
+  assert.ok(!keys().some((k) => /⚾/.test(k) && /bat/.test(k)))
+  a().finishTalk(); a().showLessons()
+})
+
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
 })

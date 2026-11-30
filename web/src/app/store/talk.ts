@@ -7,6 +7,7 @@ import { rt } from "./runtime.ts"
 import { canListen } from "./speech.ts"
 import { plural, scrollToBoard, splitSentences } from "./text.ts"
 import type { Scene } from "./types.ts"
+import type { SceneItem } from "../../engine/index.js"
 import { startListening, stopListening } from "./voice.ts"
 
 /** the status line under the board in Just talk; miss marks it as a problem */
@@ -44,10 +45,10 @@ function queueScene(sc: Scene) {
 // ---------- pictures while the sentence is still being said ----------
 // The recogniser's first guesses arrive word by word. As soon as they name something, its picture goes up; when the whole
 // sentence is in, that picture is swapped for the sentence's own scene, or taken down if the sentence had none.
-function swapEarly(old: Scene, sc: Scene) {
+function swapScene(old: Scene, sc: Scene, revised?: boolean) {
   const i = rt.liveQueue.indexOf(old)
   if (i >= 0) rt.liveQueue[i] = sc
-  else replaceFrameScene(old, sc)
+  else replaceFrameScene(old, sc, revised)
 }
 function dropEarly(old: Scene) {
   const i = rt.liveQueue.indexOf(old)
@@ -68,7 +69,7 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   const doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now || shaky.has(w))
   const sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: [], doubt })
   if (!sc.show || sc.words) return
-  if (e.sc) { if (sceneSig(e.sc) !== sceneSig(sc)) { swapEarly(e.sc, sc); e.sc = sc } return }
+  if (e.sc) { if (sceneSig(e.sc) !== sceneSig(sc)) { swapScene(e.sc, sc); e.sc = sc } return }
   const q = rt.liveQueue
   if (shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) return
   e.sc = sc
@@ -77,13 +78,36 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
 /** listening stopped or restarted: a sentence that was being said won't be finished, so its picture stays as it is */
 export function forgetEarly() { rt.early = null }
 
+// ---------- second thoughts about the last few pictures ----------
+function remember(text: string, before: { words: string[]; subject: SceneItem | null }, next: string[], sc: Scene) {
+  rt.liveRecent.push({ text, ...before, after: (next || []).slice(), sc })
+  if (rt.liveRecent.length > REVISE) rt.liveRecent.shift()
+}
+// What a word means often only shows later: "Grab your brush … go to the sink … clean your teeth" is a toothbrush, not a
+// paintbrush; "the bat" turns out to be baseball. The last few pictures are read again with everything said since, and one
+// that comes out differently is changed where it is.
+const REVISE = 3
+function reviseRecent(words: string[]) {
+  for (const r of rt.liveRecent) {
+    r.after = r.after.concat(words).slice(0, 40)
+    const now = Date.now(), doubt = r.text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
+    const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, next: r.after, doubt })
+    // only a better picture: never one taken away, or turned into words
+    if (!sc.show || sc.words || sceneSig(sc) === sceneSig(r.sc)) continue
+    swapScene(r.sc, sc, true)
+    r.sc = sc
+  }
+}
+
 // next: the words said just after this phrase. Live talk waits for them, so "it" and "they", and what a word means, can settle.
 // early: pictures already up from this phrase while it was being said; the first scene takes the first one's place.
 function phraseScene(text: string, next: string[], early: Scene[] = []): "none" | "same" | "words" | "shown" {
   if (get().talk) rt.transcript.push(text)
   const words = text.split(/\s+/).filter(Boolean), now = Date.now()
   const doubt = words.map(E.normalize).filter((w) => rt.doubt[w] > now)
-  let sc = E.analyze(text, get().extra, { words: rt.talkCtx.words, subject: rt.talkCtx.subject, next: next || [], doubt })
+  reviseRecent(words.map(E.normalize))
+  const before = { words: rt.talkCtx.words, subject: rt.talkCtx.subject }
+  let sc = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
   if (!sc.show) sc = E.wordScene(text, { live: true })
   const hl = E.highlightAts(sc)
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
@@ -92,7 +116,8 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   if (sc.subjects && sc.subjects.length) rt.talkCtx.subject = sc.subjects[0]
   if (early.length && !sc.words) {
     // even with the same pictures, the caption is the whole sentence now
-    swapEarly(early.shift()!, sc)
+    swapScene(early.shift()!, sc)
+    remember(text, before, next, sc)
     return "shown"
   }
   const q = rt.liveQueue
@@ -102,6 +127,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
     sc = w
   }
   queueScene(sc)
+  remember(text, before, next, sc)
   return sc.words ? "words" : "shown"
 }
 // One phrase becomes pictures. Long ones are split into ideas; recent words, the last subject and the words that

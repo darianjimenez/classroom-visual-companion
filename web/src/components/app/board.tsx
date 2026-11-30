@@ -190,7 +190,7 @@ function Hero() {
       <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
         <div key={frame.n} className="hero-card relative w-[min(calc(100cqw-24px),calc((100cqh-16px)*1.6+16px))] rounded-xl bg-paper p-2 shadow-[var(--shadow-card)] ring-1 ring-board-line">
           <span className="tabular absolute -top-3 -left-3 z-10 flex size-6 items-center justify-center rounded-full bg-board text-xs font-semibold text-board-foreground ring-1 ring-board-edge">{frame.n}</span>
-          <div ref={art} className="overflow-hidden rounded-sm" dangerouslySetInnerHTML={{ __html: frame.svg }} />
+          <div ref={art} key={frame.revised} className={cn("overflow-hidden rounded-sm", frame.revised && "revised-art")} dangerouslySetInnerHTML={{ __html: frame.svg }} />
         </div>
       </div>
       <div ref={slot} className="hero-caption-slot h-[2lh] w-full max-w-[34ch] shrink-0 text-center font-caption text-2xl leading-snug text-board-foreground sm:text-3xl">
@@ -241,8 +241,9 @@ function Filmstrip() {
     <div ref={ref} className="thumb-scroll flex h-25 shrink-0 gap-3 overflow-x-auto overflow-y-hidden border-t border-board-line px-2 pt-3" aria-label="Scenes so far">
       {!done.length && <p className="self-center px-1 text-sm text-board-muted">Earlier pictures line up here.</p>}
       {done.map((f) => (
-        <button key={f.n} type="button" onClick={() => a.viewFrame(f.n)} aria-label={"Scene " + f.n + ": " + (f.scene.caption || f.scene.words?.say)} title={f.scene.caption || f.scene.words?.say}
-          className={cn("press relative w-28 shrink-0 self-start rounded-lg bg-paper p-1 text-left opacity-80 ring-1 ring-board-line transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-board-foreground",
+        <button key={f.n + "-" + (f.revised || 0)} type="button" onClick={() => a.viewFrame(f.n)} aria-label={"Scene " + f.n + ": " + (f.scene.caption || f.scene.words?.say)}
+          title={(f.scene.caption || f.scene.words?.say || "") + (f.revised ? " (changed after what was said next)" : "")}
+          className={cn(f.revised && "revised", "press relative w-28 shrink-0 self-start rounded-lg bg-paper p-1 text-left opacity-80 ring-1 ring-board-line transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-board-foreground",
             f.n === viewing && "opacity-100 ring-2 ring-board-foreground")}>
           <span className="tabular absolute -top-2 -left-2 flex size-5 items-center justify-center rounded-full bg-board text-xs font-semibold text-board-foreground ring-1 ring-board-edge">{f.n}</span>
           <div className="overflow-hidden rounded-sm" dangerouslySetInnerHTML={{ __html: f.svg }} />

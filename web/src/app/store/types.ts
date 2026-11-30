@@ -5,7 +5,11 @@ import type { Lesson } from "../../engine/lessons.js"
 export type { Extra, Lesson, PlanItem, Scene }
 
 /** A scene on the board. n counts up from 1; si is its sentence in the script, or -1 for live talk and diagrams. */
-export type Frame = { n: number; si: number; scene: Scene; svg: string; done: boolean }
+export type Frame = {
+  n: number; si: number; scene: Scene; svg: string; done: boolean
+  /** when a later sentence changed this picture (Just talk), so the board can show it was corrected */
+  revised?: number
+}
 export type TickerWord = { t: string; hit: boolean; unsure: boolean; id: number }
 export type Prefs = {
   speed: number; pauseEach: boolean; drawMode: "new" | "all"; calm: boolean; labels: boolean
