@@ -289,4 +289,4 @@ function renderScene(sc){
   return '<svg class="scene" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(sc.caption || (sc.words && sc.words.say) || "") + '">' +
     '<defs>' + bg.defs + '</defs>' + bg.body + (sc.words ? drawWords(sc) : sc.diagram && DIAGRAMS[sc.diagram] ? drawDiagram(sc) : layoutScene(sc)) + '</svg>';
 }
-export { arrowHead, el, renderScene, textLabel };
+export { arrowHead, el, iconArt, renderScene, textLabel };

@@ -15,7 +15,7 @@ export const rt = {
   // scenes worked out so far (by sentence and where they came from), and lesson-card icons
   cache: {} as Record<string, Scene>, icons: {} as Record<string, string[]>,
   // what has been on the board, so repeats can be left out
-  skipped: {} as Record<number, boolean>, shownKeys: {} as Record<string, boolean>, shownWords: {} as Record<string, boolean>,
+  skipped: {} as Record<number, boolean>, shownSigs: {} as Record<string, boolean>, shownWords: {} as Record<string, boolean>,
   wordsFor: {} as Record<number, Scene>, recent: [] as string[],
   frameCount: 0, active: null as { id: number | string; n: number } | null,
   settleTimer: undefined as Timer | undefined, recapTimer: undefined as Timer | undefined, popTimes: [] as number[],

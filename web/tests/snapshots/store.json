@@ -668,29 +668,29 @@
     4,
     3,
     true,
-    "words: Key word: Valence electrons electrons in the outermost shell",
-    "a878ca9de646"
+    "Valence electrons are the electrons in the outermost shell",
+    "80d9112effb8"
    ],
    [
     5,
     4,
     true,
-    "words: Key idea: Metals tend to lose electrons and form positive ions",
-    "263ecbced4b8"
+    "Metals tend to lose electrons and form positive ions",
+    "12a32e825826"
    ],
    [
     6,
     5,
     true,
     "words: Key idea: Nonmetals tend to gain electrons and form negative ions",
-    "4f5985d4b623"
+    "163b4254f06f"
    ],
    [
     7,
     7,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "297c7eaa0cde"
+    "c55cd83d546e"
    ]
   ],
   "dots": "ds ds ds ds ds ds d ds",
@@ -771,14 +771,14 @@
     5,
     true,
     "words: Key idea: Nonmetals tend to gain electrons and form negative ions",
-    "4f5985d4b623"
+    "163b4254f06f"
    ],
    [
     7,
     7,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "297c7eaa0cde"
+    "c55cd83d546e"
    ]
   ],
   "dots": "ds ds ds ds ds ds d ds",
@@ -945,7 +945,7 @@
     -1,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "297c7eaa0cde"
+    "c55cd83d546e"
    ]
   ],
   "dots": "d d d d d d d d",
@@ -994,7 +994,7 @@
     -1,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "297c7eaa0cde"
+    "c55cd83d546e"
    ],
    [
     3,

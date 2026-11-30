@@ -5,8 +5,11 @@ import { EMOJI_LIB, ICON_SETTING, SETTING_ORDER, SYM_WORDS, WORD_TO_ICON } from 
 import RULES from "./words/rules.json" with { type: "json" }
 
 function normalize(raw){ return String(raw).toLowerCase().replace(/[^a-z']/g, "").replace(/'s$/, "").replace(/'/g, ""); }
+// plurals that don't end in -s
+var IRREGULAR = { men: "man", women: "woman", children: "child", people: "person", mice: "mouse", teeth: "tooth", feet: "foot", geese: "goose", oxen: "ox" };
 function forms(w){
   var out = [w];
+  if (IRREGULAR[w]) out.push(IRREGULAR[w]);
   if (w.length > 4 && /ies$/.test(w)) out.push(w.slice(0, -3) + "y");
   if (w.length > 4 && /ves$/.test(w)) out.push(w.slice(0, -3) + "f");
   if (w.length > 2 && /s$/.test(w)) out.push(w.slice(0, -1));
@@ -18,6 +21,10 @@ function forms(w){
 var LOOSE = {};
 RULES.loose.forEach(function(w){ LOOSE[w] = 1; });
 function looseWord(w){ var fs = forms(w); for (var i = 0; i < fs.length; i++) if (LOOSE[fs[i]]) return true; return false; }
+// the loose matches that are still a fair picture when a sentence has nothing better ("every day", "your favorite season");
+// "talk", "words", "class" or "a piece" never are
+var LOOSE_FALLBACK = { home: 1, shelter: 1, day: 1, week: 1, month: 1, year: 1, season: 1, air: 1 };
+function fairLoose(w){ var fs = forms(w); for (var i = 0; i < fs.length; i++) if (LOOSE_FALLBACK[fs[i]]) return true; return false; }
 function extraConcept(w, extra){
   if (!extra) return undefined;
   var fs = forms(w);
@@ -30,11 +37,13 @@ function extraConcept(w, extra){
   }
   return undefined;
 }
-function conceptFor(w, extra){
-  if (!w || RELATION[w]) return null;
+// For a card of words, which shows pictures of its key words: loose, the fair loose matches too ("every day" -> calendar);
+// any, action words too, which a scene draws as the link between pictures ("protect" -> shield)
+function conceptFor(w, extra, loose, any){
+  if (!w || (RELATION[w] && !any)) return null;
   var ex = extraConcept(w, extra);
   if (ex !== undefined) return ex;
-  if (looseWord(w)) return null;
+  if (looseWord(w) && !(loose && fairLoose(w))) return null;
   var fs = forms(w), i;
   for (i = 0; i < fs.length; i++) if (WORD_TO_ICON[fs[i]]) return { icon: WORD_TO_ICON[fs[i]], key: "i:" + WORD_TO_ICON[fs[i]] };
   for (i = 0; i < fs.length; i++) if (EMOJI_LIB[fs[i]]) return { emoji: EMOJI_LIB[fs[i]], key: "m:" + EMOJI_LIB[fs[i]] };

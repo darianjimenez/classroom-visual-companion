@@ -41,7 +41,9 @@ function isRepeat(sc: Scene) {
   const sig = sceneSig(sc), r = rt.recent
   return sc.diagram ? r.slice(-20).indexOf(sig) >= 0 : r.length > 0 && r[r.length - 1] === sig
 }
-export const shouldSkip = (sc: Scene) => isRepeat(sc) || (newOnly() && E.sceneKeys(sc).every((k) => rt.shownKeys[k]))
+// "Only when a new idea appears" skips a scene that has been up before, exactly as it was. The same things in a new way
+// ("the caterpillar eats leaves" after a caterpillar and a leaf) are a new idea, and get their picture.
+export const shouldSkip = (sc: Scene) => isRepeat(sc) || (newOnly() && !!rt.shownSigs[sceneSig(sc)])
 // A sentence whose pictures are all on the board already can still say something new ("Metals tend to lose electrons"
 // after the electron picture): then its key point goes up in words, so the idea isn't skipped.
 export function wordsInstead(text: string, live?: boolean): Scene | null {
@@ -57,8 +59,8 @@ export function startFrame(id: number | string, sc: Scene, si: number) {
   hideRecap()
   rt.frameCount++
   const rec = makeFrame(rt.frameCount, sc, si)
-  E.sceneKeys(sc).forEach((k) => { rt.shownKeys[k] = true })
   E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
+  rt.shownSigs[sceneSig(sc)] = true
   rt.recent.push(sceneSig(sc))
   if (rt.recent.length > 20) rt.recent.shift()
   rt.popTimes.push(Date.now())
@@ -71,10 +73,10 @@ export function startFrame(id: number | string, sc: Scene, si: number) {
 export function replaceFrameScene(old: Scene, sc: Scene, revised?: boolean) {
   const f = get().frames.find((x) => x.scene === old)
   if (!f) return
-  E.sceneKeys(sc).forEach((k) => { rt.shownKeys[k] = true })
   E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
   const i = rt.recent.lastIndexOf(sceneSig(old))
   if (i >= 0) rt.recent[i] = sceneSig(sc)
+  rt.shownSigs[sceneSig(sc)] = true
   set((s) => ({ frames: s.frames.map((x) => (x === f ? { ...x, scene: sc, svg: E.renderScene(sc), revised: revised ? Date.now() : x.revised } : x)) }))
 }
 /** ...or take it down, if the whole sentence turned out to have no picture (only while it's still the newest) */
@@ -108,7 +110,7 @@ function showEmpty() { set({ stage: "empty" }) }
 export function clearBoard() {
   clearTimeout(rt.settleTimer); clearTimeout(rt.recapTimer)
   rt.active = null; rt.frameCount = 0
-  rt.shownKeys = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
+  rt.shownSigs = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
   clearTimeout(rt.liveTimer); rt.liveQueue = []; rt.lastLiveAt = 0
   clearTimeout(rt.pendingTimer); rt.pending = ""; rt.doubt = {}; rt.early = null; rt.pendingEarly = []; rt.liveRecent = []
   set({ frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "", recapOpen: false })

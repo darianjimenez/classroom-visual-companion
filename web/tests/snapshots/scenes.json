@@ -157,8 +157,8 @@
   },
   "cells 4": {
    "tuned": null,
-   "rule": "plants=i:sprout + animals=m:🐾 depend→ cells=i:cell ‹Plants and animals both depend on healthy cells to survive›",
-   "svg": "e9e71d5d7937"
+   "rule": "plants=i:sprout + animals=m:🐾 depend→ healthy=i:heart + cells=i:cell ‹Plants and animals both depend on healthy cells to survive›",
+   "svg": "3b9bee1b6579"
   },
   "solar-system 1": {
    "tuned": "DIAGRAM solarsystem ‹Our solar system has one star at its center: the sun›",
@@ -542,8 +542,8 @@
   },
   "habits 1": {
    "tuned": "healthy body=i:heart + strong=i:muscle ‹Healthy habits keep your body strong›",
-   "rule": "[Key idea] HEALTHY HABITS keep your BODY STRONG",
-   "svg": "69a6c0f97a5a"
+   "rule": "healthy=i:heart + strong=i:muscle ‹Healthy habits keep your body strong›",
+   "svg": "96afafc76f10"
   },
   "habits 2": {
    "tuned": "fruit=i:apple + vegetables=i:carrot give→ energy=i:bolt ‹Eating fruit and vegetables gives you energy›",
@@ -562,8 +562,8 @@
   },
   "habits 5": {
    "tuned": "exercise=i:person makes stronger→ heart=i:heart + muscles=i:muscle ‹Exercise makes your heart and muscles stronger›",
-   "rule": "exercise=i:dumbbell makes→ heart=i:heart + muscles=i:muscle ‹Exercise makes your heart and muscles stronger›",
-   "svg": "6193f2198993"
+   "rule": "exercise=i:dumbbell makes→ heart=i:heart + muscles & stronger=i:muscle ‹Exercise makes your heart and muscles stronger›",
+   "svg": "7ee28df8a843"
   },
   "immune 1": {
    "tuned": "immune system=i:shield protects from→ germs=i:virus ‹Your immune system protects you from germs›",
@@ -582,8 +582,8 @@
   },
   "immune 4": {
    "tuned": "protection=i:shield keeps healthy→ you=i:person ‹That shield of protection keeps you healthy›",
-   "rule": "shield & protection=i:shield ‹That shield of protection keeps you healthy›",
-   "svg": "ac879ac198cb"
+   "rule": "shield & protection=i:shield + healthy=i:heart ‹That shield of protection keeps you healthy›",
+   "svg": "2490aa1fe36c"
   }
  },
  "lectures": {
@@ -670,7 +670,7 @@
   "HS photosynthesis 4": {
    "text": "Cellular respiration is basically the reverse process.",
    "scene": "[Key word] «CELLULAR RESPIRATION» REVERSE PROCESS",
-   "svg": "354fe3cc9f00"
+   "svg": "d25c17ca2b7d"
   },
   "HS photosynthesis 5": {
    "text": "Cells break down glucose to produce ATP, which is the energy currency of the cell.",
@@ -945,7 +945,7 @@
   "US history 7": {
    "text": "The March on Washington brought more than two hundred thousand people to the capital.",
    "scene": "[Key idea] The MARCH on WASHINGTON BROUGHT more than TWO HUNDRED THOUSAND PEOPLE to the CAPITAL",
-   "svg": "932d18c1d83d"
+   "svg": "17527bc656d7"
   },
   "US history 8": {
    "text": "Texas joined the United States in eighteen forty five.",
@@ -980,7 +980,7 @@
   "World history 6": {
    "text": "The Hanging Gardens of Babylon may never have existed.",
    "scene": "[Key idea] The HANGING GARDENS of BABYLON may never have EXISTED",
-   "svg": "565203934814"
+   "svg": "e7407cb2c956"
   },
   "World history 7": {
    "text": "Traders carried silk and spices along the Silk Road.",
@@ -1029,13 +1029,13 @@
   },
   "ELA 1": {
    "text": "In To Kill a Mockingbird, the story is told from Scout's point of view.",
-   "scene": "story=i:book + point of view=m:👁️ ‹In To Kill a Mockingbird, the story is told from Scout's point of view›",
-   "svg": "fd95d4172b6c"
+   "scene": "mockingbird=m:🐦 + story=i:book + point of view=m:👁️ ‹In To Kill a Mockingbird, the story is told from Scout's point of view›",
+   "svg": "6b12575980ea"
   },
   "ELA 2": {
    "text": "The mockingbird is a symbol of innocence.",
-   "scene": "[Key word] «MOCKINGBIRD» SYMBOL of INNOCENCE",
-   "svg": "456fb78135d3"
+   "scene": "mockingbird=m:🐦 ‹The mockingbird is a symbol of innocence›",
+   "svg": "894b6b238931"
   },
   "ELA 3": {
    "text": "Find a quote that shows how Scout has changed, and explain it in your own words.",
@@ -2011,7 +2011,7 @@
    "emoji": 981,
    "symbols": 1478,
    "diagrams": 97,
-   "words": 4357
+   "words": 4362
   }
  }
 }

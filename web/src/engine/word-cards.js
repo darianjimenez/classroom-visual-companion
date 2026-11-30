@@ -1,9 +1,9 @@
 // Word cards: the key point in words when a sentence has nothing to picture, with a label for what kind of thing was said.
 import { emptyScene } from "./analyze.js"
 import { DIAGRAMS } from "./diagrams/registry.js"
-import { allItems, cap, trimPunct } from "./lookup.js"
-import { INK, circ, esc, f, pth, rct } from "./primitives.js"
-import { el } from "./render.js"
+import { allItems, cap, conceptFor, normalize, trimPunct } from "./lookup.js"
+import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
+import { el, iconArt } from "./render.js"
 import { cueSet } from "./senses.js"
 import CARDS from "./words/word-cards.json" with { type: "json" }
 
@@ -255,6 +255,7 @@ function wordScene(text, opt){
   var sc = emptyScene(), say = plainKeyPoint(kp);
   sc.show = true;
   sc.words = kp;
+  kp.pics = cardPictures(kp);
   sc.verbAt = kp.first;
   sc.setting = "words";
   var K = WC_KINDS[kp.kind];
@@ -319,20 +320,43 @@ function wcGlyph(kind, color){
     default: return g + '<path d="M32 23.2 A5.3 5.3 0 0 1 35 32.9 V34.2 H29 V32.9 A5.3 5.3 0 0 1 32 23.2 Z" fill="' + wht + '"/>' + rct(29.6, 35.3, 4.8, 1.8, wht, 0.9, 0);
   }
 }
+// Pictures for the key words of a card, so a card of words still shows something: up to three, each a different picture.
+// Loose matches count here ("every day" -> calendar): the words beside them say what is meant.
+function cardPictures(kp){
+  var pics = [], seen = {};
+  (kp.main || []).concat(kp.words).forEach(function(tk){
+    if (!tk.k || pics.length >= 3) return;
+    var c = conceptFor(normalize(tk.t), null, true, true);
+    if (!c || seen[c.key]) return;
+    seen[c.key] = 1;
+    pics.push({ icon: c.icon, emoji: c.emoji, sym: c.sym, key: c.key, label: tk.t, at: tk.at });
+  });
+  return pics;
+}
 function drawWords(sc){
   var kp = sc.words, K = WC_KINDS[kp.kind], out = "", maxW = 272;
   out += el(kp.first, wcGlyph(kp.kind, K.color) +
     '<text x="50" y="34.5" font-size="12.5" font-weight="700" letter-spacing="1" font-family="Figtree, Arial, sans-serif" fill="' + K.color + '">' + esc(kp.label.toUpperCase()) + '</text>');
   var top = 52, bottom = 188;
+  // the key words' pictures in a row under the label, each appearing as its word is said; the words go below them
+  var pics = kp.pics || [];
+  if (pics.length){
+    var ps = 72, gap = 16, x0 = 160 - (pics.length * ps + (pics.length - 1) * gap) / 2 + ps / 2;
+    pics.forEach(function(p, k){ out += el(p.at, sub(iconArt(p), x0 + k * (ps + gap), 46 + ps / 2, ps / 100)); });
+    top = 46 + ps + 6;
+  }
   if (kp.main && kp.main.length){
     // one big word or phrase, with what it means under it
+    var ss = 18, sLines = kp.words.length ? wcWrap(kp.words, ss, maxW) : [];
+    while (sLines.length > (pics.length ? 2 : 3) && ss > 14){ ss -= 1; sLines = wcWrap(kp.words, ss, maxW); }
+    var sh = sLines.length ? 14 + sLines.length * ss * 1.3 : 0;
     var ms = 44;
-    var fits = function(sz){ var ls = wcWrap(kp.main, sz, maxW); return ls.length <= (sz > 30 ? 1 : 2) && ls.every(function(l){ return wcWidth(l, sz) <= maxW; }); };
+    var fits = function(sz){
+      var ls = wcWrap(kp.main, sz, maxW);
+      return ls.length <= (sz > 30 ? 1 : 2) && ls.every(function(l){ return wcWidth(l, sz) <= maxW; }) && ls.length * sz * 1.1 + sh <= bottom - top + 6;
+    };
     while (ms > 18 && !fits(ms)) ms -= 2;
     var mLines = wcWrap(kp.main, ms, maxW), mh = mLines.length * ms * 1.1;
-    var ss = 18, sLines = kp.words.length ? wcWrap(kp.words, ss, maxW) : [];
-    while (sLines.length > 3 && ss > 14){ ss -= 1; sLines = wcWrap(kp.words, ss, maxW); }
-    var sh = sLines.length ? 14 + sLines.length * ss * 1.3 : 0;
     var y = top + (bottom - top - mh - sh) / 2 + ms * 0.8;
     out += wcText(mLines, ms, y, ms * 1.1);
     if (sLines.length) out += wcText(sLines, ss, y + (mLines.length - 1) * ms * 1.1 + 14 + ss * 1.25, ss * 1.3);

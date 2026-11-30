@@ -150,7 +150,7 @@ function drawPhrase(raw: string, nextText: string, early: Scene[] = []) {
   const heard = "“" + (text.length > 90 ? text.slice(0, 88) + "…" : text) + "”"
   if (made && words) setLive(heard + " · " + (made + words) + " scenes")
   else if (made) setLive(heard + (made > 1 ? " · " + made + " pictures" : ""))
-  else if (words) setLive(heard + " · no picture for this, so the key words are shown")
+  else if (words) setLive(heard + " · the key words, with their pictures")
   else if (same) setLive(heard + " · same idea, the picture stays")
   else setLive(heard + " · no picture. Try naming something, like “volcano” or “plant”.", true)
 }

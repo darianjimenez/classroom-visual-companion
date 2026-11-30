@@ -250,6 +250,7 @@ function analyze(text, extra, context){
   }
 
   var scene = emptyScene();
+  // nothing but generic words ("let's read the story"): a word card, which shows their pictures with the words
   if (!concepts.some(function(c){ return !c.weak; })) return scene;
   scene.show = true;
   function verbText(r){ return r.text ? r.text : r.bare ? "into" : labelOf(raw[r.i]).toLowerCase() + (r.into ? " into" : "") + (r.upText || ""); }
