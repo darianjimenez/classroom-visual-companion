@@ -22,6 +22,29 @@ class Confidence extends LogitsProcessor {
   /** the last token chosen, which no later step saw */
   end(id: number) { if (this.last) this.probs.push(prob(this.last, id)); this.last = null }
 }
+// Whisper can get stuck repeating itself ("he was like, he was like, …" to the end of a 5-second sentence). The library's own
+// guard against repeats also counts the hint, so it would forbid writing the very sentence being read aloud; this one only
+// looks at what Whisper has written for this piece, and forbids the word that would repeat a run of five.
+const LOOP = 5
+/** the tokens that would make the last LOOP tokens a run already written */
+export function repeatBans(gen: number[], run = LOOP): number[] {
+  const n = gen.length, out: number[] = []
+  for (let i = 0; i + run - 1 < n; i++) {
+    let same = true
+    for (let k = 0; k < run - 1 && same; k++) same = gen[i + k] === gen[n - run + 1 + k]
+    if (same) out.push(gen[i + run - 1])
+  }
+  return out
+}
+class NoLoop extends LogitsProcessor {
+  private from: number
+  constructor(from: number) { super(); this.from = from }
+  _call(ids: bigint[][], logits: Tensor) {
+    const scores = (logits as unknown as Tensor[])[0].data as Float32Array
+    for (const t of repeatBans(ids[0].slice(this.from).map(Number))) scores[t] = -Infinity
+    return logits
+  }
+}
 function prob(scores: Float32Array, id: number) {
   let max = -Infinity
   for (let i = 0; i < scores.length; i++) if (scores[i] > max) max = scores[i]
@@ -41,11 +64,14 @@ export async function transcribe(asr: AutomaticSpeechRecognitionPipeline, audio:
     prefix = [gc.prev_sot_token_id, ...ids, ...start]
   }
   const { input_features } = await asr.processor(audio)
+  // the guard first, so the confidence is of the word actually written
   const conf = new Confidence(), processors = new LogitsProcessorList()
-  processors.push(conf)
+  processors.push(new NoLoop(prefix.length)); processors.push(conf)
+  // fast speech is about 4 words (6 tokens) a second: room for that, and no room to ramble on
+  const maxTokens = Math.min(200, Math.ceil(audio.length / 16000 * 8) + 12)
   // decoder_input_ids isn't in the library's types, but Whisper's generate reads it: it's how a prompt goes in
   const out = (await asr.model.generate({
-    inputs: input_features, decoder_input_ids: prefix, logits_processor: processors, max_new_tokens: 200,
+    inputs: input_features, decoder_input_ids: prefix, logits_processor: processors, max_new_tokens: maxTokens,
   } as unknown as Parameters<typeof asr.model.generate>[0])) as Tensor
   const all = Array.from(out.data as BigInt64Array, Number)
   conf.end(all[all.length - 1])

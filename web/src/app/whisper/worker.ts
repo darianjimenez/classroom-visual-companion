@@ -29,9 +29,15 @@ function load(model: WhisperModel) {
   return asr
 }
 
-self.onmessage = async (e: MessageEvent<ToWorker>) => {
+// One piece at a time, in the order they came. On a graphics card a long sentence could otherwise still be running when a
+// short one sent after it finished, and results came back out of order.
+let queue = Promise.resolve()
+self.onmessage = (e: MessageEvent<ToWorker>) => {
   const m = e.data
   if (m.type === "load") { load(m.model).catch(() => {}); return }
+  queue = queue.then(() => run(m))
+}
+async function run(m: Extract<ToWorker, { type: "run" }>) {
   if (!asr) { post({ type: "result", id: m.id, text: "", words: [], final: m.final, ms: 0 }); return }
   try {
     const p = await asr

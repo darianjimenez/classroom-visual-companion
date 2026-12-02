@@ -54,7 +54,7 @@ function initial(): AppData {
   live: { msg: "", miss: false }, talkBig: "Start talking",
   source: { kind: "rule", msg: "" }, wordCount: { words: 0, sentences: 0 }, unsureWords: [],
   prefs,
-  voice: { supported: canListen, status: voiceBlurb(prefs), interim: "", log: [] },
+  voice: { supported: canListen, status: voiceBlurb(prefs), interim: "", log: [], onDevice: false },
   ai: { available: false, status: "", planning: false, useAi: true },
   // panels and dialogs
   panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,

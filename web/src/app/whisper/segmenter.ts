@@ -5,7 +5,12 @@ export const RATE = 16000
 export const FRAME = 512
 const MS = FRAME / RATE * 1000
 
-/** box-filter resampling: plenty for speech, and cheap enough to run on every buffer */
+/** Brings the microphone's 48 or 44.1 kHz down to the 16 kHz Whisper reads, by averaging each run of samples. On paper a
+ * proper low-pass filter is better (averaging lets some sound above 8 kHz fold back into the speech band), so one was tried
+ * against it on recordings made to sound like a classroom. Whisper did worse with the filter: words wrong, averaging against
+ * filtered, were 29% vs 38% with Whisper tiny and 6% vs 10% with Whisper small, and the best offline conversion scored like
+ * the filter. Averaging also turns 4 to 8 kHz down a little, where a room's echo and hiss sit, and Whisper does better for
+ * it. On clean speech they were the same. So: averaging, and the browser isn't asked to convert either. */
 export class Resampler {
   private r: number; private t = 0; private sum = 0; private n = 0
   constructor(from: number) { this.r = from / RATE }
@@ -27,8 +32,11 @@ export type SegmentEvent =
   | { type: "final"; audio: Float32Array; speechMs: number }
 
 export const SEGMENT = {
-  /** quiet this long ends a sentence */
-  endSilenceMs: 600,
+  /** quiet this long ends a sentence. Whisper gets a sentence wrong far more often when a pause mid-sentence ("we're gonna
+   * talk about … the pyramids") cuts it in two: in a classroom recording (echo, pupils chatting), 0.6 s got 29% of words
+   * wrong and 1.05 s 25%, and on clean speech 2.5% and 1.9%. Longer still runs sentences together (4% on clean at 1.2 s).
+   * The words on screen while someone talks come from the first guesses, so waiting longer here doesn't hold them up. */
+  endSilenceMs: 1050,
   /** kept from just before the talking starts, so the first sound isn't clipped */
   preRollMs: 300,
   /** shorter than this is a cough or a chair, not words */

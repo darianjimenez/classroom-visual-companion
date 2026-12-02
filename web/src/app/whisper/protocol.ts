@@ -12,12 +12,17 @@ export type WhisperModel = {
   live?: boolean
 }
 
-// Timed on a 7-second sentence on a 2024 MacBook: quick 1.1 s; accurate 2.5 s, or 1.4 s with a graphics card (WebGPU).
-// The accurate model is about 4 points better on hard speech, but school Wi-Fi makes a big first download the real cost.
+// Words wrong on six test recordings made to sound like a classroom (the room's echo, pupils chatting, a laptop microphone
+// a few metres away), and on the same recordings clean, with each model given the app's hint:
+//   tiny 25% / 1.9%   base 16% / 2.8%   small 6% / 0.9%   (distil-small 38%: it was trained without the hint, and fails on it)
+// Time for a 3–6 second sentence in the browser on a 2024 MacBook: tiny 1.1 s; base 2.6 s, or 0.9–1.4 s on the graphics card
+// (WebGPU); small 2–3.5 s on the graphics card, but 9–12 s with its 8-bit encoder (the card unpacks it on every run) and far
+// too slow without a graphics card. So "more accurate" is small where the graphics card does 16-bit sums, and base elsewhere.
 export const MODELS = {
   quick: { id: "onnx-community/whisper-tiny.en", device: "wasm", dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, mb: 41 },
   accurate: { id: "onnx-community/whisper-base.en", device: "wasm", dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, mb: 77 },
   accurateGpu: { id: "onnx-community/whisper-base.en", device: "webgpu", dtype: { encoder_model: "fp32", decoder_model_merged: "q8" }, mb: 136 },
+  mostAccurate: { id: "onnx-community/whisper-small.en", device: "webgpu", dtype: { encoder_model: "fp16", decoder_model_merged: "q8" }, mb: 334 },
 } satisfies Record<string, WhisperModel>
 
 // Moonshine (MIT licence) for the first guesses while the teacher is still talking. Whisper pads every piece to 30 seconds,

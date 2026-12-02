@@ -79,10 +79,14 @@ function makeRecognizer(Rec: RecognizerClass) {
     if (get().talk) { setLive("Listening… start talking."); set({ talkBig: "Listening…" }) }
   }
   r.onspeechstart = () => logVoice("speech detected")
+  // each finished sentence is used once: if results arrive out of order, the loop below passes ones it already handled
+  const handled = new Set<number>()
   r.onresult = (e) => {
     let interim = ""
     for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (!e.results[i] || handled.has(i)) continue
       const t = e.results[i][0].transcript, fin = e.results[i].isFinal
+      if (fin) handled.add(i)
       const unsure = (e.results[i][0].words || []).filter((x) => x.p < DOUBT).map((x) => x.w)
       if (fin) logVoice('final: "' + t.trim() + '"' + (unsure.length ? " (unsure: " + unsure.join(", ") + ")" : ""))
       if (rt.follow.on) {
@@ -111,7 +115,7 @@ function makeRecognizer(Rec: RecognizerClass) {
       rt.nativeFailed = true; rt.recognition = null
       try { r.abort() } catch { /* already stopped */ }
       const msg = "This browser's speech service isn't available, so voice runs on this device instead."
-      setVoice({ status: msg })
+      setVoice({ status: msg, onDevice: true })
       if (get().talk) setLive(msg)
       startRecognizer()
       return
@@ -175,7 +179,7 @@ export function stopListening(msg?: string) {
   const r = rt.recognition
   rt.recognition = null
   if (r) { try { r.abort() } catch { /* already stopped */ } }
-  setVoice({ interim: "", status: msg || voiceBlurb(get().prefs) })
+  setVoice({ interim: "", status: msg || voiceBlurb(get().prefs, get().voice.onDevice) })
   if (msg) logVoice("stopped: " + msg)
   rt.follow.on = false
   if (get().talk) {

@@ -15,7 +15,7 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   set((s) => ({ prefs: { ...s.prefs, [key]: value } }))
   if (key === "onDevice" || key === "accurateVoice") {
     if (get().listening) stopListening()
-    set((s) => ({ voice: { ...s.voice, status: voiceBlurb(s.prefs) } }))
+    set((s) => ({ voice: { ...s.voice, status: voiceBlurb(s.prefs, s.voice.onDevice) } }))
   }
   if (key === "speed" && get().playing) { clearInterval(rt.timer); rt.timer = setInterval(onTimer, 60000 / (value as number)) }
 }

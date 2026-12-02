@@ -35,12 +35,13 @@ export function recognizerFor(prefs: Pick<Prefs, "onDevice">, nativeFailed = fal
   if (ON_DEVICE && (!NATIVE || prefs.onDevice || nativeFailed)) return WhisperRecognizer
   return NATIVE
 }
-export const usesWhisper = (prefs: Pick<Prefs, "onDevice">) => recognizerFor(prefs) === WhisperRecognizer
+/** fellBack: the browser's own service refused this visit, so the device is listening anyway */
+export const usesWhisper = (prefs: Pick<Prefs, "onDevice">, fellBack = false) => recognizerFor(prefs, fellBack) === WhisperRecognizer
 
 /** the line under Settings → Live voice */
-export function voiceBlurb(prefs: Pick<Prefs, "onDevice" | "accurateVoice">): string {
+export function voiceBlurb(prefs: Pick<Prefs, "onDevice" | "accurateVoice">, fellBack = false): string {
   if (!canListen) return "Live voice isn't supported in this browser. Try a recent Chrome, Edge, Safari or Firefox."
-  if (!usesWhisper(prefs)) return "Uses Chrome's speech service, which sends the audio to Google to turn it into text."
+  if (!usesWhisper(prefs, fellBack)) return "Uses Chrome's speech service, which sends the audio to Google to turn it into text."
   return "Runs on this device, so the audio never leaves the room: Moonshine shows words as they're said, and Whisper writes each finished sentence. The first time, it downloads the speech models (" +
-    (prefs.accurateVoice ? "about 110 MB, or 170 MB on computers with a graphics card" : "about 70 MB") + "); after that it works offline."
+    (prefs.accurateVoice ? "up to 360 MB on computers with a recent graphics card, about 110 MB on others" : "about 70 MB") + "); after that it works offline."
 }

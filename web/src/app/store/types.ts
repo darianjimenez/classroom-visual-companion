@@ -50,7 +50,8 @@ export interface AppData {
   live: { msg: string; miss: boolean }; talkBig: string
   source: { kind: "rule" | "cur" | "ai"; msg: string }; wordCount: { words: number; sentences: number }; unsureWords: string[]
   prefs: Prefs
-  voice: { supported: boolean; status: string; interim: string; log: string[] }
+  /** onDevice: the browser's own speech service refused, so voice runs on this device this visit */
+  voice: { supported: boolean; status: string; interim: string; log: string[]; onDevice: boolean }
   ai: { available: boolean; status: string; planning: boolean; useAi: boolean }
   // panels and dialogs
   panel: Panel; guideOpen: boolean; commandOpen: boolean

@@ -5,16 +5,21 @@ import { LIVE_MODEL, MODELS, type FromVad, type FromWorker, type ToVad, type Whi
 import { cleanText, Resampler, type SegmentEvent } from "./segmenter.ts"
 import type { HeardWord } from "./transcribe.ts"
 
-type Nav = Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }
+type Nav = Navigator & { gpu?: { requestAdapter(): Promise<{ features: { has(f: string): boolean } } | null> } }
 
 /** does this browser have what on-device recognition needs? */
 export const whisperSupported = () =>
   typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof AudioWorkletNode !== "undefined" &&
   typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia
 
+// "More accurate voice": Whisper small on a graphics card that does 16-bit sums, base on any other graphics card, and base on
+// the processor without one (small would fall far behind there)
 async function chooseModel(accurate: boolean): Promise<WhisperModel> {
   if (!accurate) return MODELS.quick
-  try { const g = (navigator as Nav).gpu; if (g && (await g.requestAdapter())) return MODELS.accurateGpu } catch { /* no WebGPU */ }
+  try {
+    const g = (navigator as Nav).gpu, a = g ? await g.requestAdapter() : null
+    if (a) return a.features.has("shader-f16") ? MODELS.mostAccurate : MODELS.accurateGpu
+  } catch { /* no WebGPU */ }
   return MODELS.accurate
 }
 
