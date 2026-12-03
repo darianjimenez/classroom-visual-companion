@@ -125,11 +125,12 @@ export function SettingsPanel() {
   const paceStat = useApp((s) => s.paceStat)
   const voice = useApp((s) => s.voice)
   const listening = useApp((s) => s.listening)
+  const signedIn = useApp((s) => s.account.status === "in")
   const a = useApp((s) => s.actions)
   const set = (k: Toggle) => (v: boolean) => a.setPref(k, v)
   const paceName = PACES.find((x) => x.wpm === p.speed)?.label
   return (
-    <Panel open={open} onClose={a.closePanel} title="Settings" description="Remembered on this device.">
+    <Panel open={open} onClose={a.closePanel} title="Settings" description={signedIn ? "Saved to your account, so they follow you to any computer." : "Remembered on this device."}>
       <div className="flex flex-col gap-6">
         <Section title="Playback">
           <div className="flex flex-col gap-3 py-3">

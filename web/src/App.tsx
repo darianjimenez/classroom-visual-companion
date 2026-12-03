@@ -1,5 +1,6 @@
 import * as React from "react"
 import { useApp } from "@/app/store"
+import { AccountPanel } from "@/components/app/account"
 import { Board } from "@/components/app/board"
 import { CommandMenu, GuideDialog, WordDialog } from "@/components/app/dialogs"
 import { Header } from "@/components/app/header"
@@ -53,6 +54,7 @@ export default function App() {
       <ScriptPanel />
       <SettingsPanel />
       <PicturesPanel />
+      <AccountPanel />
       <GuideDialog />
       <WordDialog />
       <CommandMenu />

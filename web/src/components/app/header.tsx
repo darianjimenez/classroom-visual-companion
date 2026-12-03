@@ -1,6 +1,7 @@
 import type * as React from "react"
 import { BookOpen, CircleHelp, Images, Mic, Search, SlidersHorizontal } from "lucide-react"
 import { useApp } from "@/app/store"
+import { AccountButton } from "@/components/app/account"
 import { Button } from "@/components/ui/button"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -54,6 +55,7 @@ export function Header() {
           <IconButton label="Pictures and diagrams" onClick={() => a.openPanel("pictures")}><Images /></IconButton>
           <IconButton label="Settings" onClick={() => a.openPanel("settings")}><SlidersHorizontal /></IconButton>
           <IconButton label="Guide" onClick={a.openGuide}><CircleHelp /></IconButton>
+          <AccountButton />
         </div>
       </div>
     </header>

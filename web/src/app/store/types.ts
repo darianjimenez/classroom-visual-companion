@@ -1,8 +1,9 @@
 // The store's state and actions, as the components see them.
 import type { Extra, PlanItem, Scene } from "../../engine/index.js"
 import type { Lesson } from "../../engine/lessons.js"
+import type { AccountState, Entry, Provider } from "./account.ts"
 
-export type { Extra, Lesson, PlanItem, Scene }
+export type { AccountState, Entry, Extra, Lesson, PlanItem, Provider, Scene }
 
 /** A scene on the board. n counts up from 1; si is its sentence in the script, or -1 for live talk and diagrams. */
 export type Frame = {
@@ -23,7 +24,7 @@ export type Prefs = {
 }
 /** the settings that are on or off */
 export type Toggle = { [K in keyof Prefs]: Prefs[K] extends boolean ? K : never }[keyof Prefs]
-export type Panel = "script" | "settings" | "pictures" | null
+export type Panel = "script" | "settings" | "pictures" | "account" | null
 export type WordNow = { kind: "off" | "icon" | "emoji" | "symbol" | "unsure" | "none"; text: string; icon?: string; emoji?: string; sym?: string }
 export type Heading = { tag: string; color: string; title: string }
 export type StartCard = { mode: "ready" | "reading" | "listening"; icons: string[]; title: string; meta: string; hasScript: boolean }
@@ -53,6 +54,8 @@ export interface AppData {
   /** onDevice: the browser's own speech service refused, so voice runs on this device this visit */
   voice: { supported: boolean; status: string; interim: string; log: string[]; onDevice: boolean }
   ai: { available: boolean; status: string; planning: boolean; useAi: boolean }
+  // the teacher's account, and the classes they taught while signed in (newest first)
+  account: AccountState; history: Entry[]
   // panels and dialogs
   panel: Panel; guideOpen: boolean; commandOpen: boolean
   wordDialog: { open: boolean; word: string; now: WordNow | null; overridden: boolean }
@@ -105,6 +108,11 @@ export interface Actions {
   addWord(word: string, emoji: string): boolean
   removeWord(word: string): void
   resetWords(): void
+  // the teacher's account
+  signIn(provider: Provider): void
+  signOut(): void
+  deleteAccount(): void
+  openFromHistory(entry: Entry): void
   // Claude
   setUseAi(useAi: boolean): void
   planWithClaude(): void

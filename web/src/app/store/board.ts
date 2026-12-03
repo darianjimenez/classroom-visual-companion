@@ -1,5 +1,6 @@
 // The board: its heading and start card, scenes as they go up, the storyboard, the spoken-word line and the progress dots.
 import { toast } from "sonner"
+import { noteFrame } from "./account.ts"
 import { E, SUBJECT_COLORS, get, set } from "./core.ts"
 import { rt } from "./runtime.ts"
 import { curLesson, lessonIcons, sceneFor } from "./scenes.ts"
@@ -57,6 +58,7 @@ const makeFrame = (n: number, sc: Scene, si: number): Frame => ({ n, scene: sc, 
 /** a new scene goes up; it draws in as its words are said, until finishActive */
 export function startFrame(id: number | string, sc: Scene, si: number) {
   hideRecap()
+  noteFrame(si)
   rt.frameCount++
   const rec = makeFrame(rt.frameCount, sc, si)
   E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })

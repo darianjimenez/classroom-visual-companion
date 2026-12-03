@@ -1,6 +1,7 @@
 // Just talk: no script. Each idea spoken (or typed) becomes a picture, and at the end there is a slideshow.
 import { toast } from "sonner"
 import { clearBoard, dropFrameScene, fileFrame, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
+import { noteTalkEnd } from "./account.ts"
 import { E, get, set } from "./core.ts"
 import { pause, resetPlayback } from "./playback.ts"
 import { rt } from "./runtime.ts"
@@ -230,6 +231,7 @@ export function exitTalk(showSlides?: boolean) {
   if (get().listening) stopListening()
   flushPending(); flushLive()
   set({ talk: false, lastTalk: rt.transcript.slice() })
+  noteTalkEnd(get().frames.length)
   if (!get().frames.length) { set({ boardIsTalk: false }); clearBoard(); setBoardHeading(); return }
   const n = get().frames.length
   set({ heading: { tag: "Your talk", color: "var(--live)", title: plural(n, "scene", "scenes") } })

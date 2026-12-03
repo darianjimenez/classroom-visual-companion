@@ -20,6 +20,7 @@ const KEYS: [string, string][] = [["Space", "Start or pause"], ["→  ←", "Nex
 
 export function GuideDialog() {
   const open = useApp((s) => s.guideOpen)
+  const accounts = useApp((s) => s.account.on)
   const a = useApp((s) => s.actions)
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) a.closeGuide() }}>
@@ -64,7 +65,11 @@ export function GuideDialog() {
               </div>
             </TabsContent>
             <TabsContent value="privacy" className="flex flex-col gap-3 text-muted-foreground">
-              <p><span className="font-medium text-foreground">Nothing to sign up for.</span> Lessons, settings and word pictures are saved only in this browser. The app doesn't record or store anything you say.</p>
+              {accounts ? (
+                <p><span className="font-medium text-foreground">Signing in is up to you.</span> Without it, lessons, settings and word pictures are saved only in this browser. Signed in with Google or Microsoft, they're kept in your account with a list of the lessons you taught and when, so they follow you to any computer; signing out takes them off the computer. The app never records or stores anything said in class.</p>
+              ) : (
+                <p><span className="font-medium text-foreground">Nothing to sign up for.</span> Lessons, settings and word pictures are saved only in this browser. The app doesn't record or store anything you say.</p>
+              )}
               <p><span className="font-medium text-foreground">Speech-to-text.</span> In Chrome and Edge, microphone audio is sent to Google's speech service to turn it into text. If that isn't allowed at your school, turn on Settings → Keep voice on this device: Whisper then runs in the browser and the audio never leaves the room.</p>
               <p><span className="font-medium text-foreground">Browsers.</span> Live voice works in Chrome and Edge, and in Safari, Firefox and others with speech models on the device (a one-time download of about 70 MB). Everything works offline after your first visit.</p>
               <p>This is an early version for testing. If something looks wrong, tell the person who sent you the link.</p>

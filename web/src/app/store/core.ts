@@ -25,3 +25,4 @@ let store: StoreApi<AppState>
 export function bind(api: StoreApi<AppState>) { store = api }
 export const get = (): AppState => store.getState()
 export function set(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) { store.setState(patch) }
+export const subscribe = (fn: (s: AppState, prev: AppState) => void) => store.subscribe(fn)

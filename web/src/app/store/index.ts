@@ -7,8 +7,10 @@
 //   lessons.ts   the lesson list and the script
 //   pictures.ts  settings, word pictures and diagrams
 //   claude.ts    planning scenes with Claude
+//   account.ts   signing in, and keeping the teacher's lessons, settings and class history in their account
 //   ui.ts        full screen, panels, the guide
 import { create } from "zustand"
+import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, signOut } from "./account.ts"
 import { hideRecap, refreshFrames, setBoardHeading, toggleRecap, updatePace, viewFrame, viewSentence } from "./board.ts"
 import { initSample, planWithClaude, setUseAi } from "./claude.ts"
 import { BASE, E, LESSONS, bind } from "./core.ts"
@@ -32,6 +34,7 @@ function init() {
   if (LESSONS[0]) selectLesson(LESSONS[0], true)
   setBoardHeading(); renderUnsure(); updateSource(); updatePace()
   initSample()
+  initAccount()
   // bundled OpenMoji pictures: fetched once (then cached offline), swapped in without disturbing the lesson
   fetch(BASE + "openmoji-bundle.json").then((r) => (r.ok ? r.json() : null)).then((o) => { if (o) { E.setOpenMoji(o); refreshFrames() } }).catch(() => {})
   // the table of which word shows which symbol: small, and needed only once a lesson says one of those words
@@ -56,6 +59,7 @@ function initial(): AppData {
   prefs,
   voice: { supported: canListen, status: voiceBlurb(prefs), interim: "", log: [], onDevice: false },
   ai: { available: false, status: "", planning: false, useAi: true },
+  account: ACCOUNT_START, history: load(KEYS.history, []),
   // panels and dialogs
   panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
   wordDialog: { open: false, word: "", now: null, overridden: false },
@@ -78,6 +82,8 @@ const actions: Actions = {
   enterTalk, exitTalk, micToggle, readAloud, voiceButton, talkOrb, sayTyped, sayExample, finishTalk,
   // settings and pictures
   setPref, showDiagram, openWord, closeWord, setWordPicture, addWord, removeWord, resetWords,
+  // the teacher's account
+  signIn: (p) => { void signIn(p) }, signOut: () => { void signOut() }, deleteAccount: () => { void deleteAccount() }, openFromHistory,
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs

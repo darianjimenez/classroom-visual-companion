@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test": "node --import ./tests/ts-hooks.mjs --test --test-force-exit tests/*.test.js",
+    "test:accounts": "PLATO_DB_TEST=1 node --import ./tests/ts-hooks.mjs --test --test-force-exit tests/accounts-db.test.js",
     "test:update": "UPDATE_SNAPSHOTS=1 node --import ./tests/ts-hooks.mjs --test --test-force-exit --test-concurrency=1 tests/*.test.js",
     "pictures:fetch": "node tools/pictures/fetch.mjs",
     "pictures:build": "node tools/pictures/build.mjs"
@@ -20,6 +21,7 @@
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@huggingface/transformers": "^4.3.2",
     "@number-flow/react": "^0.6.2",
+    "@supabase/supabase-js": "^2.109.0",
     "@tailwindcss/vite": "^4",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
