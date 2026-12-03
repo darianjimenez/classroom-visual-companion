@@ -1,15 +1,15 @@
-// The teacher's account: the button in the header, and the panel for signing in with Google or Microsoft, seeing whether
+// The teacher's account: the button in the header, and the panel for signing in with Google, seeing whether
 // everything is saved, the classes taught, signing out and deleting the account.
 import * as React from "react"
 import { BookOpen, Check, CloudOff, LoaderCircle, LogIn, Mic, TriangleAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { LESSONS, plural, useApp, type AccountState, type Entry, type Provider } from "@/app/store"
+import { LESSONS, plural, useApp, type AccountState, type Entry } from "@/app/store"
 import { Panel } from "@/components/app/panel"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
-// the two companies' own marks, as their sign-in guidelines ask
+// Google's own mark, as its sign-in guidelines ask
 function GoogleMark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className="size-[18px]">
@@ -20,19 +20,9 @@ function GoogleMark() {
     </svg>
   )
 }
-function MicrosoftMark() {
-  return (
-    <svg viewBox="0 0 21 21" aria-hidden="true" className="size-[18px]">
-      <rect x="1" y="1" width="9" height="9" fill="#F25022" />
-      <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
-      <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
-      <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
-    </svg>
-  )
-}
 
 const initials = (name: string) => name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?"
-const viaName = (p: string) => (p === "google" ? "Google" : p === "azure" ? "Microsoft" : "")
+const viaName = (p: string) => (p === "google" ? "Google" : "")
 
 function Avatar({ name, className }: { name: string; className?: string }) {
   return (
@@ -136,19 +126,13 @@ function HistoryList() {
   )
 }
 
-function SignInButtons({ busy }: { busy: AccountState["busy"] }) {
+function SignInButton({ busy }: { busy: AccountState["busy"] }) {
   const a = useApp((s) => s.actions)
-  const one = (p: Provider, label: string, Mark: () => React.ReactElement) => (
-    <Button variant="outline" size="lg" className="h-11 w-full justify-center gap-3 text-sm" disabled={!!busy} onClick={() => a.signIn(p)}>
-      {busy === p ? <LoaderCircle className="animate-spin" /> : <Mark />}
-      {label}
-    </Button>
-  )
   return (
-    <div className="flex flex-col gap-2">
-      {one("google", "Continue with Google", GoogleMark)}
-      {one("azure", "Continue with Microsoft", MicrosoftMark)}
-    </div>
+    <Button variant="outline" size="lg" className="h-11 w-full justify-center gap-3 text-sm" disabled={!!busy} onClick={() => a.signIn("google")}>
+      {busy === "google" ? <LoaderCircle className="animate-spin" /> : <GoogleMark />}
+      Continue with Google
+    </Button>
   )
 }
 
@@ -187,10 +171,10 @@ export function AccountPanel() {
       description={t ? undefined : "Keep your lessons, word pictures, settings and the classes you've taught, on any computer."}>
       {!t ? (
         <div className="flex flex-col gap-5">
-          <SignInButtons busy={account.busy} />
+          <SignInButton busy={account.busy} />
           {saved > 0 && <p className="text-sm text-muted-foreground">The {plural(saved, "lesson", "lessons")} saved on this computer will go into your account.</p>}
           <p className="text-xs text-muted-foreground">
-            Works with school and personal accounts. What's said in class is never kept: only lessons you save, your word pictures and
+            Works with school and personal Google accounts. What's said in class is never kept: only lessons you save, your word pictures and
             settings, and a list of which lessons you taught and when.
           </p>
           {account.status === "checking" && <p className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Checking whether you're signed in…</p>}

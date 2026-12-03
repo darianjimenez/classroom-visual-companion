@@ -1,8 +1,8 @@
 # Teacher accounts
 
-Teachers can sign in with Google or Microsoft (school or personal accounts). Their saved lessons, word pictures, settings and a
-list of the classes they taught then follow them to any computer. Without an account, Plato works as before and keeps
-everything on the device.
+Teachers can sign in with Google (school Google Workspace accounts or personal ones). Their saved lessons, word pictures,
+settings and a list of the classes they taught then follow them to any computer. Without an account, Plato works as before and
+keeps everything on the device.
 
 **What is stored:** lessons the teacher saves, word pictures, settings, and for each class the time, the lesson's title and how
 many scenes or pictures it had. **What is never stored:** audio, or anything said in class. A Just talk becomes a lesson only if
@@ -17,75 +17,73 @@ voice") stay on each computer.
   their own rows. Signed-out visitors can't read or write anything.
 - The browser keeps its own copy, so Plato works offline. Changes made while signed in wait on the computer and go up when the
   connection is back. Signing out waits until nothing is waiting, then takes the teacher's things off the computer (shared
-  classroom computers). Sign-in always asks which account to use, for the same reason.
+  classroom computers). Sign-in always asks which Google account to use, for the same reason.
 - Code: [src/app/account/](../src/app/account/) (the service and the sync bookkeeping),
   [src/app/store/account.ts](../src/app/store/account.ts) (signing in and out, the outbox, the history),
   [src/components/app/account.tsx](../src/components/app/account.tsx) (the button and panel).
 - Turned off automatically when the site is built without a project, and when Plato runs inside another page (as inside
-  Claude), where Google and Microsoft refuse to sign in.
+  Claude), where Google refuses to sign in.
 
 ## Setting it up
 
-You need: a Supabase account, a Google Cloud account, and a Microsoft Azure account (the free tiers are enough). The site's
-address below is `https://darianjimenez.github.io/classroom-visual-companion/`; use yours if it differs.
+You need a Supabase account and a Google Cloud account (the free tiers are enough). The site's address below is
+`https://darianjimenez.github.io/classroom-visual-companion/`; use yours if it differs. `<project-ref>` is the part of your
+Supabase project's address before `.supabase.co`.
 
 ### 1. Supabase project
 
-1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Note its URL
-   (`https://<project-ref>.supabase.co`) and **publishable key** (`sb_publishable_…`), both in the **Connect** dialog. The
-   older `anon` key also works.
+1. At [supabase.com/dashboard](https://supabase.com/dashboard), create an organization (once; it holds the plan), then a
+   project inside it. Note its URL (`https://<project-ref>.supabase.co`) and **publishable key** (`sb_publishable_…`), both
+   in the **Connect** dialog. The older `anon` key also works.
 2. Create the tables: open **SQL Editor**, paste the whole of
    [supabase/migrations/20261203120000_teacher_accounts.sql](../supabase/migrations/20261203120000_teacher_accounts.sql) and
-   run it. (Or, with the Supabase CLI: `npx supabase link` then `npx supabase db push`.)
+   run it (confirm if it warns about a destructive operation). Or, with the Supabase CLI: `npx supabase link` then
+   `npx supabase db push`.
 3. **Authentication → URL Configuration:**
    - Site URL: `https://darianjimenez.github.io/classroom-visual-companion/`
    - Redirect URLs: add the same address, plus `http://localhost:5173/` for development.
+4. **Authentication → Sign In / Providers → Email:** turn it off, since Plato doesn't use it. Keep **Allow new users to sign
+   up** on, or new teachers can't sign in with Google either.
 
 ### 2. Google
 
-1. In [Google Cloud console](https://console.cloud.google.com/), create a project, then open **Google Auth Platform**.
-2. **Branding:** app name "Plato", support email, and optionally a logo (a logo means Google reviews the branding, which takes
-   a few days).
-3. **Audience:** External, so any Google account (school or personal) can sign in. Publish the app when you're ready for
-   people outside your test users.
-4. **Data Access:** the default `userinfo.email` and `userinfo.profile`, and add `openid`.
-5. **Clients → Create client → Web application:**
+1. In [Google Cloud console](https://console.cloud.google.com/), create a project, then open **Google Auth Platform** and
+   click **Get started**: app name "Plato", your support email, audience **External** (so any school or personal Google
+   account can sign in), your contact email.
+2. **Data Access:** add `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `openid`.
+3. **Clients → Create client → Web application:**
    - Authorized JavaScript origins: `https://darianjimenez.github.io` and `http://localhost:5173`
-   - Authorized redirect URIs: `https://<project-ref>.supabase.co/auth/v1/callback` (copy it from Supabase's Google provider
-     page)
-6. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret.
+   - Authorized redirect URIs: `https://<project-ref>.supabase.co/auth/v1/callback`
 
-### 3. Microsoft
+   Copy the client ID and client secret (download the JSON: the secret may only be shown once).
+4. **Audience:** the app starts in *Testing*, where only the test users you list can sign in. Add yourself and anyone trying
+   it. When it's ready for every teacher, **Publish app**; Google doesn't normally review apps that only ask for email and
+   name.
+5. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret.
 
-1. In the [Azure portal](https://portal.azure.com), go to **Microsoft Entra ID → App registrations → New registration**.
-2. Name "Plato". Supported account types: **Accounts in any organizational directory and personal Microsoft accounts**, so both
-   school and personal accounts work.
-3. Redirect URI: platform **Web**, `https://<project-ref>.supabase.co/auth/v1/callback`.
-4. **Certificates & secrets → New client secret.** Copy its **Value** (not the Secret ID) straight away: it's shown once.
-   Secrets expire (at most two years): note the date, and make a new one before then.
-5. Recommended: **Manifest**, under `optionalClaims`, add `xms_edov` and `email` to `idToken`, and `xms_edov` to
-   `accessToken` (each with `"essential": false`). This stops someone using an email address on a domain they don't own.
-6. In Supabase, **Authentication → Sign In / Providers → Azure**: turn it on, paste the **Application (client) ID** and the
-   secret's Value, and leave the Azure Tenant URL empty (`common`, which allows any Microsoft account).
+Google's sign-in page will say "continue to <project-ref>.supabase.co". A custom domain for the Supabase project (a paid
+add-on) makes it show your own address instead.
 
-Some school districts block apps their admins haven't approved. A teacher whose school does will see a Microsoft or Google page
-saying so; their IT admin can approve "Plato" for the school.
+Some school districts block Google apps their admins haven't approved. A teacher whose school does will see a Google page saying
+so; their IT admin can allow "Plato" in the Google Admin console.
 
-### 4. Turn it on in the site
+### 3. Turn it on in the site
 
-- **GitHub Pages:** in the repository, **Settings → Secrets and variables → Actions → Variables**, add `SUPABASE_URL` and
-  `SUPABASE_PUBLISHABLE_KEY`. The next push to `main` builds the site with sign-in. (They're variables, not secrets: both end
-  up in the page anyway.) With the GitHub CLI:
+- **GitHub Pages:** in the repository on github.com, **Settings → Secrets and variables → Actions → Variables tab → New
+  repository variable**, add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. They're variables, not secrets: both end up in the
+  page anyway. The next deploy builds the site with sign-in (push to `main`, or **Actions → Deploy to GitHub Pages → Run
+  workflow**).
+- **On your computer:** copy `.env.example` to `.env.local` and fill in the same two values, then `npm run dev` and open
+  `http://localhost:5173`.
 
-  ```bash
-  gh variable set SUPABASE_URL --body "https://<project-ref>.supabase.co"
-  ```
+### Adding Microsoft later
 
-  ```bash
-  gh variable set SUPABASE_PUBLISHABLE_KEY --body "sb_publishable_…"
-  ```
-
-- **On your computer:** copy `.env.example` to `.env.local` and fill in the same two values, then `npm run dev`.
+Supabase calls it the Azure provider. It needs an app registration in the Azure portal (any organizational directory and
+personal Microsoft accounts; redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`; a client secret, which expires
+within two years), the provider turned on in Supabase, a "Continue with Microsoft" button in
+[account.tsx](../src/components/app/account.tsx), `"azure"` added to `Provider` in
+[supabase.ts](../src/app/account/supabase.ts), and `scopes: "email"` when signing in with it (Microsoft only gives an email
+address when asked).
 
 ## Testing
 
@@ -93,8 +91,8 @@ saying so; their IT admin can approve "Plato" for the school.
   out and back in, against a stand-in service.
 - `npm run test:accounts` checks the real tables and their security against a local Supabase (needs Docker):
   `npx supabase start`, then `npm run test:accounts`, then `npx supabase stop`.
-- Sign-in itself can only be tried with the real Google and Microsoft apps above: sign in on the deployed site (or at
-  `http://localhost:5173` with `.env.local` pointing at the project) with a Google account and a Microsoft account.
+- Sign-in itself can only be tried with the real Google app above: sign in on the deployed site, or at
+  `http://localhost:5173` with `.env.local` pointing at the project.
 
 ## Running costs
 

@@ -1,6 +1,6 @@
 // Teacher accounts: the bookkeeping on its own (what changed, what waits to go up, what shows once the account's copy arrives),
 // then the store driven the way a teacher would, against a stand-in account service that keeps everything in memory and can
-// lose its connection. Row level security, the real tables and Google/Microsoft themselves aren't tested here: see
+// lose its connection. Row level security, the real tables and Google itself isn't tested here: see
 // docs/accounts.md for checking those against a real project.
 import { test, mock } from "node:test"
 import assert from "node:assert/strict"
@@ -201,9 +201,9 @@ test("a teacher signs in, teaches, loses the connection, signs out, and comes ba
 
   // another teacher on the same computer sees none of it
   svc.next = "teacher-b"
-  a().signIn("azure")
+  a().signIn("google")
   await settle()
-  assert.equal(S().account.teacher.provider, "azure")
+  assert.equal(S().account.teacher.email, "teacher-b@school.test")
   assert.deepEqual([S().mine.length, S().history.length], [0, 0])
   a().signOut()
   await settle()

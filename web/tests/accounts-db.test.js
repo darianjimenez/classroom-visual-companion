@@ -2,8 +2,8 @@
 // level security keeps each teacher to their own rows. Needs a local Supabase (Docker), so it only runs when asked:
 //   npx supabase start        (in web/; the first time downloads its images)
 //   npm run test:accounts
-// Teachers here sign up with an email and a throwaway password, which only the local project allows; Google and Microsoft
-// aren't involved, since what happens after sign-in is the same.
+// Teachers here sign up with an email and a throwaway password, which only the local project allows; Google
+// isn't involved, since what happens after sign-in is the same.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"

@@ -66,7 +66,7 @@ export function GuideDialog() {
             </TabsContent>
             <TabsContent value="privacy" className="flex flex-col gap-3 text-muted-foreground">
               {accounts ? (
-                <p><span className="font-medium text-foreground">Signing in is up to you.</span> Without it, lessons, settings and word pictures are saved only in this browser. Signed in with Google or Microsoft, they're kept in your account with a list of the lessons you taught and when, so they follow you to any computer; signing out takes them off the computer. The app never records or stores anything said in class.</p>
+                <p><span className="font-medium text-foreground">Signing in is up to you.</span> Without it, lessons, settings and word pictures are saved only in this browser. Signed in with Google, they're kept in your account with a list of the lessons you taught and when, so they follow you to any computer; signing out takes them off the computer. The app never records or stores anything said in class.</p>
               ) : (
                 <p><span className="font-medium text-foreground">Nothing to sign up for.</span> Lessons, settings and word pictures are saved only in this browser. The app doesn't record or store anything you say.</p>
               )}

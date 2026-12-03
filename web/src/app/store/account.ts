@@ -1,4 +1,4 @@
-// Teacher accounts: signing in with Google or Microsoft, and keeping the teacher's saved lessons, word pictures, settings and a
+// Teacher accounts: signing in with Google, and keeping the teacher's saved lessons, word pictures, settings and a
 // history of their classes in their account, so they follow the teacher from computer to computer.
 //
 // The device keeps its own copy, so Plato works with no internet. Changes made while signed in wait in an outbox (kept on the
@@ -187,7 +187,7 @@ export async function signIn(p: Provider) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) { toast("Connect to the internet to sign in."); return }
   setAccount({ busy: p })
   const err = await svc.signIn(p)
-  // on success the page is on its way to Google or Microsoft
+  // on success the page is on its way to Google
   if (err) { setAccount({ busy: "" }); toast("Couldn't start signing in", { description: err }) }
 }
 export async function signOut() {

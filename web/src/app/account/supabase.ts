@@ -1,4 +1,4 @@
-// The account service: Supabase, for signing in with Google or Microsoft and keeping each teacher's things in their own rows
+// The account service: Supabase, for signing in with Google and keeping each teacher's things in their own rows
 // (supabase/migrations/). The site talks to it directly with the project's publishable key, which is safe in a web page: the
 // database's row level security lets a signed-in teacher reach only their own rows.
 //
@@ -9,13 +9,15 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 import type { Lesson } from "../store/types.ts"
 import { isLesson, type Entry, type Op, type Settings, type Snapshot } from "./sync.ts"
 
-export type Provider = "google" | "azure"
+/** Google only for now. Adding another (Microsoft is "azure") takes its button, its setup in Supabase, and for Microsoft
+ * `scopes: "email"` below, since Microsoft only gives an email address when asked for it */
+export type Provider = "google"
 export type Teacher = { id: string; name: string; email: string; provider: string }
 export interface AccountService {
   /** called with the teacher signed in on this device once the client has looked (and finished a sign-in that just came back),
    * then again whenever that changes */
   watch(cb: (t: Teacher | null) => void): void
-  /** goes off to Google or Microsoft and comes back signed in; resolves with a message only if it couldn't start */
+  /** goes off to Google and comes back signed in; resolves with a message only if it couldn't start */
   signIn(p: Provider): Promise<string | null>
   signOut(): Promise<void>
   /** resolves with a message if it failed */
@@ -26,7 +28,7 @@ export interface AccountService {
 
 const env = ((import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {}) as Record<string, string | undefined>
 const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY
-/** was the site built with an account service, and is Plato the page itself? (Google and Microsoft won't sign in inside another
+/** was the site built with an account service, and is Plato the page itself? (Google won't sign in inside another
  * page's frame, as when Plato runs inside Claude) */
 export const accountsOn = !!(URL_ && KEY) && typeof window !== "undefined" && typeof location !== "undefined" && window.top === window.self
 
@@ -81,8 +83,6 @@ export function service(sb: SupabaseClient): AccountService & { returned?: strin
         options: {
           // back to this page, wherever it is served from (the address must be on the project's list of redirect URLs)
           redirectTo: location.origin + location.pathname,
-          // Microsoft only gives an email address when asked for it, and Supabase needs one
-          scopes: p === "azure" ? "email" : undefined,
           // classroom computers are shared: ask which account every time rather than use whoever is signed in to the browser
           queryParams: { prompt: "select_account" },
         },
