@@ -32,11 +32,8 @@ jobs:
       # nothing reaches classrooms unless these pass: the scene tests catch a wrong picture, a missing file or a broken diagram
       - run: npm run lint
       - run: npm test
+      # teacher accounts' Supabase project comes from web/.env.production (web/docs/accounts.md)
       - run: npm run build
-        env:
-          # teacher accounts (web/docs/accounts.md): the repository's Actions variables; without them the site has no sign-in
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

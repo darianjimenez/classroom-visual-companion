@@ -74,12 +74,12 @@ so; their IT admin can allow "Plato" in the Google Admin console.
 
 ### 3. Turn it on in the site
 
-- **GitHub Pages:** in the repository on github.com, **Settings → Secrets and variables → Actions → Variables tab → New
-  repository variable**, add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. They're variables, not secrets: both end up in the
-  page anyway. The next deploy builds the site with sign-in (push to `main`, or **Actions → Deploy to GitHub Pages → Run
-  workflow**).
-- **On your computer:** copy `.env.example` to `.env.local` and fill in the same two values, then `npm run dev` and open
-  `http://localhost:5173`.
+- **GitHub Pages:** put the project's URL and publishable key in [`.env.production`](../.env.production), which is committed.
+  `npm run build` reads it, so every deploy (push to `main`) has sign-in. They aren't secrets: both end up in the page anyway.
+  To publish without sign-in, delete the file.
+- **On your computer:** `npm run dev` reads `.env.local` instead (not committed): copy `.env.example` to `.env.local` and
+  fill in the same two values, then open `http://localhost:5173` (the address Google and Supabase know; other ports are
+  refused).
 
 ### Adding Microsoft later
 
