@@ -175,7 +175,7 @@ export function AccountPanel() {
           {saved > 0 && <p className="text-sm text-muted-foreground">The {plural(saved, "lesson", "lessons")} saved on this computer will go into your account.</p>}
           <p className="text-xs text-muted-foreground">
             Works with school and personal Google accounts. What's said in class is never kept: only lessons you save, your word pictures and
-            settings, and a list of which lessons you taught and when.
+            settings, and a list of which lessons you taught and when. <a href="privacy.html" target="_blank" rel="noopener" className="underline underline-offset-2">How Plato handles privacy</a>
           </p>
           {account.status === "checking" && <p className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Checking whether you're signed in…</p>}
         </div>
@@ -199,7 +199,7 @@ export function AccountPanel() {
             <Button variant="outline" className="self-start" disabled={!!account.busy} onClick={a.signOut}>
               {account.busy === "out" && <LoaderCircle className="animate-spin" />}Sign out
             </Button>
-            <p className="text-xs text-muted-foreground">Signing out takes your lessons off this computer. They stay in your account.</p>
+            <p className="text-xs text-muted-foreground">Signing out takes your lessons off this computer. They stay in your account. <a href="privacy.html" target="_blank" rel="noopener" className="underline underline-offset-2">Privacy</a></p>
           </section>
           {/* a fresh confirmation each time the panel opens */}
           <DeleteAccount key={String(open)} busy={account.busy} />

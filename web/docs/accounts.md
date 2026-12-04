@@ -58,7 +58,12 @@ Supabase project's address before `.supabase.co`.
    Copy the client ID and client secret (download the JSON: the secret may only be shown once).
 4. **Audience:** the app starts in *Testing*, where only the test users you list can sign in. Add yourself and anyone trying
    it. When it's ready for every teacher, **Publish app**; Google doesn't normally review apps that only ask for email and
-   name.
+   name. Publishing needs the **Branding** page filled in first:
+   - Application home page: `https://darianjimenez.github.io/classroom-visual-companion/`
+   - Application privacy policy link: `https://darianjimenez.github.io/classroom-visual-companion/privacy.html`
+     ([public/privacy.html](../public/privacy.html); keep it true if what Plato stores changes)
+   - Authorized domains: `darianjimenez.github.io` and `<project-ref>.supabase.co`
+   - No logo, unless you're happy to wait a few days for Google to review it
 5. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret.
 
 Google's sign-in page will say "continue to <project-ref>.supabase.co". A custom domain for the Supabase project (a paid

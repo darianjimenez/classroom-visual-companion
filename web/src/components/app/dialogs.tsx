@@ -71,6 +71,7 @@ export function GuideDialog() {
                 <p><span className="font-medium text-foreground">Nothing to sign up for.</span> Lessons, settings and word pictures are saved only in this browser. The app doesn't record or store anything you say.</p>
               )}
               <p><span className="font-medium text-foreground">Speech-to-text.</span> In Chrome and Edge, microphone audio is sent to Google's speech service to turn it into text. If that isn't allowed at your school, turn on Settings → Keep voice on this device: Whisper then runs in the browser and the audio never leaves the room.</p>
+              <p>Everything Plato keeps, and how to remove it, is on the <a href="privacy.html" target="_blank" rel="noopener" className="text-link underline underline-offset-2">privacy page</a>.</p>
               <p><span className="font-medium text-foreground">Browsers.</span> Live voice works in Chrome and Edge, and in Safari, Firefox and others with speech models on the device (a one-time download of about 70 MB). Everything works offline after your first visit.</p>
               <p>This is an early version for testing. If something looks wrong, tell the person who sent you the link.</p>
             </TabsContent>
