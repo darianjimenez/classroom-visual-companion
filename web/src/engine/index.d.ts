@@ -29,7 +29,12 @@ export interface Scene {
   hlAts?: number[]
   imageDiagram?: boolean
   words?: WordCard
+  /** one of the teacher's own pictures; href is empty until the file has loaded */
+  photo?: Photo
 }
+
+/** A teacher's picture, as a scene shows it. */
+export interface Photo { id: string; name: string; href: string }
 
 /** One sentence's scene as Claude plans it, or as a tuned lesson gives it. */
 export interface PlanItem {
@@ -44,6 +49,10 @@ export interface PlanItem {
   setting?: string
   caption?: string
   diagram?: string
+  /** one of the teacher's own pictures (a Visual's id) */
+  image?: string
+  /** the teacher chose this sentence's picture themselves, so making the storyboard again keeps it */
+  chosen?: boolean
 }
 
 /** The teacher's own word pictures: an emoji, "@" and a drawing's name, or "-" for none. */
@@ -67,6 +76,11 @@ export interface SceneEngineApi {
   sceneFromAI(item: PlanItem, text: string, extra: Extra): Scene | null
   wordScene(text: string, opt?: { live?: boolean }): Scene
   diagramScene(text: string, key?: string): Scene | null
+  photoScene(text: string, photo: Photo): Scene
+  /** the words of a text that could name a teacher's picture: lower case, singular, without small words */
+  photoWords(text: string): string[]
+  /** the spellings one of those words can have ("leave" may be "leaf") */
+  photoKeys(word: string): string[]
   renderScene(sc: Scene): string
   splitSpoken(text: string): string[]
   dangling(text: string): boolean

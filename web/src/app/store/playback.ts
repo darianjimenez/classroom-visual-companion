@@ -31,7 +31,8 @@ function advanceScene(si: number, k: number, last: boolean) {
   if (!rt.active) {
     if (k < E.firstAt(sc) && !last) return
     if (shouldSkip(sc)) {
-      const w = wordsInstead(rt.sentences[si].text)
+      // the teacher's picture again: it simply stays up (their words won't replace it)
+      const w = sc.photo ? null : wordsInstead(rt.sentences[si].text)
       if (!w) { rt.skipped[si] = true; return }
       sc = rt.wordsFor[si] = w
     }

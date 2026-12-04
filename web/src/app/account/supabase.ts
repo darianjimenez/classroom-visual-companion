@@ -23,8 +23,13 @@ export interface AccountService {
   /** resolves with a message if it failed */
   deleteAccount(): Promise<string | null>
   pull(): Promise<Snapshot>
-  push(ops: Op[], uid: string): Promise<void>
+  /** files: the files of the visuals the changes send, base64, by id */
+  push(ops: Op[], uid: string, files?: Record<string, VisualFile>): Promise<void>
+  /** the files of these visuals from the account */
+  fetchVisuals(ids: string[]): Promise<(VisualFile & { id: string })[]>
 }
+/** a teacher's picture as the account keeps it: its type (image/webp, image/jpeg) and its bytes as base64 */
+export type VisualFile = { type: string; data: string }
 
 const env = ((import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {}) as Record<string, string | undefined>
 const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -70,6 +75,10 @@ function teacherOf(u: User): Teacher {
 
 type Row = { [k: string]: unknown }
 const check = (r: { error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message) }
+/** A project set up before teachers could add their own pictures has no visuals table until its newer migration is run
+ * (docs/accounts.md). Lessons, settings and history still work meanwhile; the pictures stay on each computer. */
+const noVisualsTable = (r: { error: { code?: string; message: string } | null }) =>
+  !!r.error && (r.error.code === "PGRST205" || r.error.code === "42P01" || /visuals/.test(r.error.message) && /does not exist|could not find/i.test(r.error.message))
 
 /** the service on a client: the app's, or a test's */
 export function service(sb: SupabaseClient): AccountService & { returned?: string } {
@@ -102,12 +111,15 @@ export function service(sb: SupabaseClient): AccountService & { returned?: strin
       return null
     },
     async pull() {
-      const [l, s, h] = await Promise.all([
+      const [l, s, h, v] = await Promise.all([
         sb.from("lessons").select("lesson, saved_at").order("saved_at", { ascending: false }),
         sb.from("settings").select("prefs, words").maybeSingle(),
         sb.from("history").select("id, at, kind, lesson_id, title, scenes").order("at", { ascending: false }).limit(HISTORY_SHOWN),
+        // which visuals the account has, not their files
+        sb.from("visuals").select("id"),
       ])
       check(l); check(s); check(h)
+      if (!noVisualsTable(v)) check(v)
       const settings = s.data as Row | null
       return {
         lessons: ((l.data ?? []) as Row[]).filter((r) => isLesson(r.lesson)).map((r) => ({ lesson: r.lesson as Lesson, at: String(r.saved_at) })),
@@ -116,11 +128,12 @@ export function service(sb: SupabaseClient): AccountService & { returned?: strin
           id: String(r.id), at: String(r.at), kind: r.kind === "talk" ? "talk" : "lesson",
           lessonId: r.lesson_id == null ? null : String(r.lesson_id), title: String(r.title), scenes: Number(r.scenes) || 0,
         })),
+        visuals: v.error ? [] : ((v.data ?? []) as Row[]).map((r) => String(r.id)),
       }
     },
-    async push(ops, uid) {
-      // coalesced already: at most one change per lesson, one for the settings and one per history entry, so the order of
-      // these four doesn't matter
+    async push(ops, uid, files = {}) {
+      // coalesced already: at most one change per lesson, one for the settings and one per history entry or visual, so the
+      // order doesn't matter
       const lessons = ops.flatMap((o) => (o.t === "lesson" ? [{ user_id: uid, id: o.lesson.id, lesson: o.lesson, saved_at: o.at }] : []))
       const gone = ops.flatMap((o) => (o.t === "unlesson" ? [o.id] : []))
       const settings = ops.flatMap((o) => (o.t === "settings" ? [o.settings] : [])).pop()
@@ -131,6 +144,28 @@ export function service(sb: SupabaseClient): AccountService & { returned?: strin
       if (gone.length) check(await sb.from("lessons").delete().eq("user_id", uid).in("id", gone))
       if (settings) check(await sb.from("settings").upsert({ user_id: uid, prefs: settings.prefs, words: settings.words, updated_at: new Date().toISOString() }))
       if (history.length) check(await sb.from("history").upsert(history))
+      // visuals one at a time: each can be a megabyte, and one request for many could be too big to send
+      for (const o of ops) {
+        if (o.t !== "visual" || !files[o.id]) continue
+        const r = await sb.from("visuals").upsert({ user_id: uid, id: o.id, type: files[o.id].type, data: files[o.id].data })
+        if (noVisualsTable(r)) throw new Error("This site's database can't keep pictures yet: run its newest migration (docs/accounts.md). Your pictures are safe on this computer.")
+        check(r)
+      }
+      const unvisual = ops.flatMap((o) => (o.t === "unvisual" ? [o.id] : []))
+      if (unvisual.length) {
+        const r = await sb.from("visuals").delete().eq("user_id", uid).in("id", unvisual)
+        if (!noVisualsTable(r)) check(r)
+      }
+    },
+    async fetchVisuals(ids) {
+      const out: (VisualFile & { id: string })[] = []
+      // a few at a time, for the same reason
+      for (let i = 0; i < ids.length; i += 4) {
+        const r = await sb.from("visuals").select("id, type, data").in("id", ids.slice(i, i + 4))
+        check(r)
+        for (const row of (r.data ?? []) as Row[]) out.push({ id: String(row.id), type: String(row.type), data: String(row.data) })
+      }
+      return out
     },
   }
 }

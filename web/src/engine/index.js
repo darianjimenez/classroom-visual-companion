@@ -9,6 +9,7 @@ import { I, art } from "./drawings.js"
 import { allItems, conceptFor, extraConcept, looseWord, normalize } from "./lookup.js"
 import { setOpenMoji } from "./openmoji.js"
 import { PHRASES, addSymbolPhrases } from "./phrases.js"
+import { photoKeys, photoScene, photoWords } from "./photos.js"
 import { buildPlanPrompt } from "./prompt.js"
 import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
@@ -19,6 +20,7 @@ import { sceneWords, wordScene } from "./word-cards.js"
 // ---------- what a scene shows, and when ----------
 /** the word that brings the scene in: nothing shows before it's said */
 function firstAt(sc){
+  if (sc.photo) return 0;
   if (sc.diagram) return sc.diagramAt || 0;
   if (sc.words) return sc.words.first;
   var ats = allItems(sc).map(function(x){ return x.at; });
@@ -29,7 +31,7 @@ function firstAt(sc){
 function highlightAts(sc){
   var h = {};
   if (!sc.show) return h;
-  if (sc.diagram){ (sc.hlAts || []).forEach(function(i){ h[i] = true; }); return h; }
+  if (sc.diagram || sc.photo){ (sc.hlAts || []).forEach(function(i){ h[i] = true; }); return h; }
   if (sc.words){ (sc.words.main || []).concat(sc.words.words).forEach(function(tk){ if (tk.k) h[tk.at] = true; }); return h; }
   allItems(sc).forEach(function(x){ h[x.at] = true; });
   if (sc.relation && sc.relation !== "and") h[sc.verbAt] = true;
@@ -37,7 +39,7 @@ function highlightAts(sc){
   return h;
 }
 /** what the scene shows, as keys: two scenes with the same keys look the same */
-function sceneKeys(sc){ return sc.words ? [sc.words.sig] : sc.diagram ? ["d:" + sc.diagram + ":" + (sc.highlight || []).join(",")] : allItems(sc).map(function(x){ return x.key; }); }
+function sceneKeys(sc){ return sc.photo ? ["p:" + sc.photo.id] : sc.words ? [sc.words.sig] : sc.diagram ? ["d:" + sc.diagram + ":" + (sc.highlight || []).join(",")] : allItems(sc).map(function(x){ return x.key; }); }
 /** the hand drawings in the scene, by name */
 function sceneIcons(sc){ return allItems(sc).filter(function(x){ return x.icon; }).map(function(x){ return x.icon; }); }
 
@@ -64,8 +66,10 @@ function uniqueEmoji(){ var u = {}; Object.keys(EMOJI_LIB).forEach(function(k){ 
 // The same groups as SceneEngineApi in index.d.ts, which says what each takes and gives.
 export const SceneEngine = {
   // reading sentences
-  analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, diagramScene: diagramScene, renderScene: renderScene,
+  analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, diagramScene: diagramScene, photoScene: photoScene,
+  renderScene: renderScene,
   splitSpoken: splitSpoken, dangling: dangling, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when
   firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,
   buildPlanPrompt: buildPlanPrompt,

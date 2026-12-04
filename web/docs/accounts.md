@@ -1,11 +1,11 @@
 # Teacher accounts
 
-Teachers can sign in with Google (school Google Workspace accounts or personal ones). Their saved lessons, word pictures,
-settings and a list of the classes they taught then follow them to any computer. Without an account, Plato works as before and
+Teachers can sign in with Google (school Google Workspace accounts or personal ones). Their saved lessons (with the pictures
+they added to them), word pictures, settings and a list of the classes they taught then follow them to any computer. Without an account, Plato works as before and
 keeps everything on the device.
 
-**What is stored:** lessons the teacher saves, word pictures, settings, and for each class the time, the lesson's title and how
-many scenes or pictures it had. **What is never stored:** audio, or anything said in class. A Just talk becomes a lesson only if
+**What is stored:** lessons the teacher saves and the pictures they add to them, word pictures, settings, and for each class
+the time, the lesson's title and how many scenes or pictures it had. **What is never stored:** audio, or anything said in class. A Just talk becomes a lesson only if
 the teacher presses Save. The two voice settings that depend on the computer ("Keep voice on this device" and "More accurate
 voice") stay on each computer.
 
@@ -15,6 +15,10 @@ voice") stay on each computer.
   browser talks to Supabase directly with the project's publishable key.
 - Row level security in the database ([supabase/migrations/](../supabase/migrations/)) lets a signed-in teacher reach only
   their own rows. Signed-out visitors can't read or write anything.
+- A teacher's own pictures are rows too (the `visuals` table), so the same rules guard them and deleting the account deletes
+  them. The app shrinks each one before sending it (at most 1600 pixels across, usually 100–400 KB). A picture goes up with
+  the first saved lesson that uses it and is deleted with the last; another computer fetches a picture's file only when one of
+  its lessons needs it, and keeps it in the browser after that.
 - The browser keeps its own copy, so Plato works offline. Changes made while signed in wait on the computer and go up when the
   connection is back. Signing out waits until nothing is waiting, then takes the teacher's things off the computer (shared
   classroom computers). Sign-in always asks which Google account to use, for the same reason.
@@ -35,10 +39,11 @@ Supabase project's address before `.supabase.co`.
 1. At [supabase.com/dashboard](https://supabase.com/dashboard), create an organization (once; it holds the plan), then a
    project inside it. Note its URL (`https://<project-ref>.supabase.co`) and **publishable key** (`sb_publishable_…`), both
    in the **Connect** dialog. The older `anon` key also works.
-2. Create the tables: open **SQL Editor**, paste the whole of
-   [supabase/migrations/20261203120000_teacher_accounts.sql](../supabase/migrations/20261203120000_teacher_accounts.sql) and
-   run it (confirm if it warns about a destructive operation). Or, with the Supabase CLI: `npx supabase link` then
-   `npx supabase db push`.
+2. Create the tables: open **SQL Editor**, paste the whole of each file in [supabase/migrations/](../supabase/migrations/),
+   oldest first, and run it (confirm if it warns about a destructive operation):
+   [20261203120000_teacher_accounts.sql](../supabase/migrations/20261203120000_teacher_accounts.sql), then
+   [20261204120000_lesson_visuals.sql](../supabase/migrations/20261204120000_lesson_visuals.sql). Or, with the Supabase CLI:
+   `npx supabase link` then `npx supabase db push`. A project set up before a new file was added only needs the new file.
 3. **Authentication → URL Configuration:**
    - Site URL: `https://darianjimenez.github.io/classroom-visual-companion/`
    - Redirect URLs: add the same address, plus `http://localhost:5173/` for development.
@@ -102,5 +107,7 @@ address when asked).
 ## Running costs
 
 Free on Supabase's free plan for a pilot (up to 50,000 teachers a month and 500 MB). Free projects pause after a week without
-use, which school holidays will cause; the Pro plan ($25 a month) doesn't pause and is enough for a district. A typical
-teacher's lessons and history take well under 1 MB a year.
+use, which school holidays will cause; the Pro plan ($25 a month, 8 GB) doesn't pause and is enough for a district. A typical
+teacher's lessons and history take well under 1 MB a year. Their own pictures take most of the space: 100–400 KB each, and a
+third more as stored, so 500 MB holds roughly 1,000–3,000 pictures across all teachers, and 8 GB some tens of thousands. The
+project's **Usage** page shows how much is used.

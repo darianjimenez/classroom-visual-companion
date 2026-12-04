@@ -1,5 +1,5 @@
-// Three of the side panels: the Script (write or paste a lesson, plan it with Claude), Settings, and Pictures (diagrams,
-// drawings and the teacher's word pictures). The account panel is in account.tsx.
+// Two of the side panels: Settings, and Pictures (diagrams, drawings and the teacher's word pictures). The Lesson panel is
+// in lesson-panel.tsx, the account panel in account.tsx.
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import { Search, X } from "lucide-react"
@@ -17,7 +17,6 @@ import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Textarea } from "@/components/ui/textarea"
 
 function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -39,75 +38,6 @@ function ToggleRow({ id, label, hint, checked, onChange, disabled }: {
       </div>
       <Switch id={id} checked={checked} onCheckedChange={(v) => onChange(!!v)} disabled={disabled} className="mt-0.5" />
     </div>
-  )
-}
-
-// ---------- script ----------
-export function ScriptPanel() {
-  const open = useApp((s) => s.panel === "script")
-  const script = useApp((s) => s.script)
-  const saveTitle = useApp((s) => s.saveTitle)
-  const source = useApp((s) => s.source)
-  const wc = useApp((s) => s.wordCount)
-  const progress = useApp((s) => s.progress)
-  const unsure = useApp((s) => s.unsureWords)
-  const ai = useApp((s) => s.ai)
-  const a = useApp((s) => s.actions)
-  return (
-    <Panel open={open} onClose={a.closePanel} title="Script" description="What you'll say. Short, plain sentences give the clearest pictures.">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <Textarea
-            autoFocus
-            value={script}
-            onChange={(e) => a.setScript(e.target.value)}
-            aria-label="Lesson script"
-            placeholder="Paste or type what you'll say. Name a topic, like “the water cycle”, to show its diagram."
-            className="min-h-60 text-base leading-relaxed"
-          />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{source.msg}</span>
-            <span className="tabular">{wc.words} words · {wc.sentences} sentences</span>
-          </div>
-          {progress && <p className="text-xs text-muted-foreground">{progress}</p>}
-        </div>
-
-        {unsure.length > 0 && (
-          <Section title="Words that need your help">
-            <p className="mb-2 text-xs text-muted-foreground">These can mean different things, so they show no picture yet. Tap one to choose.</p>
-            <div className="flex flex-wrap gap-2">
-              {unsure.map((w) => (
-                <Badge key={w} variant="outline" render={<button type="button" onClick={() => a.openWord(w)} />} className="cursor-pointer hover:bg-muted">
-                  {w}
-                </Badge>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        {ai.available && (
-          <Section title="Plan with Claude">
-            <p className="mb-2 text-xs text-muted-foreground">Claude reads the whole lesson once and picks pictures by meaning. It uses your Claude account.</p>
-            <div className="flex items-center justify-between gap-3">
-              <Button variant="outline" onClick={a.planWithClaude} disabled={ai.planning}>{ai.planning ? "Planning…" : "Plan scenes"}</Button>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="use-ai" className="text-sm">Use the plan</Label>
-                <Switch id="use-ai" checked={ai.useAi} onCheckedChange={(v) => a.setUseAi(!!v)} />
-              </div>
-            </div>
-            {ai.status && <p className="mt-2 text-xs text-muted-foreground">{ai.status}</p>}
-          </Section>
-        )}
-
-        <Section title="Save for next time">
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); a.saveLesson() }}>
-            <Input value={saveTitle} onChange={(e) => a.setSaveTitle(e.target.value)} placeholder="Title, like Parts of a plant" maxLength={60} aria-label="Lesson title" />
-            <Button type="submit">Save</Button>
-          </form>
-          <p className="mt-1 text-xs text-muted-foreground">Saved on this device, under My lessons.</p>
-        </Section>
-      </div>
-    </Panel>
   )
 }
 

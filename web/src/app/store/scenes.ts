@@ -1,16 +1,47 @@
-// Which scene each sentence gets: from Claude's plan, from a tuned lesson's own scenes, or from the built-in reader.
+// Which scene each sentence gets. In order: the teacher's own pictures and choices (the storyboard made before class), then
+// Claude's plan, then a tuned lesson's own scenes, and otherwise the built-in reader.
+import { visualURL } from "../visuals/files.ts"
+import { placeVisuals, type Choice, type Placement } from "../visuals/storyboard.ts"
 import { E, LESSONS, get, set } from "./core.ts"
 import { rt } from "./runtime.ts"
 import { sentenceCaption, splitSentences } from "./text.ts"
-import type { Lesson, PlanItem, Scene } from "./types.ts"
+import type { AppData, Lesson, PlanItem, Scene, Visual } from "./types.ts"
 
-const aiActive = () => !!(get().ai.useAi && rt.aiPlan && rt.aiPlan.script === rt.scriptText)
+/** is Claude's plan for this script (trimmed), and in use? */
+const aiActive = (txt: string) => !!(get().ai.useAi && rt.aiPlan && rt.aiPlan.script === txt)
 export const allLessons = (): Lesson[] => LESSONS.concat(get().mine)
 export function curLesson(): Lesson | null { const s = get(); return allLessons().find((L) => L.id === s.lessonId) || null }
-const curatedActive = () => { const L = curLesson(); return !!(L && L.plan && L.text.trim() === rt.scriptText) }
+/** does this script (trimmed) belong to a lesson with scenes of its own? */
+const curatedActive = (txt: string) => { const L = curLesson(); return !!(L && L.plan && L.text.trim() === txt) }
 
-/** a sentence's scene, from a plan item (Claude's or a tuned lesson's) if it has one */
-function sceneForText(text: string, planItem?: PlanItem | null): Scene {
+// Where the teacher's pictures go in the script on screen, and what they chose: worked out again only when one of those
+// changes (visuals/storyboard.ts does the placing).
+let placed: { script: string; visuals: Visual[]; chosen: Record<number, Choice>; result: Placement } | null = null
+export function placement(): Placement {
+  const { script, visuals, chosen } = get()
+  if (!placed || placed.script !== script || placed.visuals !== visuals || placed.chosen !== chosen)
+    placed = { script, visuals, chosen, result: placeVisuals(splitSentences(script), visuals, chosen) }
+  return placed.result
+}
+
+/** the plan item sentence n (from 1) of a script gets, and where it comes from. txt: the script, trimmed */
+export function itemFor(n: number, txt: string): { mode: "own" | "ai" | "cur" | "rule"; item: PlanItem | null } {
+  const own = txt === get().script.trim() ? placement().plan[n] : undefined
+  if (own) return { mode: "own", item: own }
+  if (aiActive(txt)) return { mode: "ai", item: rt.aiPlan?.scenes[n - 1] ?? null }
+  if (curatedActive(txt)) return { mode: "cur", item: curLesson()?.plan?.[n] ?? null }
+  return { mode: "rule", item: null }
+}
+
+/** a sentence's scene, from a plan item if it has one: the teacher's own (one of their pictures, or their choice of Plato's
+ * picture or just the words), Claude's, or a tuned lesson's. visuals: the pictures the item may name */
+export function sceneForText(text: string, planItem?: PlanItem | null, visuals: Visual[] = get().visuals): Scene {
+  if (planItem?.image) {
+    const id = planItem.image, v = visuals.find((x) => x.id === id)
+    if (v) return E.photoScene(text, { id: v.id, name: v.name, href: visualURL(v.id) })
+    planItem = null
+  }
+  if (planItem?.chosen) return planItem.show === false ? E.wordScene(text) : sceneForText(text, null, visuals)
   // a sentence that names a whole topic gets its labelled diagram, even in tuned lessons
   let sc = planItem && planItem.diagram ? null : E.diagramScene(text)
   // a tuned lesson keeps its own pictures: only the drawn diagrams step in there, not the detailed ones from Wikimedia Commons
@@ -27,15 +58,9 @@ function sceneForText(text: string, planItem?: PlanItem | null): Scene {
 /** the scene for sentence si of the loaded script, worked out once per picture source */
 export function sceneFor(si: number): Scene {
   if (rt.wordsFor[si]) return rt.wordsFor[si]
-  const mode = aiActive() ? "ai" : curatedActive() ? "cur" : "rule"
+  const { mode, item } = itemFor(si + 1, rt.scriptText)
   const key = si + ":" + mode
-  if (!(key in rt.cache)) {
-    const text = rt.sentences[si].text
-    let item: PlanItem | null | undefined = null
-    if (mode === "ai") item = rt.aiPlan?.scenes[si]
-    else if (mode === "cur") item = curLesson()?.plan?.[si + 1]
-    rt.cache[key] = sceneForText(text, item)
-  }
+  if (!(key in rt.cache)) rt.cache[key] = sceneForText(rt.sentences[si].text, item)
   return rt.cache[key]
 }
 /** the first few drawings in a lesson, for its card in the list */
@@ -44,7 +69,7 @@ export function lessonIcons(L: Lesson): string[] {
   const seen: Record<string, number> = {}, out: string[] = []
   splitSentences(L.text).forEach((s, i) => {
     if (out.length >= 3) return
-    const sc = sceneForText(s, L.plan ? L.plan[i + 1] : null)
+    const sc = sceneForText(s, L.plan ? L.plan[i + 1] : null, L.visuals ?? [])
     if (!sc.show) return
     E.sceneIcons(sc).forEach((k) => { if (out.length < 3 && !seen[k]) { seen[k] = 1; out.push(k) } })
   })
@@ -55,8 +80,9 @@ export function lessonIcons(L: Lesson): string[] {
 /** the line under the script that says where the pictures come from */
 export function updateSource() {
   const s = get(), txt = s.script.trim(), L = curLesson()
-  let source: { kind: "rule" | "cur" | "ai"; msg: string } = { kind: "rule", msg: "Pictures come from the built-in reader" }
-  if (s.ai.useAi && rt.aiPlan && rt.aiPlan.script === txt) source = { kind: "ai", msg: "Pictures come from Claude's plan" }
+  let source: AppData["source"] = { kind: "rule", msg: "Pictures come from the built-in reader" }
+  if (Object.values(placement().plan).some((it) => it.image)) source = { kind: "own", msg: "Your pictures where they fit, Plato's for the rest" }
+  else if (aiActive(txt)) source = { kind: "ai", msg: "Pictures come from Claude's plan" }
   else if (L && L.subject !== "My lessons" && L.text.trim() === txt) source = { kind: "cur", msg: "Pictures are tuned for this lesson" }
   const n = txt ? txt.split(/\s+/).length : 0
   set({ source, wordCount: { words: n, sentences: splitSentences(txt).length } })

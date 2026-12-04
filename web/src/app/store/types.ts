@@ -1,9 +1,10 @@
 // The store's state and actions, as the components see them.
 import type { Extra, PlanItem, Scene } from "../../engine/index.js"
-import type { Lesson } from "../../engine/lessons.js"
+import type { Lesson, Visual } from "../../engine/lessons.js"
+import type { Choice } from "../visuals/storyboard.ts"
 import type { AccountState, Entry, Provider } from "./account.ts"
 
-export type { AccountState, Entry, Extra, Lesson, PlanItem, Provider, Scene }
+export type { AccountState, Choice, Entry, Extra, Lesson, PlanItem, Provider, Scene, Visual }
 
 /** A scene on the board. n counts up from 1; si is its sentence in the script, or -1 for live talk and diagrams. */
 export type Frame = {
@@ -31,11 +32,24 @@ export type StartCard = { mode: "ready" | "reading" | "listening"; icons: string
 export type Dot = { done: boolean; current: boolean; hasScene: boolean }
 /** the four ways in, from the guide */
 export type Way = "talk" | "play" | "step" | "read"
+/** one sentence of the storyboard the Lesson panel shows before class */
+export type StoryboardRow = {
+  /** its number, from 1 */
+  n: number
+  text: string
+  /** what the teacher chose for it, if they did */
+  choice: Choice | null
+  /** the picture it shows, if it's one of the teacher's */
+  image: string | null
+  svg: string
+}
 
 export interface AppData {
   // lessons and the script
   mine: Lesson[]; extra: Extra
   lessonId: string | null; filter: string; query: string; script: string; saveTitle: string
+  /** the teacher's own pictures for the lesson being written, and what they chose for some sentences (store/visuals.ts) */
+  visuals: Visual[]; chosen: Record<number, Choice>
   // the board
   heading: Heading; start: StartCard
   stage: "empty" | "hero" | "recap"
@@ -49,7 +63,7 @@ export interface AppData {
   // playback, Just talk and the microphone
   playing: boolean; listening: boolean; talk: boolean; boardIsTalk: boolean; lastTalk: string[]
   live: { msg: string; miss: boolean }; talkBig: string
-  source: { kind: "rule" | "cur" | "ai"; msg: string }; wordCount: { words: number; sentences: number }; unsureWords: string[]
+  source: { kind: "rule" | "cur" | "ai" | "own"; msg: string }; wordCount: { words: number; sentences: number }; unsureWords: string[]
   prefs: Prefs
   /** onDevice: the browser's own speech service refused, so voice runs on this device this visit */
   voice: { supported: boolean; status: string; interim: string; log: string[]; onDevice: boolean }
@@ -73,7 +87,15 @@ export interface Actions {
   newLesson(): void
   setScript(script: string): void
   setSaveTitle(title: string): void
-  saveLesson(): void
+  /** a new lesson; update: save over the teacher's own lesson that is open */
+  saveLesson(update?: boolean): void
+  importScript(file: File): void
+  // the teacher's own pictures and the storyboard
+  addVisuals(files: File[]): void
+  renameVisual(id: string, name: string): void
+  removeVisual(id: string): void
+  chooseScene(n: number, choice: Choice | null): void
+  storyboard(): { rows: StoryboardRow[]; unplaced: string[]; crowded: string[] }
   // playback and the board
   play(): void
   pause(): void

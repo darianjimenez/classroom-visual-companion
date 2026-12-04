@@ -40,6 +40,11 @@ engine/           a sentence in, its scene and SVG out
 - **A sentence becomes a picture.** [store/scenes.ts](src/app/store/scenes.ts) asks the [engine](src/engine/README.md)
   for each sentence's scene; [store/board.ts](src/app/store/board.ts) puts scenes on the board as their words are said;
   [components/app/board.tsx](src/components/app/board.tsx) draws them.
+- **A lesson made before class.** In the Lesson panel ([components/app/lesson-panel.tsx](src/components/app/lesson-panel.tsx))
+  a teacher writes, pastes or uploads a script (.txt or Word) and adds pictures of their own. Each picture goes on the
+  sentence that says its name ([visuals/storyboard.ts](src/app/visuals/storyboard.ts)); the teacher looks over the whole
+  storyboard and can change any sentence. Saved with the lesson, it plays exactly as reviewed
+  ([store/visuals.ts](src/app/store/visuals.ts)).
 - **Voice.** [store/voice.ts](src/app/store/voice.ts) listens with the browser's own speech recogniser (Chrome and Edge) or
   with [Whisper on the device](src/app/whisper/README.md). What it hears either keeps the place in a script read aloud, or
   becomes pictures idea by idea, as in Just talk ([store/talk.ts](src/app/store/talk.ts)).
@@ -57,10 +62,11 @@ engine/           a sentence in, its scene and SVG out
 | Path | What's in it |
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Where the page starts, and the page itself. |
-| `src/components/app/` | The screens: header, board, lesson list, side panels, dialogs, the account panel. |
+| `src/components/app/` | The screens: header, board, lesson list, the Lesson panel, the other side panels, dialogs, the account panel. |
 | `src/components/ui/` | shadcn/ui components on Base UI, as generated (`npx shadcn add …`). |
 | `src/app/store/` | The app's state and behaviour. |
 | `src/app/account/` | Teacher accounts: the Supabase service, and the sync bookkeeping. |
+| `src/app/visuals/` | The teacher's own pictures: where they go in the storyboard, keeping their files in the browser, and reading a script from a file. |
 | `src/app/whisper/` | Speech recognition on the device ([README](src/app/whisper/README.md)). |
 | `src/engine/` | The picture engine and the lesson library ([README](src/engine/README.md)). |
 | `src/index.css` | Tailwind, the colours and the board's own styles. |
@@ -82,8 +88,9 @@ one, and [tests/ts-loader.mjs](tests/ts-loader.mjs) lets the tests import the Ty
 | `scenes.test.js` | Every scene for the lessons, lectures ([fixtures/](tests/fixtures/)) and hard-to-picture talk, against a snapshot. |
 | `tuned.test.js` | How close Just talk comes to the hand-picked scenes of the built-in lessons. |
 | `assets.test.js` | Every picture file the engine can ask for exists, and every Wikimedia diagram is credited. |
-| `store.test.js` | The store driven like a teacher: lessons, Just talk, saving, word pictures, settings. Snapshot. |
-| `account.test.js` | Signing in and out, the outbox, the history, against a stand-in account service. |
+| `store.test.js` | The store driven like a teacher: lessons, Just talk, saving, word pictures, settings, a storyboard with their own pictures. Snapshot. |
+| `visuals.test.js` | Where the teacher's pictures go, what their choices do, reading .txt and Word scripts, a picture as a scene. |
+| `account.test.js` | Signing in and out, the outbox, the history and the teacher's pictures, against a stand-in account service. |
 | `accounts-db.test.js` | The real tables and their security (only with `npm run test:accounts`). |
 | `whisper.test.js` | Cutting audio into sentences, what's thrown away, the hints and the repeat guard. |
 

@@ -7,6 +7,7 @@
 //   voice.ts     the microphone, and following along a script read aloud
 //   speech.ts    which speech recogniser this browser gets (its own, or Whisper on the device)
 //   lessons.ts   the lesson list and the script
+//   visuals.ts   the teacher's own pictures for a lesson, and the storyboard made with them before class
 //   pictures.ts  settings, word pictures and diagrams
 //   claude.ts    planning scenes with Claude
 //   account.ts   signing in, and keeping the teacher's lessons, settings and class history in their account
@@ -32,17 +33,21 @@ import { canListen, voiceBlurb } from "./speech.ts"
 import { enterTalk, exitTalk, finishTalk, micToggle, recapRestart, sayExample, sayTyped, talkOrb } from "./talk.ts"
 import type { Actions, AppData, AppState, Extra, Lesson } from "./types.ts"
 import { closeGuide, closePanel, openGuide, openPanel, setCommandOpen, showLessons, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
+import { addVisuals, chooseScene, importScript, initVisuals, removeVisual, renameVisual, storyboard } from "./visuals.ts"
 import { readAloud, voiceButton } from "./voice.ts"
 
 export { E, LESSONS, PACES, SUBJECTS, SUBJECT_COLORS } from "./core.ts"
 export { plural, splitSentences } from "./text.ts"
 export { NATIVE, ON_DEVICE, usesWhisper } from "./speech.ts"
+export { MAX_VISUALS, visualURL } from "../visuals/files.ts"
+export { SCRIPT_TYPES } from "../visuals/script-file.ts"
 export type * from "./types.ts"
 
 function init() {
   if (LESSONS[0]) selectLesson(LESSONS[0], true)
   setBoardHeading(); renderUnsure(); updateSource(); updatePace()
   initSample()
+  initVisuals()
   initAccount()
   // bundled OpenMoji pictures: fetched once (then cached offline), swapped in without disturbing the lesson
   fetch(BASE + "openmoji-bundle.json").then((r) => (r.ok ? r.json() : null)).then((o) => { if (o) { E.setOpenMoji(o); refreshFrames() } }).catch(() => {})
@@ -56,7 +61,7 @@ function initial(): AppData {
   return {
     // lessons and the script
     mine: load<Lesson[]>(KEYS.mine, []), extra: load<Extra>(KEYS.extra, { ...EXTRA_DEFAULTS }),
-    lessonId: null, filter: "All", query: "", script: "", saveTitle: "",
+    lessonId: null, filter: "All", query: "", script: "", saveTitle: "", visuals: [], chosen: {},
     // the board
     heading: { tag: "Lesson", color: "var(--sub-mine)", title: "" }, start: { mode: "ready", icons: [], title: "", meta: "", hasScript: false },
     stage: "empty", frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "",
@@ -84,7 +89,9 @@ const actions: Actions = {
   setFilter: (filter) => useApp.setState({ filter }),
   setQuery: (query) => useApp.setState({ query }),
   setSaveTitle: (saveTitle) => useApp.setState({ saveTitle }),
-  deleteLesson, newLesson, setScript, saveLesson,
+  deleteLesson, newLesson, setScript, saveLesson: (update) => saveLesson(update), importScript: (file) => { void importScript(file) },
+  // the teacher's own pictures and the storyboard
+  addVisuals: (files) => { void addVisuals(files) }, renameVisual, removeVisual, chooseScene, storyboard,
   // playback and the board
   play, pause, togglePlay, start, restart, nextSentence, prevScene, viewFrame, viewSentence,
   toggleRecap, hideRecap, recapRestart, recapSave, toggleFullscreen,

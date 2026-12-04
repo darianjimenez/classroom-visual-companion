@@ -11,6 +11,8 @@ standInBrowser(Date.parse("2026-12-03T09:00:00Z"))
 const sync = await import("../src/app/account/sync.ts")
 const { useApp } = await import("../src/app/store/index.ts")
 const account = await import("../src/app/store/account.ts")
+const visuals = await import("../src/app/store/visuals.ts")
+const files = await import("../src/app/visuals/files.ts")
 const S = () => useApp.getState()
 const a = () => S().actions
 const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)) }
@@ -74,7 +76,7 @@ test("the first sign-in on a computer brings what was saved there", () => {
 /** an account service in memory: one database shared by every teacher, a connection that can drop */
 function fakeService() {
   const db = new Map()
-  const rows = (uid) => { if (!db.has(uid)) db.set(uid, { lessons: new Map(), settings: null, history: new Map() }); return db.get(uid) }
+  const rows = (uid) => { if (!db.has(uid)) db.set(uid, { lessons: new Map(), settings: null, history: new Map(), visuals: new Map() }); return db.get(uid) }
   let cb = null, who = null
   const svc = {
     online: true, db, rows, pushes: 0,
@@ -85,9 +87,9 @@ function fakeService() {
     async pull() {
       if (!svc.online) throw new TypeError("Failed to fetch")
       const r = rows(who.id)
-      return { lessons: [...r.lessons.values()], settings: r.settings, history: [...r.history.values()] }
+      return { lessons: [...r.lessons.values()], settings: r.settings, history: [...r.history.values()], visuals: [...r.visuals.keys()] }
     },
-    async push(ops, uid) {
+    async push(ops, uid, files = {}) {
       if (!svc.online) throw new TypeError("Failed to fetch")
       svc.pushes++
       const r = rows(uid)
@@ -95,16 +97,26 @@ function fakeService() {
         if (o.t === "lesson") r.lessons.set(o.lesson.id, { lesson: o.lesson, at: o.at })
         else if (o.t === "unlesson") r.lessons.delete(o.id)
         else if (o.t === "settings") r.settings = o.settings
-        else r.history.set(o.entry.id, o.entry)
+        else if (o.t === "history") r.history.set(o.entry.id, o.entry)
+        else if (o.t === "visual" && files[o.id]) r.visuals.set(o.id, files[o.id])
+        else if (o.t === "unvisual") r.visuals.delete(o.id)
       }
+    },
+    async fetchVisuals(ids) {
+      if (!svc.online) throw new TypeError("Failed to fetch")
+      svc.fetched = (svc.fetched ?? 0) + ids.length
+      return ids.filter((id) => rows(who.id).visuals.has(id)).map((id) => ({ id, ...rows(who.id).visuals.get(id) }))
     },
   }
   return svc
 }
 
+// the stand-in account service, shared by the tests below (the store connects to it once)
+let svc
+
 test("a teacher signs in, teaches, loses the connection, signs out, and comes back", async () => {
   a().init()
-  const svc = fakeService()
+  svc = fakeService()
   svc.next = "teacher-a"
   account.initAccount(async () => svc, true)
   await settle()
@@ -209,4 +221,41 @@ test("a teacher signs in, teaches, loses the connection, signs out, and comes ba
   assert.equal(S().account.status, "out")
   assert.equal(svc.db.has("teacher-a"), false)
   assert.deepEqual([S().mine.length, S().history.length], [0, 0])
+})
+
+test("a lesson with the teacher's own visuals: in the account, fetched by another computer, gone with the lesson", async () => {
+  svc.next = "teacher-c"
+  a().signIn("google")
+  await settle()
+  a().newLesson()
+  a().setScript("A volcano is a mountain. Hot magma rises inside it.")
+  const id = await visuals.addVisual(new Blob(["a volcano"], { type: "image/webp" }), 40, 30, "volcano")
+  assert.equal(a().storyboard().rows[0].image, id, "the picture goes on the sentence that names it")
+  a().setSaveTitle("Volcanoes")
+  a().saveLesson()
+  await wait(2000)
+  const saved = S().mine[0]
+  assert.deepEqual(svc.rows("teacher-c").lessons.get(saved.id).lesson.visuals, [{ id, name: "volcano", w: 40, h: 30 }])
+  assert.deepEqual(svc.rows("teacher-c").visuals.get(id), { type: "image/webp", data: Buffer.from("a volcano").toString("base64") }, "the file went up with it")
+
+  // another computer has the lesson but not the file: it's fetched once
+  await files.clearVisuals()
+  await account.refresh()
+  assert.equal(await (await files.getVisual(id)).text(), "a volcano")
+  const fetched = svc.fetched
+  await account.refresh()
+  assert.equal(svc.fetched, fetched, "and not again")
+
+  // the lesson deleted: its visual leaves the account. The script is still on screen, so the file stays on the computer
+  // until nothing uses it, the next time Plato opens
+  a().deleteLesson(saved)
+  await wait(2000)
+  assert.equal(svc.rows("teacher-c").visuals.size, 0)
+  assert.deepEqual(await files.visualIds(), [id])
+  a().setScript("")
+  a().newLesson()
+  await visuals.sweepVisuals()
+  assert.deepEqual(await files.visualIds(), [])
+  a().signOut()
+  await settle()
 })

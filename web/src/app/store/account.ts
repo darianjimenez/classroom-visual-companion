@@ -5,11 +5,15 @@
 // device too) until they reach the account; the account's copy is fetched on sign-in and whenever the page comes back into view.
 // Signing out takes the teacher's things off the computer, and waits until nothing is left in the outbox.
 //
+// The teacher's own visuals go up with the first saved lesson that uses them, as their own rows (their files are read from
+// the browser when sent), and come down only to the computers whose lessons need them.
+//
 // Without an account service (the site built without one, or Plato inside another page) none of this shows and everything
 // stays on the device, as before.
 import { toast } from "sonner"
-import { accountsOn, connect, type AccountService, type Provider, type Teacher } from "../account/supabase.ts"
-import { adopt, changes, enqueue, HISTORY_SHOWN, merge, type Entry, type Mine, type Op } from "../account/sync.ts"
+import { accountsOn, connect, type AccountService, type Provider, type Teacher, type VisualFile } from "../account/supabase.ts"
+import { adopt, changes, enqueue, HISTORY_SHOWN, merge, visualsOf, type Entry, type Mine, type Op } from "../account/sync.ts"
+import { clearVisuals, fromBase64, getVisual, putVisual, toBase64, visualArrived, visualIds } from "../visuals/files.ts"
 import { refreshFrames, setBoardHeading } from "./board.ts"
 import { LESSONS, NEAR_LIST, get, set, subscribe } from "./core.ts"
 import { selectLesson } from "./lessons.ts"
@@ -115,7 +119,21 @@ export async function refresh() {
     lastPull = Date.now(); retryMs = 0
     if (!outbox.length && !inflight.length) setAccount({ sync: "saved", error: "" })
     await flush()
+    await fetchVisuals(snap.visuals ?? [])
   } catch (e) { failed(e) } finally { pulling = false }
+}
+
+/** the files of the visuals this computer's lessons use but doesn't have yet (saved on another computer) */
+async function fetchVisuals(inAccount: string[]) {
+  if (!svc) return
+  const here = new Set(await visualIds().catch(() => [] as string[])), there = new Set(inAccount)
+  const missing = [...visualsOf(get().mine)].filter((id) => !here.has(id) && there.has(id))
+  if (!missing.length) return
+  for (const f of await svc.fetchVisuals(missing)) {
+    const blob = fromBase64(f.data, f.type)
+    await putVisual(f.id, blob)
+    visualArrived(f.id, blob)
+  }
 }
 
 /** put the account's copy on the device, without sending it back */
@@ -157,10 +175,10 @@ function send(ops: Op[]) {
 export function flush(): Promise<void> {
   if (flushing) return flushing
   if (!svc || !signedIn() || !outbox.length) return Promise.resolve()
-  const uid = get().account.teacher!.id
+  const uid = get().account.teacher!.id, account = svc
   inflight = outbox; outbox = []
   setAccount({ sync: "saving" })
-  flushing = svc.push(inflight, uid).then(() => {
+  flushing = filesFor(inflight).then((files) => account.push(inflight, uid, files)).then(() => {
     inflight = []; keep(); retryMs = 0
     setAccount({ sync: outbox.length ? "saving" : "saved", error: "" })
     if (outbox.length) { clearTimeout(flushTimer); flushTimer = setTimeout(() => { void flush() }, 300) }
@@ -170,6 +188,17 @@ export function flush(): Promise<void> {
     failed(e)
   }).finally(() => { flushing = null })
   return flushing
+}
+/** the files of the visuals these changes send, read from the browser. One that's gone (the lesson was deleted on this
+ * computer meanwhile) is simply not sent. */
+async function filesFor(ops: Op[]): Promise<Record<string, VisualFile>> {
+  const files: Record<string, VisualFile> = {}
+  for (const o of ops) {
+    if (o.t !== "visual") continue
+    const blob = await getVisual(o.id)
+    if (blob) files[o.id] = { type: blob.type || "image/jpeg", data: await toBase64(blob) }
+  }
+  return files
 }
 function failed(e: unknown) {
   const msg = e instanceof Error ? e.message : String(e)
@@ -215,7 +244,7 @@ export async function deleteAccount() {
   toast("Your account is deleted", { ...NEAR_LIST, description: "Your lessons, word pictures, settings and history are gone from it and from this computer." })
 }
 
-/** the teacher's things leave this computer: lessons, word pictures, history, and what's on the board */
+/** the teacher's things leave this computer: lessons and their visuals, word pictures, history, and what's on the board */
 function forget() {
   clearTimeout(flushTimer); clearTimeout(retryTimer)
   outbox = []; inflight = []; keep()
@@ -223,8 +252,9 @@ function forget() {
   lastPull = 0; talkEntry = null
   applying = true
   try {
-    set({ mine: [], extra: { ...EXTRA_DEFAULTS }, history: [], lastTalk: [] })
+    set({ mine: [], extra: { ...EXTRA_DEFAULTS }, history: [], lastTalk: [], visuals: [], chosen: {} })
     save(KEYS.mine, []); save(KEYS.extra, { ...EXTRA_DEFAULTS }); save(KEYS.history, [])
+    void clearVisuals().catch(() => {})
     if (get().talk) exitTalk(false)
     if (LESSONS[0]) selectLesson(LESSONS[0], true)
     refreshFrames(); renderUnsure()

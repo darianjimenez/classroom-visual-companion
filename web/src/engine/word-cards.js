@@ -275,7 +275,8 @@ function sceneWords(sc){
   var out = [];
   function add(t){ String(t).split(/[\s&,]+/).forEach(function(x){ x = cw(x); if (x && !WC_STOP[x] && x.length > 1) out.push(wcStem(x)); }); }
   if (!sc || !sc.show) return out;
-  if (sc.words) (sc.words.main || []).concat(sc.words.words).forEach(function(tk){ if (tk.k) add(tk.t); });
+  if (sc.photo) add(sc.photo.name);
+  else if (sc.words) (sc.words.main || []).concat(sc.words.words).forEach(function(tk){ if (tk.k) add(tk.t); });
   else if (sc.diagram && DIAGRAMS[sc.diagram]){
     var d = DIAGRAMS[sc.diagram];
     add(d.title);

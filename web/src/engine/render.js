@@ -282,11 +282,23 @@ function layoutScene(sc){
   return out;
 }
 
+// One of the teacher's pictures, whole, on white. Until its file has loaded: a frame with the picture's name.
+function drawPhoto(sc){
+  var p = sc.photo;
+  if (p.href) return el(0, '<rect width="320" height="200" fill="#FFFFFF"/><image href="' + esc(p.href) +
+    '" x="4" y="4" width="312" height="192" preserveAspectRatio="xMidYMid meet"/>');
+  var name = String(p.name).split(",")[0].trim();
+  return el(0, '<rect x="110" y="44" width="100" height="78" rx="8" fill="#FFFFFF" stroke="#B8AE9C" stroke-width="3"/>' +
+    circ(186, 66, 9, "#F6C343", 0) + poly([[118, 114], [148, 80], [168, 102], [180, 92], [202, 114]], "#B9DBA0", 0) +
+    textLabel(name.length > 34 ? name.slice(0, 32) + "…" : name, 160, 152, 16));
+}
+
 var renderCount = 0;
 function renderScene(sc){
   var id = "s" + (++renderCount) + "_";
   var bg = background(sc.setting, id);
   return '<svg class="scene" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(sc.caption || (sc.words && sc.words.say) || "") + '">' +
-    '<defs>' + bg.defs + '</defs>' + bg.body + (sc.words ? drawWords(sc) : sc.diagram && DIAGRAMS[sc.diagram] ? drawDiagram(sc) : layoutScene(sc)) + '</svg>';
+    '<defs>' + bg.defs + '</defs>' + bg.body +
+    (sc.photo ? drawPhoto(sc) : sc.words ? drawWords(sc) : sc.diagram && DIAGRAMS[sc.diagram] ? drawDiagram(sc) : layoutScene(sc)) + '</svg>';
 }
 export { arrowHead, el, iconArt, renderScene, textLabel };

@@ -1,7 +1,8 @@
 # The picture engine
 
 Reads a sentence and draws its scene: a few pictures and the action between them ("the sun heats the ocean": a sun, an
-arrow, the ocean), a labelled diagram of a whole topic, or the sentence's key point in words. No network and no AI: it runs
+arrow, the ocean), a labelled diagram of a whole topic, the sentence's key point in words, or one of the teacher's own
+pictures. No network and no AI: it runs
 on word lists and rules found by replaying real lessons. The app, the tests and the picture build (tools/pictures) all use
 it, so it is plain JavaScript that runs as is in the browser and in Node. Its types are in [index.d.ts](index.d.ts) and
 [lessons.d.ts](lessons.d.ts).
@@ -12,6 +13,7 @@ Everything outside this folder goes through `SceneEngine` in [index.js](index.js
 
 ```
 sentence
+  ├─ the teacher put one of their pictures here? ─→ photos.js  photoScene (the app decides where: app/visuals/storyboard.ts)
   ├─ names a topic? ─────────────→ diagrams/registry.js  diagramScene: that topic's labelled diagram
   ├─ Claude's plan or a tuned lesson gives the scene? ─→ analyze.js  sceneFromAI
   └─ otherwise ──────────────────→ analyze.js  analyze:
@@ -40,6 +42,7 @@ index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangl
 | [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
 | [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |
 | [word-cards.js](word-cards.js) | A sentence's key point in words, for sentences with nothing to picture. |
+| [photos.js](photos.js) | The teacher's own pictures: the words that name one (`photoWords`), and one as a scene. |
 | [render.js](render.js), [primitives.js](primitives.js) | Drawing a scene as SVG, and the small SVG helpers everything is drawn with. |
 | [drawings.js](drawings.js) | The hand-drawn pictures (`I`, each in a 100×100 box), and the ones drawn with OpenMoji artwork instead. |
 | [openmoji.js](openmoji.js) | The OpenMoji artwork, which arrives after the first screen (public/openmoji-bundle.json). |

@@ -47,7 +47,7 @@ function BoardHeader() {
         <span className="shrink-0 text-xs font-medium tracking-wide text-board-muted uppercase">{heading.tag}</span>
         <h2 className="board-title truncate text-base font-semibold text-board-foreground">{heading.title}</h2>
         {!talk && (
-          <BoardButton label="Edit the script" onClick={() => a.openPanel("script")} className="size-7"><Pencil className="size-3.5" /></BoardButton>
+          <BoardButton label="Edit the lesson" onClick={() => a.openPanel("script")} className="size-7"><Pencil className="size-3.5" /></BoardButton>
         )}
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1">

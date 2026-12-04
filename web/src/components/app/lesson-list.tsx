@@ -33,7 +33,8 @@ function LessonRow({ L, active, showSubject }: { L: Lesson; active: boolean; sho
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{L.title}</span>
           <span className="block truncate text-xs text-muted-foreground">
-            {[showSubject && L.subject !== "My lessons" ? L.subject : "", L.subject === "My lessons" ? "Saved" : L.grade, plural(n, "scene", "scenes")].filter(Boolean).join(" · ")}
+            {[showSubject && L.subject !== "My lessons" ? L.subject : "", L.subject === "My lessons" ? "Saved" : L.grade, plural(n, "scene", "scenes"),
+              L.visuals?.length ? plural(L.visuals.length, "picture of yours", "pictures of yours") : ""].filter(Boolean).join(" · ")}
           </span>
         </span>
         {active && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-foreground" aria-hidden="true" />}

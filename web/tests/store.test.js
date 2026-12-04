@@ -238,6 +238,55 @@ test("Just talk: the board keeps up when several ideas come at once", () => {
   a().finishTalk(); a().showLessons()
 })
 
+test("the teacher's own pictures: the storyboard made before class, saved, opened again and taught", async () => {
+  const visuals = await import("../src/app/store/visuals.ts")
+  a().setScript("")
+  a().newLesson()
+  a().setScript("Today we will learn about volcanoes. Deep underground, hot magma rises. The volcano erupts. Lava cools into rock.")
+  const volcano = await visuals.addVisual(new Blob(["v"], { type: "image/webp" }), 800, 500, "volcano")
+  const magma = await visuals.addVisual(new Blob(["m"], { type: "image/webp" }), 800, 500, "magma")
+  const images = () => a().storyboard().rows.map((r) => r.image)
+  assert.deepEqual(images(), [volcano, magma, null, null], "each where it's first named")
+  assert.equal(S().source.kind, "own")
+
+  // looked over: the volcano goes on the eruption instead, and the last sentence is just its words
+  a().chooseScene(3, { image: volcano })
+  a().chooseScene(4, "words")
+  assert.deepEqual(images(), [null, magma, volcano, null])
+  const last = a().storyboard().rows[3]
+  assert.ok(last.svg && !last.svg.includes("<image"), "a word card")
+  // an edit to the script: the choices stay with their sentences
+  a().setScript("Hello class. " + S().script)
+  assert.deepEqual(S().chosen, { 4: { image: volcano }, 5: "words" })
+
+  a().setSaveTitle("Volcanoes")
+  a().saveLesson()
+  const L = S().mine[0], count = S().mine.length
+  assert.deepEqual(L.visuals.map((x) => x.name), ["volcano", "magma"])
+  assert.deepEqual([L.plan[3], L.plan[4], L.plan[5]], [{ image: magma }, { image: volcano, chosen: true }, { show: false, chosen: true }])
+
+  // another lesson, then back: the same storyboard
+  a().selectLesson(a().allLessons()[0])
+  assert.deepEqual([S().visuals, S().chosen], [[], {}])
+  a().selectLesson(L)
+  assert.deepEqual(images(), [null, null, magma, volcano, null])
+
+  // taught: the teacher's pictures go up on their sentences, as the files they added
+  for (let i = 0; i < 5; i++) a().nextSentence()
+  await settle()
+  const photos = S().frames.filter((f) => f.scene.photo)
+  assert.deepEqual(photos.map((f) => [f.si, f.scene.photo.name]), [[2, "magma"], [3, "volcano"]])
+  assert.ok(photos.every((f) => /<image href="blob:/.test(f.svg)))
+  assert.ok(S().frames.at(-1).scene.words, "and the last sentence's words")
+
+  // changed and saved over, then deleted
+  a().removeVisual(magma)
+  a().saveLesson(true)
+  assert.equal(S().mine.length, count)
+  assert.deepEqual(S().mine[0].visuals.map((x) => x.name), ["volcano"])
+  a().deleteLesson(S().mine[0])
+})
+
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
 })

@@ -7,7 +7,8 @@ import { Board } from "@/components/app/board"
 import { CommandMenu, GuideDialog, WordDialog } from "@/components/app/dialogs"
 import { Header } from "@/components/app/header"
 import { LessonList } from "@/components/app/lesson-list"
-import { PicturesPanel, ScriptPanel, SettingsPanel } from "@/components/app/panels"
+import { LessonPanel } from "@/components/app/lesson-panel"
+import { PicturesPanel, SettingsPanel } from "@/components/app/panels"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -53,7 +54,7 @@ export default function App() {
         <Board />
         {!talk && <LessonList />}
       </main>
-      <ScriptPanel />
+      <LessonPanel />
       <SettingsPanel />
       <PicturesPanel />
       <AccountPanel />
