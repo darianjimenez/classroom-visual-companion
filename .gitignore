@@ -1,0 +1,4 @@
+# macOS folder settings
+.DS_Store
+# local editor and assistant settings (the app's own ignore rules are in web/.gitignore)
+.claude/

@@ -1,25 +1,12 @@
 // Teacher accounts: the bookkeeping on its own (what changed, what waits to go up, what shows once the account's copy arrives),
 // then the store driven the way a teacher would, against a stand-in account service that keeps everything in memory and can
-// lose its connection. Row level security, the real tables and Google itself isn't tested here: see
-// docs/accounts.md for checking those against a real project.
+// lose its connection. The real tables and their security are tested in accounts-db.test.js; Google itself can only be tried
+// by signing in (docs/accounts.md).
 import { test, mock } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync, existsSync } from "node:fs"
+import { standInBrowser } from "./browser.js"
 
-// ---------- a browser just big enough for the store ----------
-const storage = new Map()
-globalThis.window = globalThis
-globalThis.localStorage = { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) }
-globalThis.matchMedia = () => ({ matches: false })
-const el = () => ({ setAttribute() {}, appendChild() {}, style: {}, styleSheet: null })
-globalThis.document = { addEventListener() {}, getElementById() { return null }, fullscreenElement: null, head: el(),
-  getElementsByTagName: () => [el()], createElement: el, createTextNode: () => ({}) }
-const PUBLIC = new URL("../public/", import.meta.url)
-globalThis.fetch = async (url) => {
-  const u = new URL(String(url).replace(/^\.\//, ""), PUBLIC)
-  return existsSync(u) ? { ok: true, json: async () => JSON.parse(readFileSync(u, "utf8")) } : { ok: false }
-}
-mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: Date.parse("2026-12-03T09:00:00Z") })
+standInBrowser(Date.parse("2026-12-03T09:00:00Z"))
 
 const sync = await import("../src/app/account/sync.ts")
 const { useApp } = await import("../src/app/store/index.ts")

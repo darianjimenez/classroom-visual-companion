@@ -1,3 +1,5 @@
+// The bar along the top: the logo, Lessons / Just talk, search (⌘K), and the buttons for the side panels, the guide and the
+// teacher's account.
 import type * as React from "react"
 import { BookOpen, CircleHelp, Images, Mic, Search, SlidersHorizontal } from "lucide-react"
 import { useApp } from "@/app/store"
@@ -9,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
 
-export function Logo({ className }: { className?: string }) {
+function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
       <rect x="2" y="5" width="28" height="22" rx="6" fill="var(--brand)" />

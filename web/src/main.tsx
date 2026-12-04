@@ -1,3 +1,4 @@
+// Where the page starts: draws the app, and registers the service worker that lets it work offline after the first visit.
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { registerSW } from "virtual:pwa-register"

@@ -1,3 +1,4 @@
+// Whether a CSS media query matches now, kept up to date as the window changes.
 import * as React from "react"
 
 export function useMediaQuery(query: string) {

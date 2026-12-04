@@ -1,0 +1,64 @@
+# The picture engine
+
+Reads a sentence and draws its scene: a few pictures and the action between them ("the sun heats the ocean": a sun, an
+arrow, the ocean), a labelled diagram of a whole topic, or the sentence's key point in words. No network and no AI: it runs
+on word lists and rules found by replaying real lessons. The app, the tests and the picture build (tools/pictures) all use
+it, so it is plain JavaScript that runs as is in the browser and in Node. Its types are in [index.d.ts](index.d.ts) and
+[lessons.d.ts](lessons.d.ts).
+
+Everything outside this folder goes through `SceneEngine` in [index.js](index.js).
+
+## A sentence's way through
+
+```
+sentence
+  ├─ names a topic? ─────────────→ diagrams/registry.js  diagramScene: that topic's labelled diagram
+  ├─ Claude's plan or a tuned lesson gives the scene? ─→ analyze.js  sceneFromAI
+  └─ otherwise ──────────────────→ analyze.js  analyze:
+        each word looked up          lookup.js (spellings, the teacher's own pictures), vocabulary.js (which word shows which
+                                     picture), phrases.js ("power plant" is one thing), names.js ("Rosa Parks" is a person),
+                                     senses.js (which meaning: "bat" the animal or the bat in baseball), relations.js (actions)
+        then the action between the things, and a caption
+  nothing to picture? ───────────→ word-cards.js  wordScene: the key point in words, with pictures of its key words
+                                     ↓
+                               Scene (index.d.ts)
+                                     ↓
+render.js  renderScene: a 320×200 SVG, with a backdrop, the pictures laid out, the arrow and labels. Each part carries the
+           number of the word that brings it in (data-at), so the board can draw it as that word is said.
+```
+
+Live talk (Just talk) uses the same `analyze`, with what was said around the sentence as context (`TalkContext` in
+index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangling` (a phrase that stops mid-idea).
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| [index.js](index.js) | `SceneEngine`, the engine's interface, and small helpers the app needs (what a scene shows, and when). |
+| [analyze.js](analyze.js) | Reading a sentence into a scene, splitting live talk into ideas, captions, and turning Claude's plan into scenes. |
+| [lookup.js](lookup.js) | Looking a word up: plurals and spellings, the teacher's own pictures, words too loose to picture. |
+| [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
+| [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |
+| [word-cards.js](word-cards.js) | A sentence's key point in words, for sentences with nothing to picture. |
+| [render.js](render.js), [primitives.js](primitives.js) | Drawing a scene as SVG, and the small SVG helpers everything is drawn with. |
+| [drawings.js](drawings.js) | The hand-drawn pictures (`I`, each in a 100×100 box), and the ones drawn with OpenMoji artwork instead. |
+| [openmoji.js](openmoji.js) | The OpenMoji artwork, which arrives after the first screen (public/openmoji-bundle.json). |
+| [diagrams/](diagrams/) | `registry.js`: how diagrams are defined, found and drawn. `drawn.js`: the diagrams drawn in code. `images.js`: the ones kept as files (Wikimedia Commons). |
+| [prompt.js](prompt.js) | The prompt that asks Claude to plan a lesson's scenes. |
+| [lessons.js](lessons.js) | The built-in lessons, each with its scenes picked by hand. |
+| [words/](words/) | The word lists, edited by hand. Each file says what it is for (`about`, `notes`). |
+| [data/](data/) | Lists made by the picture build (`npm run pictures:build`); don't edit them by hand. |
+
+## Changing what a word shows
+
+- A word for an existing drawing: add it to the drawing's list in [words/drawings.json](words/drawings.json).
+- A word that should get no picture, or only loosely fits one: [words/rules.json](words/rules.json).
+- A phrase: [words/phrases.json](words/phrases.json). A word with two meanings: [senses.js](senses.js) and
+  [words/senses.json](words/senses.json).
+- A new diagram: a `dgm(key, title, backdrop, phrases that name it, parts, draw)` call in
+  [diagrams/drawn.js](diagrams/drawn.js).
+
+Then `npm test`. [tests/behaviour.test.js](../../tests/behaviour.test.js) holds one case for each problem found so far; add
+one for yours. [tests/scenes.test.js](../../tests/scenes.test.js) compares every lesson's scenes with a saved snapshot, so
+it shows everything your change moved. When the changes are what you meant, run `npm run test:update` and read the
+snapshot's diff before committing it.

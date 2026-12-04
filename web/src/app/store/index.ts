@@ -1,14 +1,23 @@
-// The app's state and behaviour. React draws what is in the store; the parts in this folder change it:
+// The app's state and behaviour. React draws what is in the store (components/app/), and calls its actions; the parts in
+// this folder do the work:
 //   scenes.ts    which scene each sentence gets
 //   board.ts     the board: heading, scenes as they go up, the storyboard, the spoken-word line, the progress dots
 //   playback.ts  playing a lesson, or stepping through it
 //   talk.ts      Just talk, where each idea spoken or typed becomes a picture
 //   voice.ts     the microphone, and following along a script read aloud
+//   speech.ts    which speech recogniser this browser gets (its own, or Whisper on the device)
 //   lessons.ts   the lesson list and the script
 //   pictures.ts  settings, word pictures and diagrams
 //   claude.ts    planning scenes with Claude
 //   account.ts   signing in, and keeping the teacher's lessons, settings and class history in their account
 //   ui.ts        full screen, panels, the guide
+// and what they share:
+//   types.ts     the state and the actions, as the components see them
+//   core.ts      the store itself (get, set), the picture engine and fixed lists
+//   runtime.ts   working state React never draws (timers, the loaded script, what has been shown)
+//   persist.ts   what is remembered on this device
+//   text.ts      small helpers for sentences
+// The parts call each other directly (board.ts → account.ts → lessons.ts …); this file only puts them together.
 import { create } from "zustand"
 import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, signOut } from "./account.ts"
 import { hideRecap, refreshFrames, setBoardHeading, toggleRecap, updatePace, viewFrame, viewSentence } from "./board.ts"
@@ -41,28 +50,29 @@ function init() {
   fetch(BASE + "symbols/index.json").then((r) => (r.ok ? r.json() : null)).then((o) => { if (o) { E.setSymbols(o); refreshFrames() } }).catch(() => {})
 }
 
+/** the state the app opens with: what this device remembers, and an empty board (types.ts says what each field is) */
 function initial(): AppData {
   const prefs = loadPrefs()
   return {
-  // lessons and the script
-  mine: load<Lesson[]>(KEYS.mine, []), extra: load<Extra>(KEYS.extra, { ...EXTRA_DEFAULTS }),
-  lessonId: null, filter: "All", query: "", script: "", saveTitle: "",
-  // the board
-  heading: { tag: "Lesson", color: "var(--sub-mine)", title: "" }, start: { mode: "ready", icons: [], title: "", meta: "", hasScript: false },
-  stage: "empty", frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "",
-  recapOpen: false, recap: { title: "The storyboard", restartLabel: "Start over", canSave: false },
-  ticker: [], hearing: "", dots: [], count: null, progress: "", paceStat: 0, fullscreen: false, omVersion: 0,
-  // playback, Just talk and the microphone
-  playing: false, listening: false, talk: false, boardIsTalk: false, lastTalk: [],
-  live: { msg: "", miss: false }, talkBig: "Start talking",
-  source: { kind: "rule", msg: "" }, wordCount: { words: 0, sentences: 0 }, unsureWords: [],
-  prefs,
-  voice: { supported: canListen, status: voiceBlurb(prefs), interim: "", log: [], onDevice: false },
-  ai: { available: false, status: "", planning: false, useAi: true },
-  account: ACCOUNT_START, history: load(KEYS.history, []),
-  // panels and dialogs
-  panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
-  wordDialog: { open: false, word: "", now: null, overridden: false },
+    // lessons and the script
+    mine: load<Lesson[]>(KEYS.mine, []), extra: load<Extra>(KEYS.extra, { ...EXTRA_DEFAULTS }),
+    lessonId: null, filter: "All", query: "", script: "", saveTitle: "",
+    // the board
+    heading: { tag: "Lesson", color: "var(--sub-mine)", title: "" }, start: { mode: "ready", icons: [], title: "", meta: "", hasScript: false },
+    stage: "empty", frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "",
+    recapOpen: false, recap: { title: "The storyboard", restartLabel: "Start over", canSave: false },
+    ticker: [], hearing: "", dots: [], count: null, progress: "", paceStat: 0, fullscreen: false, omVersion: 0,
+    // playback, Just talk and the microphone
+    playing: false, listening: false, talk: false, boardIsTalk: false, lastTalk: [],
+    live: { msg: "", miss: false }, talkBig: "Start talking",
+    source: { kind: "rule", msg: "" }, wordCount: { words: 0, sentences: 0 }, unsureWords: [],
+    prefs,
+    voice: { supported: canListen, status: voiceBlurb(prefs), interim: "", log: [], onDevice: false },
+    ai: { available: false, status: "", planning: false, useAi: true },
+    account: ACCOUNT_START, history: load(KEYS.history, []),
+    // panels and dialogs
+    panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
+    wordDialog: { open: false, word: "", now: null, overridden: false },
   }
 }
 

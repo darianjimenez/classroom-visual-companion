@@ -1,8 +1,10 @@
+// Which speech recogniser this browser gets: its own (Chrome and Edge send the audio to Google) or Whisper on the device
+// (whisper/), and the line under Settings → Live voice that says which. voice.ts drives whichever it is.
 import { WhisperRecognizer, whisperSupported } from "../whisper/recognizer.ts"
 import type { Prefs } from "./types.ts"
 
 // The parts of the Web Speech API the app uses. TypeScript's DOM types don't include it, and Chrome and Safari only have
-// the webkit-prefixed name.
+// the webkit-prefixed name. Whisper's recogniser (whisper/recognizer.ts) has the same shape.
 export interface SpeechResults {
   length: number
   [i: number]: { isFinal: boolean; [alt: number]: { transcript: string; confidence?: number; words?: { w: string; p: number }[] } }

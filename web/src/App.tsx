@@ -1,3 +1,5 @@
+// The whole page: the header, the board and the lesson list, the side panels and dialogs, and the keyboard shortcuts.
+// Everything it shows comes from the store (app/store/).
 import * as React from "react"
 import { useApp } from "@/app/store"
 import { AccountPanel } from "@/components/app/account"

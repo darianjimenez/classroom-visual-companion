@@ -33,8 +33,8 @@ async function build() {
   const { SceneEngine: E } = await import("../../src/engine/index.js")
   const { NEVER } = await import("../../src/engine/vocabulary.js")
   const { LOOSE } = await import("../../src/engine/lookup.js")
-  const { PHRASE_SRC } = await import("../../src/engine/phrases.js")
-  const handPhrases = new Set(PHRASE_SRC.split(";").map((r) => r.split("|")[0].trim()))
+  const { HAND_PHRASES } = await import("../../src/engine/phrases.js")
+  const handPhrases = new Set(HAND_PHRASES.map(([text]) => text.trim()))
 
   // ---------- Mulberry Symbols: one symbol per concept, named the way a teacher would say it ----------
   const rows = parseCsv(readFileSync(need("mulberry/symbol-info.csv"), "utf8")).filter((r) => r.rated === "0")

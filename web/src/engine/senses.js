@@ -66,6 +66,8 @@ function contextual(w, i, raw, cues){
 // Words with more than one meaning: the rest of the talk decides (the sentence, what came before and, live, what comes next).
 var CUE = {};
 Object.keys(SENSES.cues).forEach(function(k){ CUE[k] = cueSet(SENSES.cues[k]); });
+var BIO = cueSet(SENSES.bio);
+var COMPUTER_CUES = cueSet(SENSES.computerCues);
 
 function senseOf(w, i, norm, cues){
   var pv = norm[i - 1] || "", nx = norm[i + 1] || "";
@@ -139,7 +141,6 @@ function senseOf(w, i, norm, cues){
   }
   return undefined;
 }
-var BIO = cueSet(SENSES.bio);
 // Words that are nouns with a picture but also everyday verbs: right after "to", "can", "you", "we"... they're the verb ("train your dog",
 // "likes to bark", "let's face it"), and the noun's picture would only confuse.
 var NOUN_VERB = cueSet(SENSES.nounVerb);
@@ -173,6 +174,5 @@ var MATH_ONLY = cueSet(SENSES.mathOnly);
 var MATH_CUES = cueSet(SENSES.mathCues);
 function hasMathCue(norm){ for (var k = 0; k < norm.length; k++) if (MATH_CUES[norm[k]] || MATH_CUES[norm[k].replace(/s$/, "")]) return true; return false; }
 var FRACTION_TALK = cueSet(SENSES.fractionTalk);
-var COMPUTER_CUES = cueSet(SENSES.computerCues);
 function hasCue(norm, cues){ for (var k = 0; k < norm.length; k++) if (cues[norm[k]]) return true; return false; }
 export { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, cueSet, dangling, hasCue, hasMathCue, senseOf, usedAsVerb };

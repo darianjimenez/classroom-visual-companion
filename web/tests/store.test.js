@@ -4,24 +4,10 @@
 import { test, mock } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
+import { standInBrowser } from "./browser.js"
 import { svgHash } from "./engine.js"
 
-// ---------- a browser just big enough for the store ----------
-const storage = new Map()
-globalThis.window = globalThis
-globalThis.localStorage = { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) }
-globalThis.matchMedia = () => ({ matches: false })
-const el = () => ({ setAttribute() {}, appendChild() {}, style: {}, styleSheet: null })
-globalThis.document = { addEventListener() {}, getElementById() { return null }, fullscreenElement: null, head: el(),
-  getElementsByTagName: () => [el()], createElement: el, createTextNode: () => ({}) }
-const PUBLIC = new URL("../public/", import.meta.url)
-globalThis.fetch = async (url) => {
-  const file = String(url).replace(/^\.\//, "")
-  const u = new URL(file, PUBLIC)
-  return existsSync(u) ? { ok: true, json: async () => JSON.parse(readFileSync(u, "utf8")) } : { ok: false }
-}
-// the test runner's clock: timers only move when the test moves them
-mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 1_700_000_000_000 })
+standInBrowser(1_700_000_000_000)
 
 const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")

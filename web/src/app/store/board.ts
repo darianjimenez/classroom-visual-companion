@@ -54,17 +54,22 @@ export function wordsInstead(text: string, live?: boolean): Scene | null {
   return fresh.length >= (live || get().prefs.calm ? 2 : 1) ? w : null
 }
 const makeFrame = (n: number, sc: Scene, si: number): Frame => ({ n, scene: sc, si, svg: E.renderScene(sc), done: false })
+/** remember a scene as shown, for shouldSkip and wordsInstead */
+function markShown(sc: Scene) {
+  E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
+  rt.shownSigs[sceneSig(sc)] = true
+  rt.recent.push(sceneSig(sc))
+  if (rt.recent.length > 20) rt.recent.shift()
+}
 
-/** a new scene goes up; it draws in as its words are said, until finishActive */
+/** a new scene goes up; it draws in as its words are said, until finishActive. id: its sentence number, or a made-up id for
+ * live talk and diagrams. si: its sentence in the script, or -1 */
 export function startFrame(id: number | string, sc: Scene, si: number) {
   hideRecap()
   noteFrame(si)
   rt.frameCount++
   const rec = makeFrame(rt.frameCount, sc, si)
-  E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
-  rt.shownSigs[sceneSig(sc)] = true
-  rt.recent.push(sceneSig(sc))
-  if (rt.recent.length > 20) rt.recent.shift()
+  markShown(sc)
   rt.popTimes.push(Date.now())
   rt.active = { id, n: rec.n }
   clearTimeout(rt.settleTimer)
@@ -74,10 +79,7 @@ export function startFrame(id: number | string, sc: Scene, si: number) {
 /** a scene the live board had no time to show: it goes into the storyboard without taking the screen */
 export function fileFrame(sc: Scene) {
   rt.frameCount++
-  E.sceneWords(sc).forEach((w) => { rt.shownWords[w] = true })
-  rt.shownSigs[sceneSig(sc)] = true
-  rt.recent.push(sceneSig(sc))
-  if (rt.recent.length > 20) rt.recent.shift()
+  markShown(sc)
   set((s) => ({ frames: s.frames.concat({ ...makeFrame(rt.frameCount, sc, -1), done: true }) }))
 }
 /** A picture drawn mid-sentence, now that the whole sentence is in: show the better scene in its place */
@@ -101,13 +103,16 @@ export function dropFrameScene(old: Scene) {
   set({ frames: rest, viewing: prev, activeN: null })
   if (!rest.length) showEmpty()
 }
+/** scene n large on the board. live: it's going up now, so it animates in; otherwise an older one looked at again is outlined */
 export function renderHero(n: number, live: boolean) {
   clearTimeout(rt.settleTimer)
   const frames = get().frames
   const last = frames.length ? frames[frames.length - 1].n : null
   set({ stage: "hero", viewing: n, heroMode: live ? "enter" : n !== last ? "history" : "" })
 }
+/** the scene going up shows the parts named by its first k words (each part carries the word it waits for, data-at) */
 export function revealTo(k: number) { if (rt.active) set({ revealAt: k }) }
+/** the scene going up is drawn in full; a while later the board dims it ("settled") until the next one */
 export function finishActive() {
   if (!rt.active) return
   const n = rt.active.n

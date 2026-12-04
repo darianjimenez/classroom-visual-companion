@@ -9,7 +9,8 @@ export const allLessons = (): Lesson[] => LESSONS.concat(get().mine)
 export function curLesson(): Lesson | null { const s = get(); return allLessons().find((L) => L.id === s.lessonId) || null }
 const curatedActive = () => { const L = curLesson(); return !!(L && L.plan && L.text.trim() === rt.scriptText) }
 
-export function sceneForText(text: string, planItem?: PlanItem | null): Scene {
+/** a sentence's scene, from a plan item (Claude's or a tuned lesson's) if it has one */
+function sceneForText(text: string, planItem?: PlanItem | null): Scene {
   // a sentence that names a whole topic gets its labelled diagram, even in tuned lessons
   let sc = planItem && planItem.diagram ? null : E.diagramScene(text)
   // a tuned lesson keeps its own pictures: only the drawn diagrams step in there, not the detailed ones from Wikimedia Commons
@@ -23,6 +24,7 @@ export function sceneForText(text: string, planItem?: PlanItem | null): Scene {
   // nothing to picture: the key point goes up in words instead, so no sentence leaves a gap in the storyboard
   return sc.show ? sc : E.wordScene(text)
 }
+/** the scene for sentence si of the loaded script, worked out once per picture source */
 export function sceneFor(si: number): Scene {
   if (rt.wordsFor[si]) return rt.wordsFor[si]
   const mode = aiActive() ? "ai" : curatedActive() ? "cur" : "rule"

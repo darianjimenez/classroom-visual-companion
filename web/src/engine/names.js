@@ -1,9 +1,10 @@
-// People's names, so "Rosa Parks" doesn't draw a park and "Martin Luther King" doesn't draw a crown.
+// People's names, so "Rosa Parks" doesn't draw a park and "Martin Luther King" doesn't draw a crown. analyze.js skips
+// the words these find.
 import { RELATION } from "./relations.js"
 import NAMES from "./words/names.json" with { type: "json" }
 function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
 
-// "Rosa Parks" must not draw a park and "Martin Luther King" must not draw a crown: runs of capitalised words are names.
+// In written text, a run of capitalised words is a name.
 var NAME_SKIP = toSet(NAMES.notNames);
 var TOPIC_WORD = /(ial|ian|ish|ese|ern|ic|al)$|^(civil|cold|world|great|new|old|ancient|solar|middle|dark|stone|bronze|iron|ice|gold)$/;
 function isCap(raw, norm, i){ return i >= 0 && i < raw.length && /^[A-Z]/.test(raw[i].replace(/^[^A-Za-z]+/, "")) && !NAME_SKIP[norm[i]]; }

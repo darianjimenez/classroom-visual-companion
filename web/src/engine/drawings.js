@@ -697,7 +697,7 @@ I.habitat = circ(50, 50, 44, "#DDF0FA") + pth("M8 66 C30 58 70 58 92 66 A44 44 0
 I.greenhouse = pth("M8 90 V46 L50 14 L92 46 V90 Z", "#DFF2EA") + ln(50, 14, 50, 90, "#7FB8A4", 2) + ln(8, 62, 92, 62, "#7FB8A4", 2) + ln(29, 30, 29, 90, "#7FB8A4", 2) + ln(71, 30, 71, 90, "#7FB8A4", 2) +
   pth("M8 90 V46 L50 14 L92 46 V90 Z", "none") + [22, 40, 60, 78].map(function(x){ return pth("M" + x + " 88 V76 M" + x + " 80 C" + (x - 6) + " 74 " + (x - 8) + " 70 " + (x - 6) + " 68 M" + x + " 78 C" + (x + 6) + " 72 " + (x + 8) + " 68 " + (x + 6) + " 66", "none", { stroke: "#4F9D78", w: 2.5 }); }).join("");
 
-// ---------- vocabulary ----------
+// ---------- drawings redrawn with OpenMoji ----------
 // Hand drawings that didn't come out well are drawn with OpenMoji artwork instead: the same outlined, flat style, by
 // professional designers. The keys stay, so lessons, diagrams and pictures teachers saved for a word keep working.
 // Until the artwork has loaded (a moment after the page opens), the system emoji stands in.

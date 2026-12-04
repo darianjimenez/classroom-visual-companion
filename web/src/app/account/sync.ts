@@ -22,7 +22,7 @@ export const HISTORY_SHOWN = 200
 
 // these two depend on the computer (is there a graphics card, does the browser have Chrome's speech service), not the teacher
 const DEVICE_PREFS = ["onDevice", "accurateVoice"] as const
-export function teacherPrefs(p: Partial<Prefs>): Partial<Prefs> {
+function teacherPrefs(p: Partial<Prefs>): Partial<Prefs> {
   const o = { ...p }
   for (const k of DEVICE_PREFS) delete o[k]
   return o
@@ -90,7 +90,7 @@ export function adopt(local: Mine, snap: Snapshot, defaultWords: Extra, now: str
 }
 
 /** lessons saved by the app are named after the moment they were saved */
-export function savedAt(L: Lesson, now: string): string {
+function savedAt(L: Lesson, now: string): string {
   const m = /^my-(\d{12,14})$/.exec(L.id)
   return m ? new Date(Number(m[1])).toISOString() : now
 }

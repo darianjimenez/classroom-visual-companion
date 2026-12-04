@@ -4,21 +4,26 @@ import { I } from "./drawings.js"
 import { forms, normalize } from "./lookup.js"
 import PHRASE_GROUPS from "./words/phrases.json" with { type: "json" }
 
-// ---------- phrases, senses and verbs: what live talk needs beyond single words ----------
 // Phrases that mean one thing ("american football", "power plant", "hot dog"). Read word by word they draw the wrong
-// pictures, so the whole phrase is matched first: i:drawing, m:emoji, or "-" for no picture at all. The last word may be plural.
-var PHRASE_SRC =
-  // sport and games
-  Object.keys(PHRASE_GROUPS.groups).map(function(g){
-  return Object.keys(PHRASE_GROUPS.groups[g]).map(function(t){ return t + "|" + PHRASE_GROUPS.groups[g][t]; }).join(";");
-}).join(";");
+// pictures, so the whole phrase is matched first. Each shows i:drawing, m:emoji, s:symbol, or "-" for no picture at all.
+// The last word may be plural.
+
+// the hand-picked phrases in words/phrases.json, as [text, picture]
+var HAND_PHRASES = [];
+Object.keys(PHRASE_GROUPS.groups).forEach(function(g){
+  var group = PHRASE_GROUPS.groups[g];
+  Object.keys(group).forEach(function(t){ HAND_PHRASES.push([t, group[t]]); });
+});
+// every phrase, by its first word (longest first, see sortPhrases)
 var PHRASES = {};
-PHRASE_SRC.split(";").forEach(function(row){
-  var p = row.split("|"), ws = p[0].split(" ").map(normalize);
+HAND_PHRASES.forEach(function(p){
+  var ws = p[0].split(" ").map(normalize);
   (PHRASES[ws[0]] = PHRASES[ws[0]] || []).push({ words: ws, pic: p[1] });
 });
+// the first words of the hand-picked phrases: a phrase ending on one may still be going ("the power" … "plant", senses.js)
 var PHRASE_START = {};
 Object.keys(PHRASES).forEach(function(k){ PHRASE_START[k] = 1; });
+// then the OpenMoji pictures' phrases (data/openmoji-words.json, made by the picture build)
 var PHRASE_MORE = OPENMOJI.phrases;
 function addPhrase(text, pic){
   var ws = String(text).split(" ").map(normalize).filter(Boolean);
@@ -55,5 +60,5 @@ function phraseAt(norm, i){
   }
   return null;
 }
-// PHRASE_SRC is also read by the picture build (web/tools/pictures)
-export { PHRASES, PHRASE_SRC, PHRASE_START, addSymbolPhrases, phraseAt };
+// HAND_PHRASES is also read by the picture build (web/tools/pictures)
+export { HAND_PHRASES, PHRASES, PHRASE_START, addSymbolPhrases, phraseAt };

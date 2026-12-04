@@ -7,7 +7,7 @@
 // fetched when accounts are on.
 import type { SupabaseClient, User } from "@supabase/supabase-js"
 import type { Lesson } from "../store/types.ts"
-import { isLesson, type Entry, type Op, type Settings, type Snapshot } from "./sync.ts"
+import { HISTORY_SHOWN, isLesson, type Entry, type Op, type Settings, type Snapshot } from "./sync.ts"
 
 /** Google only for now. Adding another (Microsoft is "azure") takes its button, its setup in Supabase, and for Microsoft
  * `scopes: "email"` below, since Microsoft only gives an email address when asked for it */
@@ -33,7 +33,7 @@ const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY
 export const accountsOn = !!(URL_ && KEY) && typeof window !== "undefined" && typeof location !== "undefined" && window.top === window.self
 
 /** the browser's session is kept under this name in localStorage */
-export const AUTH_KEY = "plato-auth"
+const AUTH_KEY = "plato-auth"
 
 /** the Supabase client, once loaded */
 export async function connect(): Promise<AccountService> {
@@ -50,7 +50,8 @@ export async function connect(): Promise<AccountService> {
   return svc
 }
 
-export function returnedError(): string | null {
+/** the error a sign-in came back with, if it did, taken out of the address bar */
+function returnedError(): string | null {
   if (typeof location === "undefined") return null
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ""))
   const msg = q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error")
@@ -61,7 +62,7 @@ export function returnedError(): string | null {
   return msg.replace(/\+/g, " ")
 }
 
-export function teacherOf(u: User): Teacher {
+function teacherOf(u: User): Teacher {
   const m = (u.user_metadata ?? {}) as Record<string, string | undefined>
   const email = u.email || m.email || ""
   return { id: u.id, email, name: m.full_name || m.name || email.split("@")[0] || "Teacher", provider: String(u.app_metadata?.provider ?? "") }
@@ -104,7 +105,7 @@ export function service(sb: SupabaseClient): AccountService & { returned?: strin
       const [l, s, h] = await Promise.all([
         sb.from("lessons").select("lesson, saved_at").order("saved_at", { ascending: false }),
         sb.from("settings").select("prefs, words").maybeSingle(),
-        sb.from("history").select("id, at, kind, lesson_id, title, scenes").order("at", { ascending: false }).limit(200),
+        sb.from("history").select("id, at, kind, lesson_id, title, scenes").order("at", { ascending: false }).limit(HISTORY_SHOWN),
       ])
       check(l); check(s); check(h)
       const settings = s.data as Row | null

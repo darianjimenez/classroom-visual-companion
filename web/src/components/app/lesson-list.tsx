@@ -1,3 +1,4 @@
+// The lesson list beside the board: the built-in lessons and the teacher's own, searchable and grouped by subject.
 import * as React from "react"
 import { Plus, Search, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"

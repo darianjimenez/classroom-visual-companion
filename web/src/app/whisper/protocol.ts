@@ -1,7 +1,8 @@
+// What the app and its two workers say to each other (worker.ts runs a speech model, vad-worker.ts finds the sentences), and
+// which model a device gets.
 import type { SegmentEvent } from "./segmenter.ts"
 import type { HeardWord } from "./transcribe.ts"
 
-// What the app and the Whisper worker say to each other, and which model a device gets.
 export type WhisperModel = {
   id: string
   device: "webgpu" | "wasm"

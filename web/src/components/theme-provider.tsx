@@ -1,3 +1,5 @@
+// Light or dark, following the device's setting (shadcn/ui's theme provider, as generated; the app has no theme switch).
+// The toasts read it (ui/sonner.tsx).
 import * as React from "react"
 
 type Theme = "dark" | "light" | "system"

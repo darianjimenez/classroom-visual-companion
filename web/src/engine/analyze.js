@@ -143,16 +143,25 @@ function notALink(w, i, norm){
 }
 function emptyScene(){ return { show: false, relation: null, verb: "", verbAt: 0, subjects: [], objects: [], then: null, setting: "plain", caption: "" }; }
 
-// Rule-based reading of one sentence: find the things, find the action between them.
+// Rule-based reading of one sentence: find the things, then the action between them. In order:
+//   1. a topic with a diagram of its own shows that diagram; a negated sentence gets no picture
+//   2. each word is an action ("heats", "turns into"), a thing with a picture, or neither (a name, a verb, a word heard unsure)
+//   3. what only sets the scene is left out, and minor pictures give way when there are more things than fit
+//   4. "into", "from … to" and "helps you …" decide what the action goes from and to
+//   5. the scene: a cycle, up to two linked steps, or the things side by side; then its backdrop and caption
+// extra: the teacher's own word pictures. context (live talk): the words said around it, the last subject, recent scenes,
+// and words the recogniser wasn't sure of.
 function analyze(text, extra, context){
   var raw = String(text).split(/\s+/).filter(Boolean);
   var norm = raw.map(normTok), n = raw.length, i;
+  // 1.
   var dsc = diagramScene(text);
   if (dsc) return dsc;
   if (negated(text)) return emptyScene();
   var cues = norm.concat(context && context.words || [], context && context.next || []), names = spokenNames(raw, norm);
   // words the speech recogniser wasn't sure of ("Peace visit flowers"): no picture is better than a wrong one
   var doubt = toSet(context && context.doubt || []);
+  // 2. concepts: the things with pictures; rels: the actions between them
   var concepts = [], rels = [];
   for (i = 0; i < n; i++){
     var w = norm[i];
@@ -193,20 +202,20 @@ function analyze(text, extra, context){
     if (c) concepts.push({ i: i, icon: c.icon, emoji: c.emoji, sym: c.sym, key: c.key, label: labelOf(raw[i]), weak: !!WEAK[w] && extraConcept(w, extra) === undefined,
       minor: !!c.sym && !!SYM_MINOR[c.sym], extraSym: !!c.sym });
   }
-  // An action or a state ("pour", "dig", "hungry") is pictured only when the sentence has little else to show, and the symbols added
-  // for words the drawings and emoji don't cover give way first when there are more things than fit on the card.
-  // "In a democracy, citizens choose…", "Using the sun's energy, the leaf…", "Inside the chrysalis, the caterpillar…": an opening
-  // phrase sets the scene; the sentence is about what follows it
+  // 3. "In a democracy, citizens choose…", "Using the sun's energy, the leaf…", "Inside the chrysalis, the caterpillar…": an
+  // opening phrase sets the scene; the sentence is about what follows it
   var front = frontPhraseEnd(raw, norm);
   if (front >= 0 && concepts.some(function(c){ return c.i > front; })){
     concepts = concepts.filter(function(c){ return c.i > front; });
     rels = rels.filter(function(r){ return r.i > front; });
   }
+  // An action or a state ("pour", "dig", "hungry") is pictured only when the sentence has little else to show
   var mainN = concepts.filter(function(c){ return !c.minor && !c.weak; }).length;
   if (mainN >= 2) concepts = concepts.filter(function(c){ return !c.minor; });
   // only an action to show, in a sentence that defines or names something ("A hypothesis is an educated guess"): the word card
   // with the key word says more than a picture of guessing
   if (concepts.length && concepts.every(function(c){ return c.minor; })){ var kp0 = keyPoint(text); if (kp0 && kp0.main) return emptyScene(); }
+  // more than three things: the symbols added for words the drawings and emoji don't cover give way first
   var keys = {};
   concepts.forEach(function(c){ keys[c.key] = 1; });
   if (Object.keys(keys).length > 3){
@@ -219,6 +228,7 @@ function analyze(text, extra, context){
       return false;
     });
   }
+  // 4. "turns into", "goes into": what follows "into" is what the action makes or reaches
   for (i = 0; i < n; i++){
     if (norm[i] !== "into") continue;
     var pb = null;
@@ -249,6 +259,7 @@ function analyze(text, extra, context){
     if (HELPER[hw] && gap <= 3){ rels[h + 1].subjEnd = rels[h].i; rels[h + 1].subjFrom = -1; rels.splice(h, 1); h--; }
   }
 
+  // 5.
   var scene = emptyScene();
   // nothing but generic words ("let's read the story"): a word card, which shows their pictures with the words
   if (!concepts.some(function(c){ return !c.weak; })) return scene;

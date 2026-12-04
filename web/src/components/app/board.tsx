@@ -1,3 +1,6 @@
+// The board, where the pictures go up: its heading and progress dots, the start card or Just talk's screen, the picture
+// being shown (or every scene at the end), the strip of earlier pictures, the spoken-word line and the playback controls.
+// It only draws the store's state; what happens when is in app/store/ (board.ts, playback.ts, talk.ts).
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import {

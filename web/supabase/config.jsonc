@@ -1,5 +1,9 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
+  // The local Supabase that `npm run test:accounts` runs against (docs/accounts.md#testing), as `supabase init` made it.
+  // Plato changes only project_id, and under auth, site_url and additional_redirect_urls (the dev and preview servers).
+  // The real project's settings are in its dashboard, not here.
+
   // For detailed configuration reference documentation, visit:
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the

@@ -1,3 +1,5 @@
+// Three of the side panels: the Script (write or paste a lesson, plan it with Claude), Settings, and Pictures (diagrams,
+// drawings and the teacher's word pictures). The account panel is in account.tsx.
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import { Search, X } from "lucide-react"

@@ -31,7 +31,7 @@ export type SegmentEvent =
   | { type: "interim"; audio: Float32Array }
   | { type: "final"; audio: Float32Array; speechMs: number }
 
-export const SEGMENT = {
+const SEGMENT = {
   /** quiet this long ends a sentence. Whisper gets a sentence wrong far more often when a pause mid-sentence ("we're gonna
    * talk about … the pyramids") cuts it in two: in a classroom recording (echo, pupils chatting), 0.6 s got 29% of words
    * wrong and 1.05 s 25%, and on clean speech 2.5% and 1.9%. Longer still runs sentences together (4% on clean at 1.2 s).
@@ -60,7 +60,8 @@ export class Framer {
     return out
   }
 }
-export function rms(f: Float32Array) {
+/** how loud a frame is */
+function rms(f: Float32Array) {
   let s = 0
   for (let i = 0; i < f.length; i++) s += f[i] * f[i]
   return Math.sqrt(s / f.length)

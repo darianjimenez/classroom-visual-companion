@@ -1,3 +1,4 @@
+// The dialogs: the guide (How Plato works), choosing a picture for a word, and search (⌘K).
 import * as React from "react"
 import { BookOpen, CircleHelp, Images, Maximize, Mic, Play, Plus, SlidersHorizontal, StepForward } from "lucide-react"
 import { E, useApp, type Way } from "@/app/store"

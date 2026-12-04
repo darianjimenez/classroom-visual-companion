@@ -1,10 +1,11 @@
+// The frame every side panel uses (Script, Settings, Pictures, the account).
 import type * as React from "react"
 import { cn } from "@/lib/utils"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 
-// A side sheet on larger screens, a bottom drawer you can swipe away on phones.
+/** A side sheet on larger screens, a bottom drawer you can swipe away on phones. */
 export function Panel({
   open, onClose, title, description, wide, children,
 }: {

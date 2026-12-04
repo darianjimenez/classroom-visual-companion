@@ -1,4 +1,5 @@
-// The picture engine's public interface, as the app and the tests use it.
+// The picture engine's public interface, as the app, the tests and the picture build use it. README.md says how it works.
+// the diagrams register themselves when loaded
 import "./diagrams/drawn.js"
 import "./diagrams/images.js"
 import { analyze, sceneFromAI, splitSpoken } from "./analyze.js"
@@ -15,7 +16,8 @@ import { dangling } from "./senses.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
 import { sceneWords, wordScene } from "./word-cards.js"
 
-// ---------- helpers for the app ----------
+// ---------- what a scene shows, and when ----------
+/** the word that brings the scene in: nothing shows before it's said */
 function firstAt(sc){
   if (sc.diagram) return sc.diagramAt || 0;
   if (sc.words) return sc.words.first;
@@ -23,6 +25,7 @@ function firstAt(sc){
   if (sc.relation && sc.relation !== "and") ats.push(sc.verbAt);
   return ats.length ? Math.min.apply(null, ats) : 0;
 }
+/** which words of the sentence the scene pictures, for the spoken-word line to mark */
 function highlightAts(sc){
   var h = {};
   if (!sc.show) return h;
@@ -33,28 +36,48 @@ function highlightAts(sc){
   if (sc.then) h[sc.then.verbAt] = true;
   return h;
 }
+/** what the scene shows, as keys: two scenes with the same keys look the same */
 function sceneKeys(sc){ return sc.words ? [sc.words.sig] : sc.diagram ? ["d:" + sc.diagram + ":" + (sc.highlight || []).join(",")] : allItems(sc).map(function(x){ return x.key; }); }
+/** the hand drawings in the scene, by name */
+function sceneIcons(sc){ return allItems(sc).filter(function(x){ return x.icon; }).map(function(x){ return x.icon; }); }
+
+// ---------- words ----------
+/** what picture a word shows (the teacher's own first), or null */
+function lookup(w, extra){ return conceptFor(normalize(w), extra); }
+/** a word that could mean different things, so it gets no picture unless the teacher gave it one */
+function isUnsure(w, extra){ w = normalize(w); return !!w && !RELATION[w] && looseWord(w) && extraConcept(w, extra) === undefined; }
+
+// ---------- galleries, for the Pictures panel and the word dialog ----------
 function iconSVG(key){ return I[key] ? '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + art(key) + '</svg>' : ""; }
 function iconGallery(){
   return Object.keys(I).map(function(k){ return { key: k, name: VOCAB[k] ? VOCAB[k][0] : k, words: VOCAB[k] || [k], svg: iconSVG(k) }; });
 }
-function sceneIcons(sc){ return allItems(sc).filter(function(x){ return x.icon; }).map(function(x){ return x.icon; }); }
+function diagramGallery(){
+  return DIAGRAM_ORDER.map(function(k){
+    var d = DIAGRAMS[k], sc = diagramScene(d.title, k);
+    sc.caption = d.title; sc.highlight = [];
+    return { key: k, title: d.title, say: d.sayText, svg: renderScene(sc) };
+  });
+}
 function uniqueEmoji(){ var u = {}; Object.keys(EMOJI_LIB).forEach(function(k){ u[EMOJI_LIB[k]] = 1; }); return u; }
+
+// The same groups as SceneEngineApi in index.d.ts, which says what each takes and gives.
 export const SceneEngine = {
-  iconSVG: iconSVG, sceneIcons: sceneIcons,
-  analyze: analyze, sceneFromAI: sceneFromAI, renderScene: renderScene, firstAt: firstAt,
-  highlightAts: highlightAts, sceneKeys: sceneKeys, buildPlanPrompt: buildPlanPrompt, iconGallery: iconGallery, isUnsure: function(w, extra){ w = normalize(w); return !!w && !RELATION[w] && looseWord(w) && extraConcept(w, extra) === undefined; }, lookup: function(w, extra){ return conceptFor(normalize(w), extra); },
-  setOpenMoji: setOpenMoji,
-  splitSpoken: splitSpoken, dangling: dangling, wordScene: wordScene, sceneWords: sceneWords, diagramScene: diagramScene, diagramCount: DIAGRAM_ORDER.length,
-  diagramGallery: function(){
-    return DIAGRAM_ORDER.map(function(k){ var d = DIAGRAMS[k], sc = diagramScene(d.title, k); sc.caption = d.title; sc.highlight = []; return { key: k, title: d.title, say: d.sayText, svg: renderScene(sc) }; });
-  },
-  normalize: normalize, iconCount: Object.keys(I).length,
+  // reading sentences
+  analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, diagramScene: diagramScene, renderScene: renderScene,
+  splitSpoken: splitSpoken, dangling: dangling, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  // what a scene shows and when
+  firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,
+  buildPlanPrompt: buildPlanPrompt,
+  // galleries and counts for the Pictures panel
+  iconSVG: iconSVG, iconGallery: iconGallery, diagramGallery: diagramGallery,
+  iconCount: Object.keys(I).length, diagramCount: DIAGRAM_ORDER.length,
   // these grow when the symbol table arrives, so they are worked out when asked
   get wordCount(){ return Object.keys(WORD_TO_ICON).length + Object.keys(EMOJI_LIB).length + Object.keys(SYM_WORDS).length; },
   get symbolCount(){ var u = {}; Object.keys(SYM.words).concat(Object.keys(SYM.phrases)).forEach(function(k){ u[SYM.words[k] || SYM.phrases[k]] = 1; }); return Object.keys(u).length; },
   get emojiCount(){ return Object.keys(uniqueEmoji()).length; },
-  // the symbol table (public/symbols/index.json), once fetched
+  // pictures that arrive after the first screen: the OpenMoji artwork, and the symbol table (public/symbols/index.json)
+  setOpenMoji: setOpenMoji,
   setSymbols: function(table){ applySymbols(table); addSymbolPhrases(table.phrases || {}); },
   setAssetBase: setAssetBase,
   // for the asset tests: every symbol file, diagram file and emoji the engine can ask for

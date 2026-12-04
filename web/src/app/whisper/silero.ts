@@ -2,7 +2,7 @@
 // keyboard or the heating for talking, so sentences get cut in the wrong places; this hears voices.
 import { AutoModel, Tensor, type PretrainedConfig } from "@huggingface/transformers"
 
-export const SILERO = { id: "onnx-community/silero-vad", mb: 2 }
+const MODEL = "onnx-community/silero-vad"
 // its own advice: speech starts at 0.5 and carries on until the score falls below 0.35
 const START = 0.5, STOP = 0.35
 
@@ -22,7 +22,7 @@ function dither(f: Float32Array): Float32Array {
   return g
 }
 export async function loadSilero() {
-  const model = await AutoModel.from_pretrained(SILERO.id, { config: { model_type: "custom" } as unknown as PretrainedConfig, dtype: "fp32" })
+  const model = await AutoModel.from_pretrained(MODEL, { config: { model_type: "custom" } as unknown as PretrainedConfig, dtype: "fp32" })
   const sr = new Tensor("int64", BigInt64Array.from([16000n]), [])
   const fresh = () => new Tensor("float32", new Float32Array(2 * 128), [2, 1, 128])
   let state = fresh(), talking = false, hush = 0

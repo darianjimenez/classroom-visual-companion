@@ -62,6 +62,7 @@ export interface TalkContext {
 export interface SymbolTable { words: Record<string, string>; phrases: Record<string, string>; minor?: string[]; override?: string[] }
 
 export interface SceneEngineApi {
+  // reading sentences
   analyze(text: string, extra: Extra, context?: TalkContext): Scene
   sceneFromAI(item: PlanItem, text: string, extra: Extra): Scene | null
   wordScene(text: string, opt?: { live?: boolean }): Scene

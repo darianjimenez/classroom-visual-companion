@@ -2,10 +2,29 @@
 // their class history, who it all belongs to, and changes not yet in their account (store/account.ts).
 import type { Extra, Prefs } from "./types.ts"
 
-export const KEYS = { extra: "cvc-extra-words-v4", mine: "cvc-my-lessons-v1", prefs: "cvc-prefs-v2", oldPrefs: "cvc-prefs-v1", help: "cvc-help-seen-v1",
-  history: "cvc-history-v1", owner: "cvc-owner-v1", outbox: "cvc-outbox-v1" }
+// localStorage keys. "cvc" is from the app's first name, Classroom Visual Companion; the names stay so nothing saved is lost.
+export const KEYS = {
+  /** the teacher's word pictures (types.ts Extra) */
+  extra: "cvc-extra-words-v4",
+  /** lessons the teacher saved */
+  mine: "cvc-my-lessons-v1",
+  /** settings */
+  prefs: "cvc-prefs-v2",
+  /** settings from the original single-file app, read once if there are no newer ones */
+  oldPrefs: "cvc-prefs-v1",
+  /** the guide has been seen, so it doesn't open by itself again */
+  help: "cvc-help-seen-v1",
+  /** signed in: the classes taught (account/sync.ts Entry) */
+  history: "cvc-history-v1",
+  /** signed in: which teacher the things on this device belong to */
+  owner: "cvc-owner-v1",
+  /** signed in: changes not yet in the account */
+  outbox: "cvc-outbox-v1",
+}
+/** word pictures every teacher starts with */
 export const EXTRA_DEFAULTS: Extra = { animal: "🐾", switch: "🔘", soil: "🟫", friction: "🌀", weather: "⛅", game: "🎲", sport: "⚽", smile: "😊", dance: "💃", mud: "🟤" }
 
+/** what is saved under key, or the fallback if there's nothing (or it can't be read) */
 export function load<T>(key: string, fallback: T): T {
   try { const raw = localStorage.getItem(key); if (raw) { const v = JSON.parse(raw); if (v && typeof v === "object") return v } } catch { /* unreadable: use the fallback */ }
   return fallback
@@ -13,14 +32,14 @@ export function load<T>(key: string, fallback: T): T {
 export function save(key: string, val: unknown) { try { localStorage.setItem(key, JSON.stringify(val)) } catch { /* storage full or blocked */ } }
 export function drop(key: string) { try { localStorage.removeItem(key) } catch { /* blocked */ } }
 
-export const DEFAULT_PREFS: Prefs = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, onDevice: false, accurateVoice: false }
+const DEFAULT_PREFS: Prefs = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, onDevice: false, accurateVoice: false }
 export function loadPrefs(): Prefs {
   const p = load<Partial<Prefs> | null>(KEYS.prefs, null)
   if (p) return { ...DEFAULT_PREFS, ...p }
   // settings saved by the previous version of the app
   const o = load<Record<string, unknown>>(KEYS.oldPrefs, {})
   const m = { ...DEFAULT_PREFS }
-  if ("speedSlider" in o) m.speed = Number(o.speedSlider) || 130
+  if ("speedSlider" in o) m.speed = Number(o.speedSlider) || DEFAULT_PREFS.speed
   if ("pauseEach" in o) m.pauseEach = !!o.pauseEach
   if ("drawMode" in o) m.drawMode = o.drawMode as Prefs["drawMode"]
   if ("calmToggle" in o) m.calm = !!o.calmToggle
