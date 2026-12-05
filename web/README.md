@@ -75,7 +75,7 @@ engine/           a sentence in, its scene and SVG out
 | `supabase/` | The account database's tables and access rules ([migrations/](supabase/migrations/)), and the local test setup. |
 | `tests/` | See below. |
 | `tools/pictures/` | Rebuilds the picture data. `review.js` and `diagrams.js` hold the choices made by hand. |
-| `docs/` | [accounts.md](docs/accounts.md): setting up and testing sign-in. |
+| `docs/` | [accounts.md](docs/accounts.md): setting up and testing sign-in. [plan-time-and-links.md](docs/plan-time-and-links.md): the plan for time phrases that end up alone and "+" between pictures (not built yet). |
 | `.env.production` | The Supabase project the published site signs in with (public values). `.env.local`, not committed, does the same for `npm run dev`. |
 
 ## Tests
