@@ -1,10 +1,10 @@
 // The store's state and actions, as the components see them.
-import type { Extra, PlanItem, Scene } from "../../engine/index.js"
+import type { Extra, OwnCard, PlanItem, Scene } from "../../engine/index.js"
 import type { Lesson, Visual } from "../../engine/lessons.js"
 import type { Choice } from "../visuals/storyboard.ts"
 import type { AccountState, Entry, Provider } from "./account.ts"
 
-export type { AccountState, Choice, Entry, Extra, Lesson, PlanItem, Provider, Scene, Visual }
+export type { AccountState, Choice, Entry, Extra, Lesson, OwnCard, PlanItem, Provider, Scene, Visual }
 
 /** A scene on the board. n counts up from 1; si is its sentence in the script, or -1 for live talk and diagrams. */
 export type Frame = {
@@ -41,6 +41,8 @@ export type StoryboardRow = {
   choice: Choice | null
   /** the picture it shows, if it's one of the teacher's */
   image: string | null
+  /** the card's words, if it shows a word card: what the teacher can edit */
+  card: OwnCard | null
   svg: string
 }
 

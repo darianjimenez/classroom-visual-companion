@@ -12,7 +12,7 @@ import { setScript } from "./lessons.ts"
 import { rt } from "./runtime.ts"
 import { itemFor, placement, sceneForText, updateSource } from "./scenes.ts"
 import { plural, splitSentences } from "./text.ts"
-import type { AppState, StoryboardRow, Visual } from "./types.ts"
+import type { AppState, OwnCard, Scene, StoryboardRow, Visual } from "./types.ts"
 
 const newId = () => "v-" + (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
 const isPicture = (f: File) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg|avif|bmp|heic|heif)$/i.test(f.name)
@@ -71,7 +71,7 @@ export function renameVisual(id: string, name: string) {
 export function removeVisual(id: string) {
   set((s) => ({
     visuals: s.visuals.filter((v) => v.id !== id),
-    chosen: Object.fromEntries(Object.entries(s.chosen).filter(([, c]) => !(typeof c === "object" && c.image === id))),
+    chosen: Object.fromEntries(Object.entries(s.chosen).filter(([, c]) => !(typeof c === "object" && "image" in c && c.image === id))),
   }))
   changed()
 }
@@ -104,10 +104,18 @@ export function storyboard(): Storyboard {
   const rows = splitSentences(txt).map((text, i): StoryboardRow => {
     const { item } = itemFor(i + 1, txt)
     const sc = sceneForText(text, item)
-    return { n: i + 1, text, choice: s.chosen[i + 1] ?? null, image: sc.photo ? sc.photo.id : null, svg: sc.show ? E.renderScene(sc) : "" }
+    return { n: i + 1, text, choice: s.chosen[i + 1] ?? null, image: sc.photo ? sc.photo.id : null, card: cardOf(sc), svg: sc.show ? E.renderScene(sc) : "" }
   })
   shown = { key, result: { rows, unplaced, crowded } }
   return shown.result
+}
+
+/** a word card's words as the teacher would edit them: its big word, then the rest, and which are bold */
+function cardOf(sc: Scene): OwnCard | null {
+  if (!sc.words) return null
+  const main = sc.words.main ?? [], toks = main.concat(sc.words.words)
+  const text = main.map((t) => t.t).join(" ") + (main.length && sc.words.words.length ? ": " : "") + sc.words.words.map((t) => t.t).join(" ")
+  return { text: text.replace(/…$/, ""), bold: toks.filter((t) => t.b).map((t) => E.normalize(t.t)).filter(Boolean) }
 }
 
 // ---------- a script from a file ----------

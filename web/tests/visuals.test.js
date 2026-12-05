@@ -53,6 +53,10 @@ test("the teacher's choices come first, and a picture they place isn't placed ag
   assert.deepEqual(p.unplaced, ["b"], "magma's only sentence is the teacher's \"just the words\" (and sentence 9 doesn't exist)")
   assert.deepEqual(p.crowded, ["b"])
   assert.deepEqual(choicesOf(p.plan), { 2: { image: "a" }, 3: "words", 4: "auto" }, "saved in the plan and read back")
+  const card = { text: "Magma rises", bold: ["magma"] }
+  const q = placeVisuals(LESSON, visuals, { 3: { card } })
+  assert.deepEqual(q.plan[3], { card, chosen: true }, "a card in the teacher's own words")
+  assert.deepEqual(choicesOf(q.plan), { 3: { card } })
 })
 
 test("choices move with their sentences when the script changes", () => {

@@ -23,7 +23,7 @@ const CASES = [
   ["The legislative branch makes laws.", { not: "🪵" }],
   ["The Federal Reserve can raise interest rates to slow inflation.", { not: "mouse" }],
   ["Getting enough sleep helps your brain store memories.", { not: "🏬" }],
-  ["This happens in two stages.", { not: "stag" }],
+  ["This happens in two stages.", { not: "s:stag" }],
   // places and names
   ["Japan, China and South Korea are in East Asia.", { has: "s:country-japan" }],
   ["Virginia and Massachusetts were two of the first colonies.", { has: "s:state-virginia" }],
@@ -126,4 +126,37 @@ test("blocks: a thing after a word like stone, an action before what it stops", 
 test("a title's full stop doesn't end the sentence", () => {
   assert.deepEqual(splitSentences("Martin Luther King Jr. led peaceful marches. Dr. Lee agreed."),
     ["Martin Luther King Jr. led peaceful marches.", "Dr. Lee agreed."])
+})
+
+// a card bolds what it's about, not every word that means something; its pictures are for those words only
+test("word cards: the key words in bold, and pictures only for them", () => {
+  const { E } = loadEngine()
+  const bold = (sc) => (sc.words.main || []).concat(sc.words.words).filter((t) => t.b).map((t) => t.t.replace(/[^\w'-]/g, ""))
+  const pics = (sc) => (sc.words.pics || []).map((p) => p.icon || p.emoji || p.sym)
+  assert.deepEqual(bold(E.wordScene("Over time, more and more people agreed that they should govern themselves.")), ["govern"])
+  assert.deepEqual(bold(E.wordScene("Metals tend to lose electrons and form positive ions.")), ["Metals", "electrons", "positive", "ions"], "a phrase stays whole")
+  assert.deepEqual(bold(E.wordScene("Negative times negative is always positive.")), ["Negative", "negative", "positive"], "a word everywhere it appears")
+  assert.deepEqual(bold(E.wordScene("How do you know?")), ["How", "do", "you", "know"], "a card of small words keeps them all")
+  // idioms and other meanings: no coins for "pay attention", no pizza for "the whole play", no letters for a country's capital
+  assert.deepEqual(pics(E.wordScene("This is really important so pay attention.")), [])
+  assert.deepEqual(pics(E.wordScene("So the whole play is full of tension.")), [])
+  assert.ok(!pics(E.wordScene("The March on Washington brought more than two hundred thousand people to the capital.")).includes("🔠"))
+})
+
+test("word cards: the lesson around a sentence says which words are key", () => {
+  const { E } = loadEngine()
+  const lesson = ["Today we're learning about photosynthesis.", "Photosynthesis is how plants make their own food.",
+    "It happens in the chloroplasts.", "Inside the chloroplasts, chlorophyll catches the light."]
+  const s = "That is why the chloroplasts matter so much to the whole process."
+  const bold = (sc) => sc.words.words.filter((t) => t.b).map((t) => t.t)
+  assert.ok(bold(E.wordScene(s, { lesson: E.lessonContext(lesson, "Photosynthesis") })).includes("chloroplasts"), "a word the lesson keeps coming back to")
+})
+
+test("word cards: the teacher's own words, with their own bold words", () => {
+  const { E } = loadEngine()
+  const sc = E.wordScene("Over time, more and more people agreed that they should govern themselves.", { card: { text: "People chose to govern themselves", bold: ["govern", "themselves"] } })
+  assert.equal(sc.words.label, "Key idea", "the card keeps its label")
+  assert.deepEqual(sc.words.words.map((t) => (t.b ? t.t.toUpperCase() : t.t)).join(" "), "People chose to GOVERN THEMSELVES")
+  assert.equal(E.wordScene("A volcano erupts.", { card: { text: "Volcanoes erupt", bold: ["volcanoes"] } }).words.pics.length, 1, "bold words get their pictures")
+  assert.equal(E.wordScene("A volcano erupts.", { card: { text: "  ", bold: [] } }).show, false)
 })

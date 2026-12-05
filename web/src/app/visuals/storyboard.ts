@@ -2,11 +2,12 @@
 // by the words of its name (in any order, singular or plural); every other sentence keeps Plato's own picture. The teacher
 // then looks over the storyboard and can change any sentence. Nothing is guessed: a picture whose name no sentence says is
 // left out, and listed, for the teacher to place.
-import { SceneEngine as E, type PlanItem } from "../../engine/index.js"
+import { SceneEngine as E, type OwnCard, type PlanItem } from "../../engine/index.js"
 import type { Visual } from "../../engine/lessons.js"
 
-/** what the teacher chose for one sentence: one of their pictures, Plato's own picture, or just the words */
-export type Choice = { image: string } | "auto" | "words"
+/** what the teacher chose for one sentence: one of their pictures, Plato's own picture, just the words, or a card in their
+ * own words */
+export type Choice = { image: string } | { card: OwnCard } | "auto" | "words"
 /** the storyboard: the plan items for the teacher's pictures and choices, by sentence number from 1 (like a lesson's plan),
  * and the pictures that aren't on it. crowded: those of them whose name is said, but only where another picture went */
 export type Placement = { plan: Record<number, PlanItem>; unplaced: string[]; crowded: string[] }
@@ -40,6 +41,7 @@ export function placeVisuals(sentences: string[], visuals: Visual[], chosen: Rec
     if (!(n >= 1 && n <= sentences.length)) continue
     if (c === "auto") plan[n] = { chosen: true }
     else if (c === "words") plan[n] = { show: false, chosen: true }
+    else if ("card" in c) plan[n] = { card: c.card, chosen: true }
     else if (known.has(c.image)) { plan[n] = { image: c.image, chosen: true }; placed.add(c.image) }
   }
   const said = sentences.map(saidIn), named = new Set<string>()
@@ -68,7 +70,7 @@ export function choicesOf(plan: Record<number, PlanItem> | undefined): Record<nu
   const out: Record<number, Choice> = {}
   for (const [n, item] of Object.entries(plan ?? {})) {
     if (!item || !item.chosen) continue
-    out[Number(n)] = item.image ? { image: item.image } : item.show === false ? "words" : "auto"
+    out[Number(n)] = item.image ? { image: item.image } : item.card ? { card: item.card } : item.show === false ? "words" : "auto"
   }
   return out
 }

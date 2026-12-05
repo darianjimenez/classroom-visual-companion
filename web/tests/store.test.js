@@ -255,6 +255,10 @@ test("the teacher's own pictures: the storyboard made before class, saved, opene
   assert.deepEqual(images(), [null, magma, volcano, null])
   const last = a().storyboard().rows[3]
   assert.ok(last.svg && !last.svg.includes("<image"), "a word card")
+  assert.ok(last.card.text.startsWith("Lava"), "whose words the teacher can edit")
+  a().chooseScene(4, { card: { text: "Lava cools into new rock", bold: ["rock"] } })
+  assert.deepEqual(a().storyboard().rows[3].card, { text: "Lava cools into new rock", bold: ["rock"] })
+  a().chooseScene(4, "words")
   // an edit to the script: the choices stay with their sentences
   a().setScript("Hello class. " + S().script)
   assert.deepEqual(S().chosen, { 4: { image: volcano }, 5: "words" })

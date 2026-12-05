@@ -54,7 +54,7 @@ export function GuideDialog() {
               <p><span className="font-medium text-foreground">One idea per picture.</span> Each sentence is read for its main things and how they connect, so “the sun heats the ocean” shows a sun, an arrow and the ocean.</p>
               <p><span className="font-medium text-foreground">Diagrams for whole topics.</span> Say “the water cycle”, “parts of a plant” or “a story mountain” and a labelled diagram appears, with the part you mention highlighted. There are {E.diagramCount}; browse them under Pictures.</p>
               <p><span className="font-medium text-foreground">No guessing.</span> Words that can mean different things, like “bank”, get no picture rather than a wrong one, and small talk shows nothing.</p>
-              <p><span className="font-medium text-foreground">Your own pictures.</span> In a lesson, add your photos, diagrams or slides and name each with the words you'll say. Plato puts each on the sentence that says them, and shows you the whole storyboard to check before class.</p>
+              <p><span className="font-medium text-foreground">Your own pictures.</span> In a lesson, add your photos, diagrams or slides and name each with the words you'll say. Plato puts each on the sentence that says them, and shows you the whole storyboard to check before class. You can rewrite any card of words there too.</p>
               <p><span className="font-medium text-foreground">Fix a picture in one tap.</span> Tap any word under the board to choose a drawing, an emoji, or none. Your choice is remembered.</p>
             </TabsContent>
             <TabsContent value="class" className="flex flex-col gap-3 text-muted-foreground">

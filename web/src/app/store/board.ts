@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { noteFrame } from "./account.ts"
 import { E, SUBJECT_COLORS, get, set } from "./core.ts"
 import { rt } from "./runtime.ts"
-import { curLesson, lessonIcons, sceneFor } from "./scenes.ts"
+import { curLesson, lessonContext, lessonIcons, sceneFor } from "./scenes.ts"
 import { plural, splitSentences } from "./text.ts"
 import type { Frame, Scene } from "./types.ts"
 
@@ -48,7 +48,7 @@ export const shouldSkip = (sc: Scene) => isRepeat(sc) || (newOnly() && !!rt.show
 // A sentence whose pictures are all on the board already can still say something new ("Metals tend to lose electrons"
 // after the electron picture): then its key point goes up in words, so the idea isn't skipped.
 export function wordsInstead(text: string, live?: boolean): Scene | null {
-  const w = E.wordScene(text, live ? { live: true } : undefined)
+  const w = E.wordScene(text, { live: !!live, lesson: lessonContext() })
   if (!w.show || shouldSkip(w)) return null
   const fresh = E.sceneWords(w).filter((k) => !rt.shownWords[k])
   return fresh.length >= (live || get().prefs.calm ? 2 : 1) ? w : null

@@ -15,7 +15,7 @@ import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
 import { dangling } from "./senses.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
-import { sceneWords, wordScene } from "./word-cards.js"
+import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
 
 // ---------- what a scene shows, and when ----------
 /** the word that brings the scene in: nothing shows before it's said */
@@ -32,7 +32,7 @@ function highlightAts(sc){
   var h = {};
   if (!sc.show) return h;
   if (sc.diagram || sc.photo){ (sc.hlAts || []).forEach(function(i){ h[i] = true; }); return h; }
-  if (sc.words){ (sc.words.main || []).concat(sc.words.words).forEach(function(tk){ if (tk.k) h[tk.at] = true; }); return h; }
+  if (sc.words){ (sc.words.main || []).concat(sc.words.words).forEach(function(tk){ if (tk.b) h[tk.at] = true; }); return h; }
   allItems(sc).forEach(function(x){ h[x.at] = true; });
   if (sc.relation && sc.relation !== "and") h[sc.verbAt] = true;
   if (sc.then) h[sc.then.verbAt] = true;
@@ -66,7 +66,7 @@ function uniqueEmoji(){ var u = {}; Object.keys(EMOJI_LIB).forEach(function(k){ 
 // The same groups as SceneEngineApi in index.d.ts, which says what each takes and gives.
 export const SceneEngine = {
   // reading sentences
-  analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, diagramScene: diagramScene, photoScene: photoScene,
+  analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
   renderScene: renderScene,
   splitSpoken: splitSpoken, dangling: dangling, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,

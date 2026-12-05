@@ -43,7 +43,8 @@ engine/           a sentence in, its scene and SVG out
 - **A lesson made before class.** In the Lesson panel ([components/app/lesson-panel.tsx](src/components/app/lesson-panel.tsx))
   a teacher writes, pastes or uploads a script (.txt or Word) and adds pictures of their own. Each picture goes on the
   sentence that says its name ([visuals/storyboard.ts](src/app/visuals/storyboard.ts)); the teacher looks over the whole
-  storyboard and can change any sentence. Saved with the lesson, it plays exactly as reviewed
+  storyboard and can change any sentence, or rewrite a word card and choose its bold words. Saved with the lesson, it plays
+  exactly as reviewed
   ([store/visuals.ts](src/app/store/visuals.ts)).
 - **Voice.** [store/voice.ts](src/app/store/voice.ts) listens with the browser's own speech recogniser (Chrome and Edge) or
   with [Whisper on the device](src/app/whisper/README.md). What it hears either keeps the place in a script read aloud, or

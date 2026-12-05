@@ -20,7 +20,7 @@ const pic = (x) => x.label + "=" + (x.icon ? "i:" + x.icon : x.sym ? "s:" + x.sy
 export function describe(sc) {
   if (!sc || !sc.show) return "—"
   if (sc.words) {
-    const k = sc.words, t = (a) => a.map((w) => (w.k ? w.t.toUpperCase() : w.t)).join(" ")
+    const k = sc.words, t = (a) => a.map((w) => (w.b ? w.t.toUpperCase() : w.t)).join(" ")
     return "[" + k.label + "] " + (k.main ? "«" + t(k.main) + "» " : "") + t(k.words) + (sc.caption ? " ‹" + sc.caption + "›" : "")
   }
   if (sc.diagram) return "DIAGRAM " + sc.diagram + (sc.highlight && sc.highlight.length ? " (" + sc.highlight.join(",") + ")" : "") + " ‹" + sc.caption + "›"

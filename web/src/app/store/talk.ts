@@ -4,6 +4,7 @@ import { clearBoard, dropFrameScene, fileFrame, finishActive, hideRecap, replace
 import { noteTalkEnd } from "./account.ts"
 import { E, get, set } from "./core.ts"
 import { pause, resetPlayback } from "./playback.ts"
+import { lessonContext } from "./scenes.ts"
 import { rt } from "./runtime.ts"
 import { canListen } from "./speech.ts"
 import { plural, scrollToBoard, splitSentences } from "./text.ts"
@@ -130,7 +131,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   reviseRecent(words.map(E.normalize))
   const before = { ...rt.talkCtx }
   const found = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
-  let sc = found.show ? found : E.wordScene(text, { live: true })
+  let sc = found.show ? found : E.wordScene(text, { live: true, lesson: lessonContext() })
   const hl = E.highlightAts(sc)
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)

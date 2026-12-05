@@ -1,7 +1,8 @@
 // Types for the picture engine, which is plain JavaScript (the tests and the picture build use it too).
 
-/** A word of a sentence: its text and where it is in the sentence. */
-export interface Token { t: string; at: number; k?: boolean }
+/** A word of a sentence: its text and where it is in the sentence. k: it carries meaning (not "the", "is"); b: it's one of the
+ * card's key words, shown in bold. */
+export interface Token { t: string; at: number; k?: boolean; b?: boolean }
 
 /** Something a scene shows: a drawing, an emoji or a symbol, and the word that asked for it. */
 export interface SceneItem { key: string; at: number; icon?: string; emoji?: string; sym?: string; label?: string }
@@ -53,10 +54,18 @@ export interface PlanItem {
   image?: string
   /** the teacher chose this sentence's picture themselves, so making the storyboard again keeps it */
   chosen?: boolean
+  /** the teacher's own words for this sentence's card */
+  card?: OwnCard
 }
+
+/** A word card in the teacher's own words: the text, and which of its words are bold (they get the card's pictures). */
+export interface OwnCard { text: string; bold: string[] }
 
 /** The teacher's own word pictures: an emoji, "@" and a drawing's name, or "-" for none. */
 export type Extra = Record<string, string>
+
+/** What a lesson (or the talk so far) says about its words, so a card bolds the right ones (lessonContext). */
+export interface LessonContext { readonly n: number }
 
 /** What live talk carries from one phrase to the next. */
 export interface TalkContext {
@@ -74,7 +83,9 @@ export interface SceneEngineApi {
   // reading sentences
   analyze(text: string, extra: Extra, context?: TalkContext): Scene
   sceneFromAI(item: PlanItem, text: string, extra: Extra): Scene | null
-  wordScene(text: string, opt?: { live?: boolean }): Scene
+  wordScene(text: string, opt?: { live?: boolean; lesson?: LessonContext | null; card?: OwnCard }): Scene
+  /** what a lesson's sentences say about its words: the terms it defines, its title's words, how often each comes up */
+  lessonContext(sentences: string[], title?: string): LessonContext
   diagramScene(text: string, key?: string): Scene | null
   photoScene(text: string, photo: Photo): Scene
   /** the words of a text that could name a teacher's picture: lower case, singular, without small words */

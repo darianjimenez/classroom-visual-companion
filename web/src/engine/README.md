@@ -21,7 +21,8 @@ sentence
                                      picture), phrases.js ("power plant" is one thing), names.js ("Rosa Parks" is a person),
                                      senses.js (which meaning: "bat" the animal or the bat in baseball), relations.js (actions)
         then the action between the things, and a caption
-  nothing to picture? ───────────→ word-cards.js  wordScene: the key point in words, with pictures of its key words
+  nothing to picture? ───────────→ word-cards.js  wordScene: the key point in words; keywords.js picks the one to three
+                                     key words (bold, with pictures), using the lesson around it (lessonContext)
                                      ↓
                                Scene (index.d.ts)
                                      ↓
@@ -41,7 +42,8 @@ index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangl
 | [lookup.js](lookup.js) | Looking a word up: plurals and spellings, the teacher's own pictures, words too loose to picture. |
 | [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
 | [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |
-| [word-cards.js](word-cards.js) | A sentence's key point in words, for sentences with nothing to picture. |
+| [word-cards.js](word-cards.js) | A sentence's key point in words, for sentences with nothing to picture, or a card in the teacher's own words. |
+| [keywords.js](keywords.js) | A card's key words: the ones the lesson defines, names or comes back to, not everyday words ([words/everyday.json](words/everyday.json)). |
 | [photos.js](photos.js) | The teacher's own pictures: the words that name one (`photoWords`), and one as a scene. |
 | [render.js](render.js), [primitives.js](primitives.js) | Drawing a scene as SVG, and the small SVG helpers everything is drawn with. |
 | [drawings.js](drawings.js) | The hand-drawn pictures (`I`, each in a 100×100 box), and the ones drawn with OpenMoji artwork instead. |
@@ -58,6 +60,8 @@ index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangl
 - A word that should get no picture, or only loosely fits one: [words/rules.json](words/rules.json).
 - A phrase: [words/phrases.json](words/phrases.json). A word with two meanings: [senses.js](senses.js) and
   [words/senses.json](words/senses.json).
+- Which words of a card are bold: [keywords.js](keywords.js) scores them; an everyday word that shouldn't count goes in
+  [words/everyday.json](words/everyday.json).
 - A new diagram: a `dgm(key, title, backdrop, phrases that name it, parts, draw)` call in
   [diagrams/drawn.js](diagrams/drawn.js).
 

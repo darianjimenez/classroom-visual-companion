@@ -5,6 +5,7 @@ import { placeVisuals, type Choice, type Placement } from "../visuals/storyboard
 import { E, LESSONS, get, set } from "./core.ts"
 import { rt } from "./runtime.ts"
 import { sentenceCaption, splitSentences } from "./text.ts"
+import type { LessonContext } from "../../engine/index.js"
 import type { AppData, Lesson, PlanItem, Scene, Visual } from "./types.ts"
 
 /** is Claude's plan for this script (trimmed), and in use? */
@@ -24,6 +25,18 @@ export function placement(): Placement {
   return placed.result
 }
 
+// What the lesson on screen, or in Just talk the talk so far, says about its words: the terms it defines, its title, the words
+// it keeps coming back to. Word cards use it to bold the right words. Worked out again only when the script or talk changes.
+let context: { key: string; ctx: LessonContext } | null = null
+export function lessonContext(): LessonContext {
+  const s = get(), L = curLesson()
+  const title = L && L.text.trim() === s.script.trim() ? L.title : s.saveTitle
+  const key = s.talk ? "talk:" + rt.transcript.length : s.script + "\n" + title
+  if (!context || context.key !== key)
+    context = { key, ctx: s.talk ? E.lessonContext(rt.transcript.slice(-80)) : E.lessonContext(splitSentences(s.script), title) }
+  return context.ctx
+}
+
 /** the plan item sentence n (from 1) of a script gets, and where it comes from. txt: the script, trimmed */
 export function itemFor(n: number, txt: string): { mode: "own" | "ai" | "cur" | "rule"; item: PlanItem | null } {
   const own = txt === get().script.trim() ? placement().plan[n] : undefined
@@ -41,7 +54,8 @@ export function sceneForText(text: string, planItem?: PlanItem | null, visuals: 
     if (v) return E.photoScene(text, { id: v.id, name: v.name, href: visualURL(v.id) })
     planItem = null
   }
-  if (planItem?.chosen) return planItem.show === false ? E.wordScene(text) : sceneForText(text, null, visuals)
+  if (planItem?.card) return E.wordScene(text, { card: planItem.card })
+  if (planItem?.chosen) return planItem.show === false ? E.wordScene(text, { lesson: lessonContext() }) : sceneForText(text, null, visuals)
   // a sentence that names a whole topic gets its labelled diagram, even in tuned lessons
   let sc = planItem && planItem.diagram ? null : E.diagramScene(text)
   // a tuned lesson keeps its own pictures: only the drawn diagrams step in there, not the detailed ones from Wikimedia Commons
@@ -53,7 +67,7 @@ export function sceneForText(text: string, planItem?: PlanItem | null, visuals: 
   }
   sc = sc || E.analyze(text, get().extra)
   // nothing to picture: the key point goes up in words instead, so no sentence leaves a gap in the storyboard
-  return sc.show ? sc : E.wordScene(text)
+  return sc.show ? sc : E.wordScene(text, { lesson: lessonContext() })
 }
 /** the scene for sentence si of the loaded script, worked out once per picture source */
 export function sceneFor(si: number): Scene {

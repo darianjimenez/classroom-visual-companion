@@ -670,7 +670,7 @@
   "HS photosynthesis 4": {
    "text": "Cellular respiration is basically the reverse process.",
    "scene": "[Key word] «CELLULAR RESPIRATION» REVERSE PROCESS",
-   "svg": "d25c17ca2b7d"
+   "svg": "354fe3cc9f00"
   },
   "HS photosynthesis 5": {
    "text": "Cells break down glucose to produce ATP, which is the energy currency of the cell.",
@@ -874,8 +874,8 @@
   },
   "Math 3": {
    "text": "Negative times negative is always positive.",
-   "scene": "[Key idea] NEGATIVE TIMES NEGATIVE is always POSITIVE",
-   "svg": "b723b7af3ba1"
+   "scene": "[Key idea] NEGATIVE times NEGATIVE is always POSITIVE",
+   "svg": "308781ad90ce"
   },
   "Math 4": {
    "text": "Slope is rise over run.",
@@ -884,13 +884,13 @@
   },
   "Math 5": {
    "text": "A function is a relation where each input has exactly one output.",
-   "scene": "[Key word] «FUNCTION» RELATION where each INPUT has exactly one OUTPUT",
-   "svg": "9951c7bf3f3c"
+   "scene": "[Key word] «FUNCTION» RELATION where each INPUT has exactly one output",
+   "svg": "d2562a297efb"
   },
   "Math 6": {
    "text": "The vertex is the highest or lowest point of the parabola.",
-   "scene": "[Key word] «VERTEX» HIGHEST or LOWEST POINT of the PARABOLA",
-   "svg": "954beac4cd51"
+   "scene": "[Key word] «VERTEX» HIGHEST or lowest point of the PARABOLA",
+   "svg": "c5b20398bd60"
   },
   "Math 7": {
    "text": "The angles in a triangle always add up to one hundred eighty degrees.",
@@ -944,8 +944,8 @@
   },
   "US history 7": {
    "text": "The March on Washington brought more than two hundred thousand people to the capital.",
-   "scene": "[Key idea] The MARCH on WASHINGTON BROUGHT more than TWO HUNDRED THOUSAND PEOPLE to the CAPITAL",
-   "svg": "17527bc656d7"
+   "scene": "[Key idea] The MARCH on WASHINGTON brought more than two hundred thousand people to the CAPITAL",
+   "svg": "9a619c378d2d"
   },
   "US history 8": {
    "text": "Texas joined the United States in eighteen forty five.",
@@ -979,8 +979,8 @@
   },
   "World history 6": {
    "text": "The Hanging Gardens of Babylon may never have existed.",
-   "scene": "[Key idea] The HANGING GARDENS of BABYLON may never have EXISTED",
-   "svg": "e7407cb2c956"
+   "scene": "[Key idea] The HANGING GARDENS of BABYLON may never have existed",
+   "svg": "0ebbc3303751"
   },
   "World history 7": {
    "text": "Traders carried silk and spices along the Silk Road.",
@@ -1014,8 +1014,8 @@
   },
   "Government and economics 4": {
    "text": "Scarcity means there isn't enough to satisfy everyone's wants.",
-   "scene": "[Key word] «SCARCITY» there isn't ENOUGH to SATISFY EVERYONE'S wants",
-   "svg": "c2217933cfa7"
+   "scene": "[Key word] «SCARCITY» there isn't enough to SATISFY everyone's wants",
+   "svg": "fa5abf8b7590"
   },
   "Government and economics 5": {
    "text": "The law of demand says that when prices go up, people buy less.",
@@ -1039,8 +1039,8 @@
   },
   "ELA 3": {
    "text": "Find a quote that shows how Scout has changed, and explain it in your own words.",
-   "scene": "[To do] FIND a QUOTE that SHOWS how SCOUT has CHANGED, and EXPLAIN it in your OWN WORDS",
-   "svg": "caeca6c52634"
+   "scene": "[To do] Find a QUOTE that shows how SCOUT has changed, and explain it in your own words",
+   "svg": "62ee6d92fb19"
   },
   "ELA 4": {
    "text": "Shakespeare uses metaphors to compare Juliet to the sun.",
@@ -1049,8 +1049,8 @@
   },
   "ELA 5": {
    "text": "Always cite your sources using MLA format.",
-   "scene": "[To do] Always CITE your SOURCES USING MLA FORMAT",
-   "svg": "36e6c9d1f341"
+   "scene": "[To do] Always cite your SOURCES using MLA FORMAT",
+   "svg": "788adc850a5e"
   },
   "ELA 6": {
    "text": "Write a rough draft, then revise and edit it.",
@@ -1230,99 +1230,99 @@
   },
   "The theme is the message or lesson the author wants you to learn.": {
    "scene": "message=i:envelope + author=i:quill ‹The theme is the message or lesson the author wants you to learn›",
-   "card": "[Key word] «THEME» MESSAGE or LESSON the AUTHOR wants you to LEARN"
+   "card": "[Key word] «THEME» MESSAGE or lesson the AUTHOR wants you to learn"
   },
   "It's different from the main idea, which is what the story is mostly about.": {
    "scene": "DIAGRAM mainidea ‹It's different from the main idea, which is what the story is mostly about›",
-   "card": "[Key idea] It's DIFFERENT from the MAIN IDEA, which is what the STORY is MOSTLY about"
+   "card": "[Key idea] It's different from the main idea, which is what the STORY is mostly about"
   },
   "Ask yourself what the character learned.": {
    "scene": "character=i:person ‹Ask yourself what the character learned›",
-   "card": "[To do] ASK yourself what the CHARACTER LEARNED"
+   "card": "[To do] Ask yourself what the CHARACTER learned"
   },
   "Remember, a theme is usually a full sentence, not just one word.": {
-   "scene": "[Remember] A THEME is usually a FULL SENTENCE, not just one WORD",
-   "card": "[Remember] A THEME is usually a FULL SENTENCE, not just one WORD"
+   "scene": "[Remember] A THEME is usually a full SENTENCE, not just one word",
+   "card": "[Remember] A THEME is usually a full SENTENCE, not just one word"
   },
   "They believed it was unfair to be taxed without representation.": {
-   "scene": "[Key idea] They BELIEVED it was UNFAIR to be TAXED WITHOUT REPRESENTATION",
-   "card": "[Key idea] They BELIEVED it was UNFAIR to be TAXED WITHOUT REPRESENTATION"
+   "scene": "[Key idea] They believed it was unfair to be taxed without REPRESENTATION",
+   "card": "[Key idea] They believed it was unfair to be taxed without REPRESENTATION"
   },
   "Over time, more and more people agreed that they should govern themselves.": {
-   "scene": "[Key idea] Over TIME, more and more PEOPLE AGREED that they should GOVERN themselves",
-   "card": "[Key idea] Over TIME, more and more PEOPLE AGREED that they should GOVERN themselves"
+   "scene": "[Key idea] Over time, more and more people agreed that they should GOVERN themselves",
+   "card": "[Key idea] Over time, more and more people agreed that they should GOVERN themselves"
   },
   "This idea of self-government is really important.": {
    "scene": "[Important] «SELF-GOVERNMENT»  ‹This idea of self-government is really important›",
    "card": "[Important] «SELF-GOVERNMENT»  ‹This idea of self-government is really important›"
   },
   "First you ask a question and make a hypothesis.": {
-   "scene": "[First] ASK a QUESTION and make a HYPOTHESIS",
-   "card": "[First] ASK a QUESTION and make a HYPOTHESIS"
+   "scene": "[First] Ask a QUESTION and make a HYPOTHESIS",
+   "card": "[First] Ask a QUESTION and make a HYPOTHESIS"
   },
   "A hypothesis is an educated guess about what will happen.": {
-   "scene": "[Key word] «HYPOTHESIS» EDUCATED GUESS about what will HAPPEN",
-   "card": "[Key word] «HYPOTHESIS» EDUCATED GUESS about what will HAPPEN"
+   "scene": "[Key word] «HYPOTHESIS» educated GUESS about what will happen",
+   "card": "[Key word] «HYPOTHESIS» educated GUESS about what will happen"
   },
   "If you change too many things, you won't know what caused the result.": {
-   "scene": "[Key idea] If you CHANGE too many things, you won't know what CAUSED the RESULT",
-   "card": "[Key idea] If you CHANGE too many things, you won't know what CAUSED the RESULT"
+   "scene": "[Key idea] If you change too many things, you won't know what caused the RESULT",
+   "card": "[Key idea] If you change too many things, you won't know what caused the RESULT"
   },
   "Let's look at this word problem together.": {
    "scene": "[Topic] «WORD PROBLEM»  ‹Let's look at this word problem together›",
    "card": "[Topic] «WORD PROBLEM»  ‹Let's look at this word problem together›"
   },
   "First, underline what the question is asking.": {
-   "scene": "[First] UNDERLINE what the QUESTION is ASKING",
-   "card": "[First] UNDERLINE what the QUESTION is ASKING"
+   "scene": "[First] UNDERLINE what the QUESTION is asking",
+   "card": "[First] UNDERLINE what the QUESTION is asking"
   },
   "Then figure out what information you need.": {
-   "scene": "[Then] FIGURE out what INFORMATION you need",
-   "card": "[Then] FIGURE out what INFORMATION you need"
+   "scene": "[Then] Figure out what INFORMATION you need",
+   "card": "[Then] Figure out what INFORMATION you need"
   },
   "How do you know?": {
    "scene": "[Question] HOW DO YOU KNOW?",
    "card": "[Question] HOW DO YOU KNOW?"
   },
   "Always check whether your answer makes sense.": {
-   "scene": "[To do] Always CHECK whether your ANSWER makes SENSE",
-   "card": "[To do] Always CHECK whether your ANSWER makes SENSE"
+   "scene": "[To do] Always check whether your answer makes SENSE",
+   "card": "[To do] Always check whether your answer makes SENSE"
   },
   "Who can tell me what we learned yesterday?": {
-   "scene": "[Question] Who can tell me what we LEARNED YESTERDAY?",
-   "card": "[Question] Who can tell me what we LEARNED YESTERDAY?"
+   "scene": "[Question] Who can tell me what we learned YESTERDAY?",
+   "card": "[Question] Who can tell me what we learned YESTERDAY?"
   },
   "Great job, that's exactly right.": {
    "scene": "—",
    "card": "—"
   },
   "Any questions before we move on?": {
-   "scene": "[Question] Any QUESTIONS BEFORE we MOVE on?",
-   "card": "[Question] Any QUESTIONS BEFORE we MOVE on?"
+   "scene": "[Question] Any QUESTIONS before we move on?",
+   "card": "[Question] Any QUESTIONS before we move on?"
   },
   "This will be on the test next week.": {
-   "scene": "[Remember] This will be on the TEST NEXT WEEK",
-   "card": "[Remember] This will be on the TEST NEXT WEEK"
+   "scene": "[Remember] This will be on the TEST next week",
+   "card": "[Remember] This will be on the TEST next week"
   },
   "Everyone makes mistakes and that's how we learn.": {
-   "scene": "[Key idea] Everyone makes MISTAKES and that's how we LEARN",
-   "card": "[Key idea] Everyone makes MISTAKES and that's how we LEARN"
+   "scene": "[Key idea] Everyone makes MISTAKES and that's how we learn",
+   "card": "[Key idea] Everyone makes MISTAKES and that's how we learn"
   },
   "Be respectful when someone else is talking.": {
-   "scene": "[To do] Be RESPECTFUL when someone ELSE is TALKING",
-   "card": "[To do] Be RESPECTFUL when someone ELSE is TALKING"
+   "scene": "[To do] Be RESPECTFUL when someone else is talking",
+   "card": "[To do] Be RESPECTFUL when someone else is talking"
   },
   "It's okay to ask for help if you are stuck.": {
-   "scene": "[Key idea] It's okay to ASK for HELP if you are STUCK",
-   "card": "[Key idea] It's okay to ASK for HELP if you are STUCK"
+   "scene": "[Key idea] It's okay to ask for HELP if you are stuck",
+   "card": "[Key idea] It's okay to ask for HELP if you are stuck"
   },
   "Scarcity means there isn't enough to satisfy everyone's wants.": {
-   "scene": "[Key word] «SCARCITY» there isn't ENOUGH to SATISFY EVERYONE'S wants",
-   "card": "[Key word] «SCARCITY» there isn't ENOUGH to SATISFY EVERYONE'S wants"
+   "scene": "[Key word] «SCARCITY» there isn't enough to SATISFY everyone's wants",
+   "card": "[Key word] «SCARCITY» there isn't enough to SATISFY everyone's wants"
   },
   "Debugging means finding and fixing those mistakes.": {
-   "scene": "[Key word] «DEBUGGING» FINDING and FIXING those MISTAKES",
-   "card": "[Key word] «DEBUGGING» FINDING and FIXING those MISTAKES"
+   "scene": "[Key word] «DEBUGGING» finding and fixing those MISTAKES",
+   "card": "[Key word] «DEBUGGING» finding and fixing those MISTAKES"
   },
   "That's called subduction.": {
    "scene": "[Key word] «SUBDUCTION»  ‹That's called subduction›",
@@ -1334,19 +1334,19 @@
   },
   "Inside the cell is a jelly-like fluid called cytoplasm.": {
    "scene": "cell & cytoplasm=i:cell ‹Inside the cell is a jelly-like fluid called cytoplasm›",
-   "card": "[Key word] «CYTOPLASM» INSIDE the CELL is a JELLY-LIKE FLUID"
+   "card": "[Key word] «CYTOPLASM» INSIDE the CELL is a jelly-like fluid"
   },
   "That's an example of dramatic irony.": {
    "scene": "[Example] «DRAMATIC IRONY»  ‹That's an example of dramatic irony›",
    "card": "[Example] «DRAMATIC IRONY»  ‹That's an example of dramatic irony›"
   },
   "You also need to address a counterclaim.": {
-   "scene": "[To do] ADDRESS a COUNTERCLAIM",
-   "card": "[To do] ADDRESS a COUNTERCLAIM"
+   "scene": "[To do] Address a COUNTERCLAIM",
+   "card": "[To do] Address a COUNTERCLAIM"
   },
   "Always cite your sources using MLA format.": {
-   "scene": "[To do] Always CITE your SOURCES USING MLA FORMAT",
-   "card": "[To do] Always CITE your SOURCES USING MLA FORMAT"
+   "scene": "[To do] Always cite your SOURCES using MLA FORMAT",
+   "card": "[To do] Always cite your SOURCES using MLA FORMAT"
   },
   "Let's go over a few literary devices before we read act two.": {
    "scene": "[Topic] «LITERARY DEVICES»  ‹Let's go over a few literary devices before we read act two›",
@@ -1354,15 +1354,15 @@
   },
   "Your rough draft is due on Friday.": {
    "scene": "draft=i:notebook ‹Your rough draft is due on Friday›",
-   "card": "[Remember] Your ROUGH DRAFT is DUE on FRIDAY"
+   "card": "[Remember] Your ROUGH DRAFT is due on Friday"
   },
   "When inflation is high, your money buys less.": {
    "scene": "inflation=m:📈 + money=i:coins ‹When inflation is high, your money buys less›",
-   "card": "[Key idea] When INFLATION is HIGH, your MONEY BUYS LESS"
+   "card": "[Key idea] When INFLATION is high, your MONEY BUYS less"
   },
   "Alleles are different versions of the same gene.": {
    "scene": "alleles & gene=i:dna ‹Alleles are different versions of the same gene›",
-   "card": "[Key word] «ALLELES» DIFFERENT VERSIONS of the SAME GENE"
+   "card": "[Key word] «ALLELES» different VERSIONS of the same GENE"
   }
  },
  "spoken": {
@@ -1399,60 +1399,60 @@
    "live": "—"
   },
   "raise your hand if you know the answer": {
-   "lesson": "[To do] RAISE your HAND if you know the ANSWER",
-   "live": "[To do] RAISE your HAND if you know the ANSWER"
+   "lesson": "[To do] Raise your HAND if you know the answer",
+   "live": "[To do] Raise your HAND if you know the answer"
   },
   "so today we're going to learn about erosion": {
    "lesson": "[Today] «EROSION»  ‹Today we're going to learn about erosion›",
    "live": "[Today] «EROSION»  ‹Today we're going to learn about erosion›"
   },
   "erosion is when wind or water slowly wears away rock": {
-   "lesson": "[Key word] «EROSION» when WIND or WATER SLOWLY WEARS AWAY ROCK",
-   "live": "[Key word] «EROSION» when WIND or WATER SLOWLY WEARS AWAY ROCK"
+   "lesson": "[Key word] «EROSION» when WIND or WATER SLOWLY wears away rock",
+   "live": "[Key word] «EROSION» when WIND or WATER SLOWLY wears away rock"
   },
   "a noun is a person place or thing": {
-   "lesson": "[Key word] «NOUN» PERSON PLACE or thing",
-   "live": "[Key word] «NOUN» PERSON PLACE or thing"
+   "lesson": "[Key word] «NOUN» PERSON place or thing",
+   "live": "[Key word] «NOUN» PERSON place or thing"
   },
   "remember that every sentence needs a subject and a verb": {
-   "lesson": "[Remember] Every SENTENCE needs a SUBJECT and a VERB",
-   "live": "[Remember] Every SENTENCE needs a SUBJECT and a VERB"
+   "lesson": "[Remember] Every SENTENCE needs a subject and a VERB",
+   "live": "[Remember] Every SENTENCE needs a subject and a VERB"
   },
   "i want you to find three adjectives in the first paragraph": {
-   "lesson": "[To do] FIND THREE ADJECTIVES in the FIRST PARAGRAPH",
-   "live": "[To do] FIND THREE ADJECTIVES in the FIRST PARAGRAPH"
+   "lesson": "[To do] Find three ADJECTIVES in the first PARAGRAPH",
+   "live": "[To do] Find three ADJECTIVES in the first PARAGRAPH"
   },
   "you need to show your work on every problem": {
-   "lesson": "[To do] SHOW your work on every PROBLEM",
-   "live": "[To do] SHOW your work on every PROBLEM"
+   "lesson": "[To do] Show your work on every PROBLEM",
+   "live": "[To do] Show your work on every PROBLEM"
   },
   "why do you think the author chose that title": {
    "lesson": "[Question] Why do you think the AUTHOR CHOSE that TITLE?",
    "live": "[Question] Why do you think the AUTHOR CHOSE that TITLE?"
   },
   "this is really important so pay attention": {
-   "lesson": "[Remember] This is really IMPORTANT so PAY ATTENTION",
-   "live": "[Remember] This is really IMPORTANT so PAY ATTENTION"
+   "lesson": "[Remember] This is really important so pay ATTENTION",
+   "live": "[Remember] This is really important so pay ATTENTION"
   },
   "the reason this matters is that it affects everyone": {
-   "lesson": "[Key idea] The REASON this MATTERS is that it AFFECTS everyone",
-   "live": "[Key idea] The REASON this MATTERS is that it AFFECTS everyone"
+   "lesson": "[Key idea] The reason this matters is that it AFFECTS everyone",
+   "live": "[Key idea] The reason this matters is that it AFFECTS everyone"
   },
   "democracy means the people choose their leaders": {
-   "lesson": "[Key word] «DEMOCRACY» PEOPLE CHOOSE their LEADERS",
-   "live": "[Key word] «DEMOCRACY» PEOPLE CHOOSE their LEADERS"
+   "lesson": "[Key word] «DEMOCRACY» people choose their LEADERS",
+   "live": "[Key word] «DEMOCRACY» people choose their LEADERS"
   },
   "the opposite of that is a dictatorship": {
    "lesson": "[Key idea] The OPPOSITE of that is a DICTATORSHIP",
    "live": "[Key idea] The OPPOSITE of that is a DICTATORSHIP"
   },
   "first read the question carefully": {
-   "lesson": "[First] READ the QUESTION CAREFULLY",
-   "live": "[First] READ the QUESTION CAREFULLY"
+   "lesson": "[First] Read the QUESTION CAREFULLY",
+   "live": "[First] Read the QUESTION CAREFULLY"
   },
   "finally write your answer in a complete sentence": {
-   "lesson": "[Finally] WRITE your ANSWER in a COMPLETE SENTENCE",
-   "live": "[Finally] WRITE your ANSWER in a COMPLETE SENTENCE"
+   "lesson": "[Finally] Write your answer in a COMPLETE SENTENCE",
+   "live": "[Finally] Write your answer in a COMPLETE SENTENCE"
   },
   "our topic for this week is ecosystems": {
    "lesson": "[Topic] «ECOSYSTEMS»  ‹Our topic for this week is ecosystems›",
@@ -1467,8 +1467,8 @@
    "live": "[Remember] CORRELATION is not CAUSATION"
   },
   "don't forget to put your name on your paper": {
-   "lesson": "[Remember] Put your NAME on your PAPER",
-   "live": "[Remember] Put your NAME on your PAPER"
+   "lesson": "[Remember] Put your name on your PAPER",
+   "live": "[Remember] Put your name on your PAPER"
   },
   "think about what you already know": {
    "lesson": "[To do] THINK ABOUT WHAT YOU ALREADY KNOW",
@@ -1479,16 +1479,16 @@
    "live": "[Key idea] B is the Y-INTERCEPT"
   },
   "so the whole play is full of tension": {
-   "lesson": "[Key idea] The WHOLE PLAY is FULL of TENSION",
-   "live": "[Key idea] The WHOLE PLAY is FULL of TENSION"
+   "lesson": "[Key idea] The whole play is full of TENSION",
+   "live": "[Key idea] The whole play is full of TENSION"
   },
   "so what is its momentum": {
    "lesson": "[Question] What is its MOMENTUM?",
    "live": "[Question] What is its MOMENTUM?"
   },
   "but remember correlation does not prove causation": {
-   "lesson": "[Remember] CORRELATION does not PROVE CAUSATION",
-   "live": "[Remember] CORRELATION does not PROVE CAUSATION"
+   "lesson": "[Remember] CORRELATION does not prove CAUSATION",
+   "live": "[Remember] CORRELATION does not prove CAUSATION"
   }
  },
  "live": {

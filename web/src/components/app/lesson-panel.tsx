@@ -1,10 +1,11 @@
 // The Lesson panel, where a lesson is made before class: its script (typed, pasted or from a file), the teacher's own
 // pictures, and the storyboard Plato lays out from both, which the teacher looks over and can change sentence by
-// sentence. Then saving it. What happens is in app/store/ (visuals.ts, lessons.ts).
+// sentence (another picture, or a word card in their own words with their own bold words). Then saving it. What happens is
+// in app/store/ (visuals.ts, lessons.ts).
 import * as React from "react"
-import { FileUp, ImagePlus, TriangleAlert, X } from "lucide-react"
+import { FileUp, ImagePlus, Pencil, TriangleAlert, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { MAX_VISUALS, SCRIPT_TYPES, useApp, visualURL, type Choice, type StoryboardRow, type Visual } from "@/app/store"
+import { E, MAX_VISUALS, SCRIPT_TYPES, useApp, visualURL, type Choice, type StoryboardRow, type Visual } from "@/app/store"
 import { Panel } from "@/components/app/panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -119,26 +120,72 @@ function VisualsPart({ rows, crowded }: { rows: StoryboardRow[]; crowded: string
 }
 
 // ---------- the storyboard ----------
-const valueOf = (c: Choice | null) => (c == null ? "" : typeof c === "object" ? "v:" + c.image : c)
+const valueOf = (c: Choice | null) => (c == null ? "" : typeof c === "string" ? c : "card" in c ? "card" : "v:" + c.image)
 const choiceOf = (v: string): Choice | null => (v === "" ? null : v.startsWith("v:") ? { image: v.slice(2) } : (v as "auto" | "words"))
+
+/** A card in the teacher's own words: they write it, and tap the words to show in bold (those get the card's pictures). */
+function CardEditor({ row, onDone }: { row: StoryboardRow; onDone: () => void }) {
+  const a = useApp((s) => s.actions)
+  const [text, setText] = React.useState(row.card?.text ?? row.text)
+  const [bold, setBold] = React.useState<string[]>(row.card?.bold ?? [])
+  const words = text.split(/\s+/).filter(Boolean)
+  const toggle = (w: string) => { const k = E.normalize(w); if (k) setBold((b) => (b.includes(k) ? b.filter((x) => x !== k) : b.concat(k))) }
+  const save = () => {
+    const kept = bold.filter((k) => words.some((w) => E.normalize(w) === k))
+    a.chooseScene(row.n, words.length ? { card: { text: words.join(" "), bold: kept } } : null)
+    onDone()
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-md border p-2">
+      <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={140} aria-label={"Words for sentence " + row.n} className="h-8 text-sm"
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save() } if (e.key === "Escape") { e.stopPropagation(); onDone() } }} />
+      {words.length > 0 && (
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Tap a word to make it bold">
+          {words.map((w, i) => {
+            const on = bold.includes(E.normalize(w))
+            return (
+              <button key={i + w} type="button" onClick={() => toggle(w)} aria-pressed={on}
+                className={cn("rounded px-1.5 py-0.5 text-sm transition-colors hover:bg-muted", on ? "bg-muted font-bold text-foreground" : "text-muted-foreground")}>
+                {w}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">Tap a word to make it bold. Bold words get pictures, if Plato has one.</p>
+      <div className="flex gap-2">
+        <Button type="button" size="sm" onClick={save}>Use these words</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancel</Button>
+      </div>
+    </div>
+  )
+}
 
 function StoryRow({ row, items }: { row: StoryboardRow; items: { value: string; label: string }[] }) {
   const a = useApp((s) => s.actions)
+  const [editing, setEditing] = React.useState(false)
   return (
     <li className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b py-3 last:border-b-0 sm:grid-cols-[8rem_minmax(0,1fr)]">
-      <div className="overflow-hidden rounded-md bg-paper ring-1 ring-black/5">
+      <div className="self-start overflow-hidden rounded-md bg-paper ring-1 ring-black/5">
         {row.svg
           ? <div className="[&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: row.svg }} />
           : <div className="flex aspect-[16/10] items-center justify-center px-2 text-center text-xs text-muted-foreground">No picture</div>}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         <p className="text-sm leading-snug"><span className="tabular mr-1.5 text-muted-foreground">{row.n}</span>{row.text}</p>
-        <Select value={valueOf(row.choice)} onValueChange={(v) => a.chooseScene(row.n, choiceOf(v as string))} items={items}>
-          <SelectTrigger size="sm" className="w-full max-w-64" aria-label={"Picture for sentence " + row.n}><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {items.map((it) => <SelectItem key={it.value} value={it.value}>{it.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={valueOf(row.choice)} items={items}
+            onValueChange={(v) => (v === "card" ? setEditing(true) : a.chooseScene(row.n, choiceOf(v as string)))}>
+            <SelectTrigger size="sm" className="w-full max-w-56" aria-label={"Picture for sentence " + row.n}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {items.map((it) => <SelectItem key={it.value} value={it.value}>{it.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {row.card && !editing && (
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)}><Pencil />Edit words</Button>
+          )}
+        </div>
+        {editing && <CardEditor row={row} onDone={() => setEditing(false)} />}
       </div>
     </li>
   )
@@ -150,6 +197,7 @@ function StoryboardPart({ rows, unplaced }: { rows: StoryboardRow[]; unplaced: s
     { value: "", label: "Automatic" },
     { value: "auto", label: "Plato's picture" },
     { value: "words", label: "Just the words" },
+    { value: "card", label: "Your own words" },
     ...visuals.map((v, i) => ({ value: "v:" + v.id, label: "Yours: " + (v.name.split(",")[0].trim() || "picture " + (i + 1)) })),
   ], [visuals])
   const missing = visuals.filter((v) => unplaced.includes(v.id))

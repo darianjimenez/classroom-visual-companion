@@ -2,9 +2,10 @@
 import { emptyScene } from "./analyze.js"
 import { DIAGRAMS } from "./diagrams/registry.js"
 import { allItems, cap, conceptFor, normalize, trimPunct } from "./lookup.js"
+import { keyMarks, makeContext } from "./keywords.js"
 import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
 import { el, iconArt } from "./render.js"
-import { cueSet } from "./senses.js"
+import { contextual, cueSet, senseOf } from "./senses.js"
 import CARDS from "./words/word-cards.json" with { type: "json" }
 
 // ---------- word cards ----------
@@ -238,7 +239,7 @@ function keyPoint(text, opt){
   if (light && !prompt) return null;
   if (opt.live && !main && keyN < (kind === "idea" || (kind === "question" && !WC_WH[w[s]]) ? 2 : 1)) return null;
   if (!keyN) all.forEach(function(tk){ tk.k = true; });
-  return { kind: kind, tag: tag, main: main, words: words, first: all.length ? Math.min.apply(null, all.map(function(tk){ return tk.at; })) : 0, raw: raw, lead: lead, e: e };
+  return { kind: kind, tag: tag, main: main, words: words, first: all.length ? Math.min.apply(null, all.map(function(tk){ return tk.at; })) : 0, raw: raw, lead: lead, e: e, allKey: !keyN };
 }
 // The same sentence as plain text, with the openings and endings that only keep people listening taken off.
 function plainKeyPoint(kp){ return (kp.main || []).concat(kp.words).map(function(tk){ return tk.t; }).join(" "); }
@@ -249,12 +250,18 @@ function tidySentence(raw){
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 }
 
+/** opt.live: a phrase said in Just talk (asks for a little more before it makes a card). opt.lesson: what the lesson around
+ * the sentence says about its words (lessonContext), so the right ones are bold. opt.card: the teacher's own words for the
+ * card, { text, bold: [words to show in bold] }, written before class; the card keeps its label ("Remember", "Key word"). */
 function wordScene(text, opt){
+  opt = opt || {};
+  if (opt.card) return ownCard(text, opt.card);
   var kp = keyPoint(text, opt);
   if (!kp) return emptyScene();
   var sc = emptyScene(), say = plainKeyPoint(kp);
   sc.show = true;
   sc.words = kp;
+  keyMarks(kp, opt.lesson || null);
   kp.pics = cardPictures(kp);
   sc.verbAt = kp.first;
   sc.setting = "words";
@@ -265,6 +272,36 @@ function wordScene(text, opt){
   // a big word or two on the card leaves room under it for the whole sentence
   var full = tidySentence(kp.raw);
   sc.caption = kp.main && !kp.words.length && full.split(" ").length <= 16 && full.toLowerCase() !== say.toLowerCase() ? full : "";
+  return sc;
+}
+
+// A card with the teacher's own words: it appears as the sentence starts, and a word of it the sentence says (with its
+// picture, if it's bold) is marked when it's said. The teacher's bold words get the pictures.
+function ownCard(text, card){
+  var words = String(card.text || "").split(/\s+/).filter(Boolean);
+  if (!words.length) return emptyScene();
+  var kp = keyPoint(text) || { kind: "idea", tag: "", raw: String(text).split(/\s+/), first: 0, lead: 0, e: 0 };
+  var bold = {};
+  (card.bold || []).forEach(function(w){ bold[normalize(w)] = 1; });
+  kp.main = null;
+  kp.own = true;
+  kp.cardRaw = words;
+  var said = kp.raw.map(normalize), used = {};
+  kp.words = words.map(function(t, i){
+    var x = cw(t), nx = normalize(t), j = nx ? said.findIndex(function(w, k){ return w === nx && !used[k]; }) : -1;
+    if (j >= 0) used[j] = 1;
+    return { t: t, k: !!x && !WC_STOP[x], b: !!nx && !!bold[nx], at: j >= 0 ? Math.max(j, kp.first) : kp.first, ci: i };
+  });
+  kp.pics = cardPictures(kp);
+  var sc = emptyScene(), say = words.join(" ");
+  sc.show = true;
+  sc.words = kp;
+  sc.verbAt = kp.first;
+  sc.setting = "words";
+  var K = WC_KINDS[kp.kind];
+  kp.label = kp.kind === "topic" && kp.tag === "Today" ? "Today" : kp.tag && (kp.kind === "idea" || kp.kind === "todo") ? kp.tag : K.label;
+  kp.say = (kp.label ? kp.label + ": " : "") + say;
+  kp.sig = "w:" + say.toLowerCase().replace(/[^a-z0-9 ]/g, "");
   return sc;
 }
 
@@ -288,11 +325,11 @@ function sceneWords(sc){
 function wcLine(tokens){
   var out = "", cur = null, buf = [];
   function flush(){ if (buf.length) out += (out ? " " : "") + '<tspan font-weight="' + (cur ? 700 : 500) + '" fill="' + (cur ? INK : "#776C5F") + '">' + esc(buf.join(" ")) + '</tspan>'; buf = []; }
-  tokens.forEach(function(tk){ if (tk.k !== cur) flush(); cur = tk.k; buf.push(tk.t); });
+  tokens.forEach(function(tk){ var b = !!tk.b; if (b !== cur) flush(); cur = b; buf.push(tk.t); });
   flush();
   return out;
 }
-function wcWidth(tokens, size){ return tokens.reduce(function(sum, tk){ return sum + tk.t.length * size * (tk.k ? 0.62 : 0.56) + size * 0.28; }, -size * 0.28); }
+function wcWidth(tokens, size){ return tokens.reduce(function(sum, tk){ return sum + tk.t.length * size * (tk.b ? 0.62 : 0.56) + size * 0.28; }, -size * 0.28); }
 function wcWrap(tokens, size, maxW){
   var lines = [], cur = [];
   tokens.forEach(function(tk){
@@ -321,13 +358,19 @@ function wcGlyph(kind, color){
     default: return g + '<path d="M32 23.2 A5.3 5.3 0 0 1 35 32.9 V34.2 H29 V32.9 A5.3 5.3 0 0 1 32 23.2 Z" fill="' + wht + '"/>' + rct(29.6, 35.3, 4.8, 1.8, wht, 0.9, 0);
   }
 }
-// Pictures for the key words of a card, so a card of words still shows something: up to three, each a different picture.
-// Loose matches count here ("every day" -> calendar): the words beside them say what is meant.
+// Pictures for the key words of a card (the bold ones), so a card of words still shows something: up to three, each a
+// different picture. Loose matches count here ("every day" -> calendar): the words beside them say what is meant. Only the
+// key words get one, so "pay attention" shows no coins and "the whole play" no pizza.
 function cardPictures(kp){
-  var pics = [], seen = {};
+  // a card of the teacher's own words is read in those words (ci), not the sentence's
+  var raw = kp.cardRaw || kp.raw, pics = [], seen = {}, norm = raw.map(normalize);
   (kp.main || []).concat(kp.words).forEach(function(tk){
-    if (!tk.k || pics.length >= 3) return;
-    var c = conceptFor(normalize(tk.t), null, true, true);
+    if (!tk.b || pics.length >= 3) return;
+    var w = normalize(tk.t), c = conceptFor(w, null, true, true), i = tk.ci != null ? tk.ci : tk.at;
+    // a word with more than one meaning is read the way scenes read it: "the capital" of a country isn't capital letters
+    var cx = contextual(w, i, raw, norm);
+    if (cx === undefined) cx = senseOf(w, i, norm, norm);
+    if (cx !== undefined) c = cx;
     if (!c || seen[c.key]) return;
     seen[c.key] = 1;
     pics.push({ icon: c.icon, emoji: c.emoji, sym: c.sym, key: c.key, label: tk.t, at: tk.at });
@@ -368,4 +411,16 @@ function drawWords(sc){
   var lh = size * 1.28, y0 = top + (bottom - top - lines.length * lh) / 2 + size * 0.95;
   return out + wcText(lines, size, y0, lh);
 }
-export { drawWords, keyPoint, sceneWords, tidySentence, wordScene };
+/** What a whole lesson (or the talk so far) says about its words, for wordScene's opt.lesson: the terms its cards define or
+ * name as the topic, the words of its title, and how often each word comes up. */
+var KP_CACHE = new Map();
+function lessonContext(sentences, title){
+  var terms = [];
+  sentences.forEach(function(s){
+    var kp = KP_CACHE.get(s);
+    if (kp === undefined){ kp = keyPoint(s); if (KP_CACHE.size > 2000) KP_CACHE.clear(); KP_CACHE.set(s, kp); }
+    if (kp && kp.main && /^(means|example|topic|important)$/.test(kp.kind)) terms.push(kp.main.map(function(tk){ return tk.t; }).join(" "));
+  });
+  return makeContext(sentences, terms, title);
+}
+export { drawWords, keyPoint, lessonContext, sceneWords, tidySentence, wordScene };

@@ -683,18 +683,18 @@
     5,
     true,
     "words: Key idea: Nonmetals tend to gain electrons and form negative ions",
-    "163b4254f06f"
+    "cbb50aadbbeb"
    ],
    [
     7,
     7,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "c55cd83d546e"
+    "433532578eec"
    ]
   ],
   "dots": "ds ds ds ds ds ds d ds",
-  "ticker": "form* negative* ions.* Great job, that's exactly right. A hypothesis* is an educated* guess* about what will happen.*",
+  "ticker": "form* negative* ions. Great job, that's exactly right. A hypothesis* is an educated guess* about what will happen.",
   "live": {
    "msg": "",
    "miss": false
@@ -771,18 +771,18 @@
     5,
     true,
     "words: Key idea: Nonmetals tend to gain electrons and form negative ions",
-    "163b4254f06f"
+    "cbb50aadbbeb"
    ],
    [
     7,
     7,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "c55cd83d546e"
+    "433532578eec"
    ]
   ],
   "dots": "ds ds ds ds ds ds d ds",
-  "ticker": "form* negative* ions.* Great job, that's exactly right. A hypothesis* is an educated* guess* about what will happen.*",
+  "ticker": "form* negative* ions. Great job, that's exactly right. A hypothesis* is an educated guess* about what will happen.",
   "live": {
    "msg": "",
    "miss": false
@@ -900,7 +900,7 @@
    ]
   ],
   "dots": "d d d d d d d d",
-  "ticker": "is an educated* guess* about what will happen.* The heart has four* chambers:* two atria and two ventricles.",
+  "ticker": "is an educated guess* about what will happen. The heart has four* chambers:* two atria and two ventricles.",
   "live": {
    "msg": "“The heart has four chambers: two atria and two ventricles.”",
    "miss": false
@@ -945,11 +945,11 @@
     -1,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "c55cd83d546e"
+    "433532578eec"
    ]
   ],
   "dots": "d d d d d d d d",
-  "ticker": "is an educated* guess* about what will happen.* The heart has four* chambers:* two atria and two ventricles.",
+  "ticker": "is an educated guess* about what will happen. The heart has four* chambers:* two atria and two ventricles.",
   "live": {
    "msg": "“The heart has four chambers: two atria and two ventricles.”",
    "miss": false
@@ -994,7 +994,7 @@
     -1,
     true,
     "words: Key word: Hypothesis educated guess about what will happen",
-    "c55cd83d546e"
+    "433532578eec"
    ],
    [
     3,
