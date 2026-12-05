@@ -19,6 +19,7 @@ var WC_STOP = cueSet(CARDS.stop);
 var WC_LIGHT = cueSet(CARDS.light);
 // said at the start of a sentence just to keep talking; dropped from the card
 var WC_LEAD = cueSet(CARDS.lead);
+var CARD_SIGNPOST = new RegExp("^(" + CARDS.signposts.join("|") + ")$");
 // dropped at the start only when a comma follows ("Everyone, look up here"), since "Everyone makes mistakes" means it
 var WC_LEAD_COMMA = cueSet(CARDS.leadComma);
 var WC_STEP = CARDS.step;
@@ -62,7 +63,7 @@ function keyPoint(text, opt){
     if (!x){ s++; continue; }
     if (WC_LEAD[x] && !(x === "well" && /'/.test(raw[s]))){ s++; continue; }
     if (WC_LEAD_COMMA[x] && (comma(s) || WC_LEAD[w[s + 1]] || w[s + 1] === "today" || w[s + 1] === "we're" || w[s + 1] === "let's")){ s++; continue; }
-    if (at(s, ["all", "right"]) || ((at(s, ["you", "know"]) || at(s, ["i", "mean"]) || at(s, ["you", "guys"])) && comma(s + 1))){ s += 2; continue; }
+    if (at(s, ["all", "right"]) || at(s, ["quick", "review"]) || at(s, ["quick", "check"]) || ((at(s, ["you", "know"]) || at(s, ["i", "mean"]) || at(s, ["you", "guys"])) && comma(s + 1))){ s += 2; continue; }
     if (s0 < 0 && (WC_STEP[x] || x === "today" || x === "after" || x === "to")) s0 = s;
     if (!tag && WC_STEP[x] && !(x === "second" && !comma(s)) && !(x === "next" && (w[s + 1] === "week" || w[s + 1] === "time" || w[s + 1] === "year"))){ tag = WC_STEP[x]; s++; continue; }
     if (!tag && (at(s, ["after", "that"]) || at(s, ["to", "start"]) || at(s, ["to", "begin"]))){ tag = w[s] === "after" ? "Next" : "First"; s += 2; continue; }
@@ -73,6 +74,8 @@ function keyPoint(text, opt){
   // 2. the endings that only keep the class with you
   while (e - 1 > s && (WC_TAIL[w[e - 1]] || ((WC_TAIL_COMMA[w[e - 1]] || w[e - 1] === "right") && comma(e - 2)) || (w[e - 1] === "now" && e - s > 4))) e--;
   if (e - 2 > s && ((at(e - 2, ["you", "know"]) && comma(e - 3)) || at(e - 2, ["for", "me"]) || at(e - 2, ["real", "quick"]))) e -= 2;
+  // "…way more than what you bought so": a joining word left at the end
+  while (e - 1 > s && /^(so|and|but|or|then|because)$/.test(w[e - 1])) e--;
   if (e - s < 1) return null;
   // 3. what kind of thing was said
   var x0 = w[s], x1 = w[s + 1] || "";
@@ -138,11 +141,16 @@ function keyPoint(text, opt){
   var mean = null;
   if (kind === "idea"){
     for (var cc = s; cc < e - 1 && !term; cc++){
-      var ex = w[cc] === "of" && /^(example|examples)$/.test(w[cc - 1] || "");
+      // "That's an example of dramatic irony": "one example of personification" in a list of things to find is not one
+      var ex = w[cc] === "of" && /^(example|examples)$/.test(w[cc - 1] || "") && /^(is|are|was|that's|it's|this's|that|this|it)$/.test(w[cc - 3] || w[cc - 2] || "");
       if (!(w[cc] === "called" || (w[cc] === "as" && w[cc - 1] === "known") || ex)) continue;
       var ta = cc + 1;
       while (ta < e && WC_DET[w[ta]]) ta++;
       if (e - ta < 1 || e - ta > 4 || !termOk(ta, e)) continue;
+      // "robots called rovers to explore Mars": the name is "rovers", and the sentence goes on, so it isn't naming a term
+      var goesOn = false;
+      for (var tq0 = ta + 1; tq0 < e; tq0++) if (/^(to|that|which|who|because|for|in|on|at|from|with|and|but|so|when|if)$/.test(w[tq0])) goesOn = true;
+      if (goesOn) continue;
       var mb = cc - (w[cc] === "as" || ex ? 1 : 0);
       while (mb > s && /^(is|are|was|were|also|which|that|this|it|it's|that's|a|an|the|sometimes|often|usually|now|known|called|example|examples|one|just)$/.test(w[mb - 1])) mb--;
       term = { a: ta, b: e };
@@ -237,6 +245,10 @@ function keyPoint(text, opt){
   // …but a thinking prompt made of small words still counts in a lesson: "How do you know?", "Think about what you already know"
   var prompt = !opt.live && all.length >= 4 && (kind === "todo" || (kind === "question" && WC_WH[w[s]])) && !all.some(function(tk){ return WC_LIGHT[cw(tk.t)]; });
   if (light && !prompt) return null;
+  // signposts and praise that only keep the class with you: "here's the key idea", "quick check", "let's review", "I heard
+  // lots of great answers"
+  var said = raw.slice(lead, e).join(" ").toLowerCase().replace(/[^a-z' ]/g, "").trim();
+  if (CARD_SIGNPOST.test(said)) return null;
   if (opt.live && !main && keyN < (kind === "idea" || (kind === "question" && !WC_WH[w[s]]) ? 2 : 1)) return null;
   if (!keyN) all.forEach(function(tk){ tk.k = true; });
   return { kind: kind, tag: tag, main: main, words: words, first: all.length ? Math.min.apply(null, all.map(function(tk){ return tk.at; })) : 0, raw: raw, lead: lead, e: e, allKey: !keyN };

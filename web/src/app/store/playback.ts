@@ -111,7 +111,7 @@ export function start() {
 }
 export function restart() {
   if (get().talk) {
-    clearBoard(); rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [] }; set({ ticker: [] }); talkHeading()
+    clearBoard(); rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [], diagram: null }; set({ ticker: [] }); talkHeading()
     setLive(get().listening ? "Listening… start talking." : "Cleared. Talk or type to begin again.")
     return
   }

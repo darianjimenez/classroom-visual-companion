@@ -367,8 +367,8 @@
   },
   "french-revolution 3": {
    "tuned": null,
-   "rule": "war=i:swords fought→ soldiers=i:group + ideas=i:bulb ‹It became a war fought not just with soldiers, but with new ideas›",
-   "svg": "ff1138a034d9"
+   "rule": "war=i:swords fought→ soldiers=i:group + ideas=i:bulb ‹It became a war fought not just with soldiers, but with new ideas about democracy and trade›",
+   "svg": "35db6227b3b3"
   },
   "industrial 1": {
    "tuned": "industry=i:factory changed→ workers=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
@@ -432,8 +432,8 @@
   },
   "explorers 3": {
    "tuned": null,
-   "rule": "gold & spices=i:coins + countries=i:globe ‹They traded gold and spices with other countries›",
-   "svg": "ba3066130618"
+   "rule": "gold=i:coins + spices=m:🌶️ + countries=i:globe ‹They traded gold and spices with other countries›",
+   "svg": "6a199089ffe8"
   },
   "explorers 4": {
    "tuned": null,
@@ -577,8 +577,8 @@
   },
   "immune 3": {
    "tuned": "vaccine=i:pill trains→ immune system=i:shield ‹A vaccine trains the immune system to recognize the virus early›",
-   "rule": "vaccine=i:pill + immune=i:shield + virus=i:virus ‹A vaccine trains the immune system to recognize the virus early›",
-   "svg": "a211093fa676"
+   "rule": "vaccine=m:💉 + immune=i:shield + virus=i:virus ‹A vaccine trains the immune system to recognize the virus early›",
+   "svg": "d65b74734969"
   },
   "immune 4": {
    "tuned": "protection=i:shield keeps healthy→ you=i:person ‹That shield of protection keeps you healthy›",
@@ -684,8 +684,8 @@
   },
   "HS photosynthesis 7": {
    "text": "Fermentation is a type of anaerobic respiration that produces lactic acid in your muscles.",
-   "scene": "acid=i:testtube + muscles=i:muscle ‹Fermentation is a type of anaerobic respiration that produces lactic acid in your muscles›",
-   "svg": "696085776a8f"
+   "scene": "[Key word] «FERMENTATION» type of anaerobic RESPIRATION that produces lactic acid in your MUSCLES",
+   "svg": "d0c7349e55da"
   },
   "HS photosynthesis 8": {
    "text": "That's why your legs burn when you sprint.",
@@ -709,8 +709,8 @@
   },
   "HS DNA 4": {
    "text": "During transcription, the DNA code is copied into messenger RNA.",
-   "scene": "DNA=i:dna + code=i:computer ‹During transcription, the DNA code is copied into messenger RNA›",
-   "svg": "8b9463d11271"
+   "scene": "DNA=i:dna ‹During transcription, the DNA code is copied into messenger RNA›",
+   "svg": "22558a93afe2"
   },
   "HS DNA 5": {
    "text": "A gene is a section of DNA that codes for a specific protein.",
@@ -769,13 +769,13 @@
   },
   "HS atoms 8": {
    "text": "Count the atoms of each element on both sides of the arrow.",
-   "scene": "count=i:numbers + atoms & element=i:atom + arrow=i:bowarrow ‹Count the atoms of each element on both sides of the arrow›",
-   "svg": "f350627275fe"
+   "scene": "count=i:numbers + atoms & element=i:atom + arrow=m:➡️ ‹Count the atoms of each element on both sides of the arrow›",
+   "svg": "a7efc1f302b3"
   },
   "HS atoms 9": {
    "text": "A catalyst speeds up a reaction without being used up.",
-   "scene": "speeds=i:speedometer + reaction=i:flask ‹A catalyst speeds up a reaction without being used up›",
-   "svg": "b4d4b4d7506b"
+   "scene": "reaction=i:flask ‹A catalyst speeds up a reaction without being used up›",
+   "svg": "7b2324927448"
   },
   "HS physics 1": {
    "text": "Newton's first law says an object at rest stays at rest unless a net force acts on it.",
@@ -944,8 +944,8 @@
   },
   "US history 7": {
    "text": "The March on Washington brought more than two hundred thousand people to the capital.",
-   "scene": "[Key idea] The MARCH on WASHINGTON brought more than two hundred thousand people to the CAPITAL",
-   "svg": "9a619c378d2d"
+   "scene": "[Key idea] The MARCH ON WASHINGTON brought more than two hundred thousand people to the CAPITAL",
+   "svg": "24fdf9b6aec5"
   },
   "US history 8": {
    "text": "Texas joined the United States in eighteen forty five.",
@@ -979,13 +979,13 @@
   },
   "World history 6": {
    "text": "The Hanging Gardens of Babylon may never have existed.",
-   "scene": "[Key idea] The HANGING GARDENS of BABYLON may never have existed",
-   "svg": "0ebbc3303751"
+   "scene": "[Key idea] The HANGING GARDENS OF BABYLON may never have existed",
+   "svg": "7c01156b3617"
   },
   "World history 7": {
    "text": "Traders carried silk and spices along the Silk Road.",
-   "scene": "spices=i:coins ‹Traders carried silk and spices along the Silk Road›",
-   "svg": "ceb28c04d90a"
+   "scene": "spices=m:🌶️ ‹Traders carried silk and spices along the Silk Road›",
+   "svg": "c28adf3d187a"
   },
   "World history 8": {
    "text": "Japan, China and South Korea are in East Asia.",
@@ -1059,8 +1059,8 @@
   },
   "CS and health 1": {
    "text": "A loop repeats a block of code until a condition is met.",
-   "scene": "code=i:computer ‹The code cycle›",
-   "svg": "55ca73c3ede3"
+   "scene": "code=i:computer ‹A loop repeats a block of code until a condition is met›",
+   "svg": "a0478eb6a905"
   },
   "CS and health 2": {
    "text": "Open your laptops and log in to the coding website.",
@@ -1229,7 +1229,7 @@
    "card": "[Today] «THEME»  ‹Today we're going to talk about theme›"
   },
   "The theme is the message or lesson the author wants you to learn.": {
-   "scene": "message=i:envelope + author=i:quill ‹The theme is the message or lesson the author wants you to learn›",
+   "scene": "[Key word] «THEME» MESSAGE or lesson the AUTHOR wants you to learn",
    "card": "[Key word] «THEME» MESSAGE or lesson the AUTHOR wants you to learn"
   },
   "It's different from the main idea, which is what the story is mostly about.": {
@@ -1518,7 +1518,7 @@
   ],
   "dramatic irony is when the audience knows something the characters don't / a soliloquy is a speech where a character speaks their thoughts aloud alone on stage": [
    "dramatic irony is when the audience knows something the characters don't | [Key word] «DRAMATIC IRONY» when the AUDIENCE knows something the CHARACTERS don't",
-   "a soliloquy is a speech where a character speaks their thoughts aloud alone on stage | speech=i:speech + character=i:person ‹A soliloquy is a speech where a character speaks their thoughts aloud alone on stage›"
+   "a soliloquy is a speech where a character speaks their thoughts aloud alone on stage | [Key word] «SOLILOQUY» SPEECH where a CHARACTER SPEAKS their thoughts aloud alone on stage"
   ]
  },
  "drawings": {
@@ -2011,7 +2011,7 @@
    "emoji": 981,
    "symbols": 1478,
    "diagrams": 97,
-   "words": 4362
+   "words": 4366
   }
  }
 }

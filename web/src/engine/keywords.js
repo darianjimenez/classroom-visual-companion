@@ -3,6 +3,7 @@
 // themselves" is about governing themselves, not about time or people. The lesson around the sentence helps decide: a word it
 // defines, puts in its title or keeps coming back to is likely key; an everyday word ("believe", "time", "pay") rarely is.
 import { conceptFor, looseWord, normalize } from "./lookup.js"
+import { isVerb } from "./speech.js"
 import EVERYDAY from "./words/everyday.json" with { type: "json" }
 
 var COMMON = {};
@@ -70,6 +71,35 @@ function score(tk, kp, lesson){
   return s;
 }
 
+/** three to six things named one after the other, with no verb: "Militarism, alliances, imperialism and nationalism" */
+function isList(words){
+  var k = words.filter(function(tk){ return tk.k; });
+  return k.length >= 3 && k.length <= 6 && words.length <= k.length + 3 && !words.some(function(tk){ return isVerb(normalize(tk.t)); }) &&
+    words.every(function(tk){ return tk.k || /^(and|or|the|a|an)$/i.test(normalize(tk.t)); });
+}
+
+/** Names of more than one word in a sentence, by word number: capitalised words side by side, with "of", "on", "the" or
+ * "and" between them ("Declaration of Independence"). The first word of a sentence counts only if the next is a name too.
+ * Returns { word number: run number }. */
+function nameRuns(raw){
+  var out = {}, run = 0;
+  function cap(k){ var t = String(raw[k] || "").replace(/^[^A-Za-z]+/, ""); return /^[A-Z][a-z]/.test(t) && !/^I('|$)/.test(t); }
+  // a capital that only starts the sentence: "The March on Washington", "In Babylon"
+  function opener(k){ return k === 0 && /^(the|a|an|in|on|at|this|that|these|those|it|we|they|he|she|his|her|our|my|your|their|its|there|then|when|after|before|if|so|but|and|or|for|from|with|of|during|by)$/i.test(String(raw[k]).replace(/[^A-Za-z]/g, "")); }
+  for (var k = 0; k < raw.length; k++){
+    if (!cap(k) || opener(k)) continue;
+    var j = k, caps = [k];
+    while (j + 1 < raw.length){
+      if (cap(j + 1)){ j++; caps.push(j); continue; }
+      if (/^(of|on|the|and)$/i.test(raw[j + 1]) && cap(j + 2)){ j += 2; caps.push(j - 1, j); continue; }
+      break;
+    }
+    if (caps.filter(cap).length >= 2){ run++; for (var q = k; q <= j; q++) out[q] = run; }
+    k = j;
+  }
+  return out;
+}
+
 /** Marks a card's key words (tk.b), in place: its big word, if it has one, and then up to two words of the rest (three on a
  * long card), each everywhere it appears ("NEGATIVE times NEGATIVE"). The best word always counts; others only if they look
  * key in their own right. A word next to one of them that also scores well joins it, so a phrase ("positive ions") stays
@@ -77,10 +107,14 @@ function score(tk, kp, lesson){
 function keyMarks(kp, lesson){
   (kp.main || []).forEach(function(tk){ tk.b = true; });
   var words = kp.words, cand = words.filter(function(tk){ return tk.k; });
-  // a card with no word of its own ("How do you know?") keeps them all, as before
-  if (kp.allKey || cand.length <= 1){ words.forEach(function(tk){ tk.b = !!tk.k; }); return; }
+  // a card with no word of its own ("How do you know?") keeps them all, as before; so does a list of terms with no verb
+  // ("Militarism, alliances, imperialism and nationalism")
+  if (kp.allKey || cand.length <= 1 || isList(words)){ words.forEach(function(tk){ tk.b = !!tk.k; }); return; }
   var budget = kp.main ? 2 : words.length >= 9 ? 3 : 2;
-  var scored = cand.map(function(tk){ return { tk: tk, s: score(tk, kp, lesson), st: stem(normalize(tk.t)) }; });
+  // a name of more than one word ("Rosa Parks", "the Great Depression", "March on Washington") is one key word: likely key,
+  // and bold as a whole
+  var unit = nameRuns(kp.raw);
+  var scored = cand.map(function(tk){ return { tk: tk, s: score(tk, kp, lesson) + (unit[tk.at] != null ? 2 : 0), st: unit[tk.at] != null ? "name" + unit[tk.at] : stem(normalize(tk.t)) }; });
   var best = {};
   scored.forEach(function(x){ if (!(x.st in best) || x.s > best[x.st].s) best[x.st] = x; });
   var ranked = Object.keys(best).map(function(st){ return best[st]; }).sort(function(a, b){ return b.s - a.s || a.tk.at - b.tk.at; });
@@ -90,6 +124,7 @@ function keyMarks(kp, lesson){
     chosen[x.st] = 1; picked++;
   });
   scored.forEach(function(x){ if (chosen[x.st]) x.tk.b = true; });
+  words.forEach(function(tk){ if (unit[tk.at] != null && chosen["name" + unit[tk.at]]) tk.b = true; });
   // keep a phrase whole: the word right after a marked one joins it, if it isn't an everyday word ("positive ions",
   // "MLA format")
   for (var i = 1; i < scored.length && picked < budget + 1; i++){
@@ -98,4 +133,4 @@ function keyMarks(kp, lesson){
     x.tk.b = true; picked++;
   }
 }
-export { everyday, keyMarks, makeContext, stem as keyStem };
+export { everyday, keyMarks, makeContext, nameRuns, stem as keyStem };

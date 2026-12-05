@@ -11,7 +11,8 @@ import { arrowHead, el, textLabel } from "../render.js"
 var DIAGRAMS = {}, DIAGRAM_ORDER = [];
 function tok(w){ return String(w).toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function phraseToks(s){ return String(s).trim().split(/\s+/).map(tok).filter(Boolean); }
-function sameTok(a, b){ return !!a && (a === b || a === b + "s" || b === a + "s" || a === b + "es" || b === a + "es"); }
+// singular or plural ("tens place", "ten place"), except "one place" ("from one place to another") isn't the ones place
+function sameTok(a, b){ return !!a && (a === b || (a === b + "s" || b === a + "s" || a === b + "es" || b === a + "es") && a !== "one"); }
 function findPhrase(toks, ph){
   for (var i = 0; i + ph.length <= toks.length; i++){
     for (var j = 0; j < ph.length && sameTok(toks[i + j], ph[j]); j++);

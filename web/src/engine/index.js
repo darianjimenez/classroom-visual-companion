@@ -13,9 +13,19 @@ import { photoKeys, photoScene, photoWords } from "./photos.js"
 import { buildPlanPrompt } from "./prompt.js"
 import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
-import { dangling } from "./senses.js"
+import { dangling as stopsMidIdea } from "./senses.js"
+import { continues, leadsIn, talkSubject } from "./speech.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
 import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
+
+/** a phrase of live talk that stops mid-idea ("we're learning about American", "high up in the sky", "when the clouds get
+ * full"): it waits for the next phrase and is drawn with it */
+function dangling(text){
+  if (stopsMidIdea(text)) return true;
+  // "people stopped buying things | when people stopped buying": its last idea waits for the rest
+  var parts = splitSpoken(text);
+  return leadsIn(parts.length ? parts[parts.length - 1] : text);
+}
 
 // ---------- what a scene shows, and when ----------
 /** the word that brings the scene in: nothing shows before it's said */
@@ -68,7 +78,7 @@ export const SceneEngine = {
   // reading sentences
   analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
   renderScene: renderScene,
-  splitSpoken: splitSpoken, dangling: dangling, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  splitSpoken: splitSpoken, dangling: dangling, continues: continues, talkSubject: talkSubject, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when
   firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,

@@ -46,8 +46,12 @@ function queueScene(sc: Scene) {
   if (!get().talk) set({ heading: { tag: "Live", color: "var(--live)", title: "Listening…" } })
   const q = rt.liveQueue
   q.push(sc); queuedAt.set(sc, Date.now())
-  // too many waiting: the oldest goes straight into the storyboard, so nothing said is lost and the screen stays current
-  while (q.length > 3) fileFrame(q.shift()!)
+  // too many waiting: one goes straight into the storyboard, so nothing said is lost and the screen stays current. The one
+  // that shows nothing new (its pictures and key words have all been up) goes first, otherwise the oldest.
+  while (q.length > 3) {
+    const k = q.findIndex((x) => E.sceneWords(x).every((w) => rt.shownWords[w]))
+    fileFrame(q.splice(k >= 0 && k < q.length - 1 ? k : 0, 1)[0])
+  }
   if (get().talk) talkHeading()
   pumpLive()
 }
@@ -78,6 +82,9 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   holdHalf()
   // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
+  // the next sentence starts as a continuation of this one ("…textiles" + "which means cloth"): wait for it
+  if (rt.pending && ws.length >= 2 && E.continues(ws.join(" "))) holdHalf(true)
+  finishHalf(key, ws.slice(0, -1))
   if (ws.length < 4) return
   const text = ws.slice(0, -1).join(" ")
   // an earlier sentence is still on its way (being written, or waiting to be drawn): its pictures go up first, so the board
@@ -97,7 +104,7 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   queueScene(sc)
 }
 /** listening stopped or restarted: a sentence that was being said won't be finished, so its picture stays as it is */
-export function forgetEarly() { rt.early = {}; rt.heard = {}; showHearing() }
+export function forgetEarly() { rt.early = {}; rt.heard = {}; rt.used = {}; showHearing() }
 
 // ---------- second thoughts about the last few pictures ----------
 // found: what the engine first made of it, which may not be what went up ("the pyramids were built…" right after a pyramid
@@ -114,7 +121,7 @@ function reviseRecent(words: string[]) {
   for (const r of rt.liveRecent) {
     r.after = r.after.concat(words).slice(0, 40)
     const now = Date.now(), doubt = r.text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
-    const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, recent: r.recent, next: r.after, doubt })
+    const sc = E.analyze(r.text, get().extra, { words: r.words, subject: r.subject, recent: r.recent, diagram: r.diagram, next: r.after, doubt })
     // only a better picture: never one taken away, or turned into words, and only when the reading changed
     if (!sc.show || sc.words || sceneSig(sc) === r.found) continue
     swapScene(r.sc, sc, true)
@@ -136,10 +143,12 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
   if (!sc.show) return "none"
-  if (sc.subjects && sc.subjects.length) rt.talkCtx.subject = sc.subjects[0]
+  const subject = E.talkSubject(sc, text)
+  if (subject !== undefined) rt.talkCtx.subject = subject
+  if (sc.diagram) rt.talkCtx.diagram = sc
   if (!sc.words) rt.talkCtx.recent = rt.talkCtx.recent.concat(sc).slice(-4)
-  if (early.length && !sc.words) {
-    // even with the same pictures, the caption is the whole sentence now
+  // even with the same pictures, the caption is the whole sentence now
+  if (early.length && sceneSig(early[0]) === sceneSig(sc)) {
     swapScene(early.shift()!, sc)
     remember(text, before, next, found, sc)
     return "shown"
@@ -147,8 +156,17 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   const q = rt.liveQueue
   if (shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) {
     const w = sc.words ? null : wordsInstead(text, true)
-    if (!w || (q.length && sceneSig(q[q.length - 1]) === sceneSig(w))) return "same"
+    // the same idea again ("an array is objects in rows and columns" with the array up): the picture guessed while it was
+    // being said goes, and nothing new goes up
+    if (!w || (q.length && sceneSig(q[q.length - 1]) === sceneSig(w))) { if (early.length) dropEarly(early.shift()!); return "same" }
     sc = w
+  }
+  if (early.length) {
+    // a sentence that turned out to be something else, or words, takes its early picture's place, so the board keeps the
+    // order things were said in
+    swapScene(early.shift()!, sc)
+    remember(text, before, next, found, sc)
+    return sc.words ? "words" : "shown"
   }
   queueScene(sc)
   remember(text, before, next, found, sc)
@@ -183,25 +201,59 @@ const LOOKAHEAD_MS = 1200
 // only sends the second half once it too has ended, often 2 to 5 seconds later. While the teacher is still talking it keeps
 // waiting, up to a limit, so a half sentence is never drawn on its own just because the other half was long.
 const HALF_MS = 3000, HALF_MAX_MS = 10000
-function holdHalf() {
-  if (!rt.pending || !E.dangling(rt.pending)) return
+function holdHalf(more?: boolean) {
+  if (!rt.pending || !(more || E.dangling(rt.pending))) return
   const left = rt.pendingAt + HALF_MAX_MS - Date.now()
   if (left <= 0) return
   clearTimeout(rt.pendingTimer)
   rt.pendingTimer = setTimeout(flushPending, Math.min(HALF_MS, left))
 }
+// A half sentence's other half can be long ("the elephant eats a" … "banana, noun, noun and verb, can you find them…", ten
+// seconds without a pause). As soon as the words heard so far finish its idea, it is drawn, and those words are left out
+// when their sentence's final version arrives.
+function finishHalf(key: number, ws: string[]) {
+  if (!rt.pending || !E.dangling(rt.pending) || ws.length < 3 || rt.used[key]) return
+  const parts = E.splitSpoken(rt.pending + " " + ws.join(" "))
+  if (parts.length < 2) return
+  const took = parts[0].split(/\s+/).length - rt.pending.split(/\s+/).length
+  if (took <= 0) return
+  clearTimeout(rt.pendingTimer)
+  const t = parts[0], early = rt.pendingEarly
+  rt.pending = ""; rt.pendingEarly = []
+  rt.used[key] = ws.slice(0, took)
+  drawPhrase(t, parts.slice(1).join(" "), early)
+  showHearing()
+}
+/** a sentence's final version, without the words already drawn with the half sentence before it */
+function unused(key: number | undefined, text: string) {
+  const used = key != null ? rt.used[key] : null
+  if (key != null) delete rt.used[key]
+  if (!used) return text
+  const ws = text.split(/\s+/), same = used.every((w, k) => E.normalize(w) === E.normalize(ws[k] || ""))
+  return same ? ws.slice(used.length).join(" ") : text
+}
 export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   const mine = key != null && rt.early[key] ? rt.early[key].sc : null
   if (key != null) delete rt.early[key]
-  let text = String(raw).trim(), early = mine ? [mine] : []
+  let text = unused(key, String(raw).trim()), early = mine ? [mine] : []
   // this sentence's guesses (and any older ones left over) give way to its final version, even an empty one (a cough)
   for (const k of Object.keys(rt.heard)) if (key == null || +k <= key) delete rt.heard[+k]
   if (!text) { early.forEach(dropEarly); showHearing(); return }
   const until = Date.now() + 30000
   unsure.forEach((w) => { const k = E.normalize(w); if (k) rt.doubt[k] = until })
   clearTimeout(rt.pendingTimer)
-  if (rt.pending && E.dangling(rt.pending)) { text = rt.pending + " " + text; early = rt.pendingEarly.concat(early) }
+  if (rt.pending && (E.dangling(rt.pending) || E.continues(text))) { text = rt.pending + " " + text; early = rt.pendingEarly.concat(early) }
   else if (rt.pending) drawPhrase(rt.pending, text, rt.pendingEarly)
+  // a long stretch that stops mid-idea ("…the rabbit is the prey and the fox is the" … "predator"): its whole sentences are
+  // drawn now, and only the unfinished one waits for the rest
+  if (E.dangling(text)) {
+    const parts = E.splitSpoken(text)
+    if (parts.length > 1) {
+      const last = parts.pop()!
+      drawPhrase(parts.join(" "), last, early)
+      text = last; early = []
+    }
+  }
   rt.pending = text; rt.pendingEarly = early; rt.pendingAt = Date.now()
   showHearing()
   rt.pendingTimer = setTimeout(flushPending, E.dangling(text) ? HALF_MS : LOOKAHEAD_MS)
@@ -218,7 +270,7 @@ export function enterTalk() {
   if (get().talk) { if (canListen && !get().listening) startListening(); return }
   pause(); hideRecap()
   if (get().listening) stopListening()
-  rt.loaded = false; rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [] }
+  rt.loaded = false; rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [], diagram: null }
   set({ talk: true, boardIsTalk: true, ticker: [], dots: [], count: null, panel: null })
   clearBoard()
   talkHeading()

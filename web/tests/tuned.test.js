@@ -22,18 +22,19 @@ function tuned(text, item) {
 }
 // what Just talk makes of a lesson spoken one sentence at a time
 function spoken(sents) {
-  const ctx = { words: [], subject: null, recent: [] }
+  const ctx = { words: [], subject: null, recent: [], diagram: null }
   return sents.map((t, i) => {
     const parts = E.splitSpoken(t), out = []
     parts.forEach((part, k) => {
       const next = parts.slice(k + 1).concat(sents[i + 1] || "").join(" ").split(/\s+/).filter(Boolean).slice(0, 24).map(E.normalize)
       const sc = E.analyze(part, {}, { ...ctx, next })
       ctx.words = ctx.words.concat(part.split(/\s+/).filter(Boolean).map(E.normalize)).slice(-100)
-      if (isPic(sc)) {
-        if (sc.subjects && sc.subjects.length) ctx.subject = sc.subjects[0]
-        ctx.recent = ctx.recent.concat(sc).slice(-4)
-      }
-      out.push(sc.show ? sc : E.wordScene(part, { live: true }))
+      const shown = sc.show ? sc : E.wordScene(part, { live: true })
+      const subj = E.talkSubject(shown, part)
+      if (subj !== undefined) ctx.subject = subj
+      if (sc.diagram) ctx.diagram = sc
+      if (isPic(sc)) ctx.recent = ctx.recent.concat(sc).slice(-4)
+      out.push(shown)
     })
     return out.find(isPic) || out[0]
   })

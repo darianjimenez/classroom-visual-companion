@@ -21,16 +21,18 @@ export const rt = {
   settleTimer: undefined as Timer | undefined, recapTimer: undefined as Timer | undefined, popTimes: [] as number[],
   // Just talk
   liveQueue: [] as Scene[], liveTimer: undefined as Timer | undefined, lastLiveAt: 0, voiceSeq: 0,
-  transcript: [] as string[], talkCtx: { words: [] as string[], subject: null as SceneItem | null, recent: [] as Scene[] },
+  transcript: [] as string[], talkCtx: { words: [] as string[], subject: null as SceneItem | null, recent: [] as Scene[], diagram: null as Scene | null },
   pending: "", pendingTimer: undefined as Timer | undefined, pendingAt: 0,
   /** the recogniser's latest guess at each sentence not yet finished, by its number: the next one can start before the last
    * one's final version arrives */
   heard: {} as Record<number, string>,
   /** the last few pictures of the talk and what was said around them, read again as more is said */
-  liveRecent: [] as { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; after: string[]; found: string; sc: Scene }[],
+  liveRecent: [] as { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; diagram: Scene | null; after: string[]; found: string; sc: Scene }[],
   /** pictures put up from sentences still being said, by the recogniser's number for each (the next sentence can start before
    * the last one's final version arrives), and those of the phrase waiting to be drawn */
   early: {} as Record<number, { text: string; sc: Scene | null }>, pendingEarly: [] as Scene[],
+  /** words of a sentence still being said that were already drawn, with the half sentence before it */
+  used: {} as Record<number, string[]>,
   /** words the recogniser wasn't sure of, and until when that counts: they get no picture */
   doubt: {} as Record<string, number>,
   // Claude

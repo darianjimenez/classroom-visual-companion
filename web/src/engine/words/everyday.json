@@ -377,7 +377,15 @@
     "fun",
     "cool",
     "interesting",
-    "stuck"
+    "stuck",
+    "hundred",
+    "thousand",
+    "million",
+    "billion",
+    "dozen",
+    "hundreds",
+    "thousands",
+    "millions"
   ],
   "linking": [
     "before",

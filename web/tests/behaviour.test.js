@@ -95,6 +95,50 @@ test("live talk: a pause in the middle of an idea joins the two halves", () => {
   assert.equal(replayLive(E, ["the cell membrane controls what goes in and out of the cell", "inside the cell is a jelly-like fluid called cytoplasm"]).length, 2)
 })
 
+// found replaying three-minute lessons spoken into Just talk (tests/fixtures/talks, talks.test.js)
+test("live talk: sentences found in speech with no punctuation", () => {
+  const { E } = loadEngine()
+  const split = (t) => E.splitSpoken(t).join(" | ")
+  // a new subject and its verb, a question, praise, an instruction after a thing
+  assert.equal(split("it starts as an egg a mother butterfly lays tiny eggs on a leaf"), "it starts as an egg | a mother butterfly lays tiny eggs on a leaf")
+  assert.equal(split("now the caterpillar is very very hungry what do you think it eats first it eats its own eggshell"),
+    "now the caterpillar is very very hungry | what do you think it eats first | it eats its own eggshell")
+  assert.equal(split("great the apple on my desk is red the second sense is hearing"), "great | the apple on my desk is red | the second sense is hearing")
+  assert.equal(split("some things smell yucky like garbage hold your nose"), "some things smell yucky like garbage | hold your nose")
+  // …but what describes the word before stays with it
+  for (const t of ["here's a fun fact to start the water you drank this morning might be millions of years old", "the food we eat like corn and apples",
+    "kind of like taking off a jacket that's too small", "decide which kind of rock each one is", "a life cycle is all the changes an animal goes through"]) assert.equal(split(t), t)
+  // "when…" keeps its main clause; a list with no verb stays one idea
+  assert.equal(split("when it gets too big for its skin the caterpillar sheds its skin"), "when it gets too big for its skin the caterpillar sheds its skin")
+  assert.equal(split("first the egg then the caterpillar then the chrysalis"), "first the egg then the caterpillar then the chrysalis")
+  // punctuated speech (Whisper, typed) is split only at its full stops
+  assert.equal(split("A telescope collects light so we can see distant stars."), "A telescope collects light so we can see distant stars.")
+  // half a sentence waits for the rest: a lead-in with no verb, or "when…" with no main clause yet
+  for (const t of ["high up in the sky", "after about two weeks", "at a divergent boundary", "people stopped buying things when people stopped buying"]) assert.ok(E.dangling(t), t)
+  assert.ok(!E.dangling("a fox"))
+})
+
+test("live talk: what a sentence shows", () => {
+  const { E } = loadEngine()
+  const live = (t, ctx = {}) => describe(E.analyze(t, {}, { words: [], subject: null, recent: [], next: [], ...ctx }))
+  // a caption is what was said, never put together from the pictures' names
+  assert.match(live("next is Saturn with its beautiful rings the rings are made of chunks of ice and rock"), /‹[^&›]*›$/)
+  // "it" after "It hangs upside down from a branch" is still the caterpillar, not the hanging or the branch
+  const cat = E.analyze("The caterpillar eats leaves.", {}).subjects[0]
+  const hangs = E.analyze("it hangs upside down from a branch", {}, { words: [], subject: cat, recent: [], next: [] })
+  assert.equal(E.talkSubject(hangs, "it hangs upside down from a branch"), undefined)
+  // a definition whose term has no picture is a word card; a list of terms with no verb too
+  assert.equal(live("a life cycle is all the changes an animal goes through as it grows up"), "—")
+  assert.match(describe(E.wordScene("militarism alliances imperialism and nationalism", { live: true })), /MILITARISM ALLIANCES IMPERIALISM and NATIONALISM/)
+  // a name of more than one word is bold as a whole
+  assert.match(describe(E.wordScene("in 1932 Americans elected Franklin Roosevelt as president", { live: true })), /FRANKLIN ROOSEVELT/)
+  // "the whole cycle starts again" brings back the cycle's diagram
+  const diagram = E.diagramScene("Today we are going to learn about the life cycle of a butterfly.")
+  assert.match(live("and the whole cycle starts again", { diagram }), /^DIAGRAM butterflylife/)
+  // "Uranus spins on its side" isn't a cycle of what came before
+  assert.doesNotMatch(live("then comes Uranus which spins on its side", { recent: [E.analyze("the asteroid belt", {})] }), /comet/)
+})
+
 test("live talk: small talk gets no card", () => {
   const { E } = loadEngine()
   for (const s of ["okay so", "good morning everyone", "can everyone see the board", "give me one second"]) {

@@ -74,6 +74,8 @@ export interface TalkContext {
   doubt?: string[]
   /** the last few scenes of the talk: "the cycle repeats" goes round what they showed */
   recent?: Scene[]
+  /** the last diagram the talk showed: "the whole cycle starts again" brings back a cycle's diagram */
+  diagram?: Scene | null
 }
 
 /** The symbol table in public/symbols/index.json. */
@@ -94,6 +96,11 @@ export interface SceneEngineApi {
   photoKeys(word: string): string[]
   renderScene(sc: Scene): string
   splitSpoken(text: string): string[]
+  /** what "it" or "they" in the next sentence can mean after this scene: its first thing that isn't an action or a
+   * description. undefined: keep the talk's subject (the sentence was itself about "it", or has no such thing); null: forget it */
+  talkSubject(sc: Scene, text?: string): SceneItem | null | undefined
+  /** a short piece that only finishes the phrase before it ("work and play", "sleet or hail"): joined to it */
+  continues(text: string): boolean
   dangling(text: string): boolean
   normalize(word: string): string
   lookup(word: string, extra: Extra): { icon?: string; emoji?: string; sym?: string; key?: string } | null | undefined

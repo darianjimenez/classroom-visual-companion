@@ -40,25 +40,25 @@ export function lessonScene(E, text) {
 
 // live talk, as in the app's store: look-ahead, joining, splitting into ideas, recent words and the last subject as context
 export function replayLive(E, pieces) {
-  const ctx = { words: [], subject: null, recent: [] }, out = []
+  const ctx = { words: [], subject: null, recent: [], diagram: null }, out = []
   const draw = (text, nextText) => {
     const parts = E.splitSpoken(text)
     parts.forEach((part, k) => {
       const next = parts.slice(k + 1).concat(nextText || "").join(" ").split(/\s+/).filter(Boolean).slice(0, 24).map(E.normalize)
-      let sc = E.analyze(part, {}, { words: ctx.words, subject: ctx.subject, recent: ctx.recent, next })
+      let sc = E.analyze(part, {}, { ...ctx, next })
       ctx.words = ctx.words.concat(part.split(/\s+/).filter(Boolean).map(E.normalize)).slice(-100)
       if (!sc.show) sc = E.wordScene(part, { live: true })
-      else {
-        if (sc.subjects && sc.subjects.length) ctx.subject = sc.subjects[0]
-        ctx.recent = ctx.recent.concat(sc).slice(-4)
-      }
+      const subj = E.talkSubject(sc, part)
+      if (subj !== undefined) ctx.subject = subj
+      if (sc.diagram) ctx.diagram = sc
+      if (sc.show && !sc.words) ctx.recent = ctx.recent.concat(sc).slice(-4)
       out.push(part + " | " + describe(sc))
     })
   }
   let pending = ""
   for (const p of pieces) {
     let t = p
-    if (pending && E.dangling(pending)) t = pending + " " + p
+    if (pending && (E.dangling(pending) || E.continues(p))) t = pending + " " + p
     else if (pending) draw(pending, p)
     pending = t
   }

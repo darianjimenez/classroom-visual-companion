@@ -31,14 +31,17 @@ render.js  renderScene: a 320×200 SVG, with a backdrop, the pictures laid out, 
 ```
 
 Live talk (Just talk) uses the same `analyze`, with what was said around the sentence as context (`TalkContext` in
-index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangling` (a phrase that stops mid-idea).
+index.d.ts). Speech from the browser's recogniser has no punctuation, so [speech.js](speech.js) finds where sentences start
+(`splitSpoken`), says when a phrase stops before its idea and should wait for the next (`dangling`, `continues`), and what "it"
+means in the next sentence (`talkSubject`).
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | [index.js](index.js) | `SceneEngine`, the engine's interface, and small helpers the app needs (what a scene shows, and when). |
-| [analyze.js](analyze.js) | Reading a sentence into a scene, splitting live talk into ideas, captions, and turning Claude's plan into scenes. |
+| [analyze.js](analyze.js) | Reading a sentence into a scene, captions (always the words that were said), and turning Claude's plan into scenes. |
+| [speech.js](speech.js) | Live speech: where sentences start with no punctuation, phrases that wait for the rest, what "it" refers to ([words/speech.json](words/speech.json)). |
 | [lookup.js](lookup.js) | Looking a word up: plurals and spellings, the teacher's own pictures, words too loose to picture. |
 | [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
 | [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |
@@ -65,7 +68,11 @@ index.d.ts), plus `splitSpoken` (a long stretch of speech into ideas) and `dangl
 - A new diagram: a `dgm(key, title, backdrop, phrases that name it, parts, draw)` call in
   [diagrams/drawn.js](diagrams/drawn.js).
 
+- Where live speech is split into sentences: [words/speech.json](words/speech.json) and [speech.js](speech.js). Measure a
+  change against all the spoken lessons: `node --import ./tests/ts-hooks.mjs tests/talk-report.mjs` prints every board.
+
 Then `npm test`. [tests/behaviour.test.js](../../tests/behaviour.test.js) holds one case for each problem found so far; add
-one for yours. [tests/scenes.test.js](../../tests/scenes.test.js) compares every lesson's scenes with a saved snapshot, so
+one for yours. A wrong picture found in a spoken lesson goes in that lesson's `not` list in
+[tests/fixtures/talks/](../../tests/fixtures/talks/). [tests/scenes.test.js](../../tests/scenes.test.js) compares every lesson's scenes with a saved snapshot, so
 it shows everything your change moved. When the changes are what you meant, run `npm run test:update` and read the
 snapshot's diff before committing it.

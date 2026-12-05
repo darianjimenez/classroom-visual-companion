@@ -1,66 +1,66 @@
 // Reading a sentence into a scene: splitting live talk into ideas, finding things and actions, captions, and Claude's plans.
 import { DIAGRAMS, diagramScene } from "./diagrams/registry.js"
 import { I } from "./drawings.js"
-import { allItems, autoSetting, cap, conceptFor, trimPunct, extraConcept, forms, joinL, labelOf, normalize, uniq } from "./lookup.js"
+import { allItems, autoSetting, cap, conceptFor, trimPunct, extraConcept, forms, labelOf, normalize, uniq } from "./lookup.js"
 import { isName, spokenNames } from "./names.js"
 import { phraseAt } from "./phrases.js"
 import { CHAINABLE, RELATION, RELATIONS, REVERSE_NEXT } from "./relations.js"
 import { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, hasCue, hasMathCue, senseOf, usedAsVerb } from "./senses.js"
 import { SETTINGS, SYM_MINOR, WEAK } from "./vocabulary.js"
+import { nameRuns } from "./keywords.js"
+import { clauseStarts, isVerb, splitSpoken } from "./speech.js"
 import { keyPoint, tidySentence } from "./word-cards.js"
 import SPEECH from "./words/speech.json" with { type: "json" }
 function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
 
-// A long sentence whose picture is one thing ("…the laws that affected them" → a picture of laws) keeps its words in the
-// caption, so the idea isn't lost: "Laws" alone says little.
+// The caption is what was said: the sentence itself up to 16 words (as in the tuned lessons), without "okay so" or "please".
+// A longer one keeps the clauses that hold its pictures ("…the laws that affected them" with a picture of laws keeps its
+// words, since "Laws" alone says little), never words put together that weren't said.
 function ruleCaption(sc, raw){
-  if (sc.relation === "cycle" && sc.subjects.length === 1) return shortCaption(sc, raw);
-  // up to 16 words the caption is the sentence itself (as in the tuned lessons), without "okay so" or "please"
   var t = tidySentence(raw), tn = t ? t.split(" ").length : 0;
   if (t && tn <= 16) return t;
+  // a little longer, and the part that fits would leave some of the scene out: the whole sentence still reads well
   var c = shortCaption(sc, raw);
-  return c.split(" ").length <= 3 && t && tn <= 20 ? t : c;
+  return t && tn <= 20 && (/…$/.test(c) || c.split(" ").length <= 3 || !coversAll(sc, raw, c)) ? t : c;
+}
+function coversAll(sc, raw, c){
+  var words = " " + c.toLowerCase() + " ";
+  return allItems(sc).every(function(x){ return words.indexOf(" " + String(raw[x.at] || "").toLowerCase().replace(/[.,;:!?]+$/, "") + " ") >= 0; });
 }
 function shortCaption(sc, raw){
   var n = raw.length;
-  if (sc.relation === "cycle" && sc.subjects.length === 1) return "The " + sc.subjects[0].label + " cycle";
   if (n <= 11) return cap(trimPunct(raw.join(" ")));
   var ats = allItems(sc).map(function(x){ return x.at; });
   if (sc.relation && sc.relation !== "and") ats.push(sc.verbAt);
   if (sc.then) ats.push(sc.then.verbAt);
-  var lo = Math.min.apply(null, ats), hi = Math.max.apply(null, ats);
-  // widen back to the start of the clause when it's only a few words away
-  var lo2 = lo;
-  while (lo2 > 0 && lo - lo2 < 3 && !/[,;:.!?]$/.test(raw[lo2 - 1])) lo2--;
-  if (lo2 === 0 || /[,;:.!?]$/.test(raw[lo2 - 1])){ if (hi - lo2 + 1 <= 14) lo = lo2; }
-  while (lo < hi && /^(and|but|which|that|so|then)$/i.test(raw[lo])) lo++;
-  if (hi - lo + 1 <= 14) return cap(trimPunct(raw.slice(lo, hi + 1).join(" ")));
-  if (!sc.objects.length) return cap(joinL(sc.subjects, ", "));
-  if (sc.relation === "contains") return cap(joinL(sc.objects) + " inside the " + joinL(sc.subjects));
-  var s = joinL(sc.subjects) + " " + sc.verb + " " + joinL(sc.objects);
-  if (sc.then) s += " → " + sc.then.verb + " " + joinL(sc.then.objects);
-  return cap(s);
-}
-// Speech arrives without punctuation, so a long stretch of talk is one phrase. Split it where a new idea usually starts.
-var SPLIT_AT = toSet(SPEECH.splitAt);
-var CLAUSE_START = toSet(SPEECH.clauseStart);
-var PRONOUN = toSet(SPEECH.pronouns);
-function splitSpoken(text){
-  var words = String(text).split(/\s+/).filter(Boolean);
-  if (words.length <= 12) return words.length ? [words.join(" ")] : [];
-  var parts = [], cur = [];
-  for (var k = 0; k < words.length; k++){
-    var w = normalize(words[k]), nx = normalize(words[k + 1] || "");
-    var brk = (cur.length >= 3 && /[.!?;]$/.test(words[k - 1])) || (cur.length >= 5 && SPLIT_AT[w]) ||
-      (w === "and" && ((cur.length >= 5 && SPLIT_AT[nx]) || (cur.length >= 6 && CLAUSE_START[nx]) || cur.length >= 14)) || cur.length >= 22;
-    if (brk){ parts.push(cur); cur = []; }
-    cur.push(words[k]);
+  ats = ats.filter(function(a){ return a != null && a >= 0; });
+  // the run of whole clauses, at most 16 words, that holds the most of the scene (the earliest if two hold as many)
+  var cs = clauseStarts(raw).concat(n), best = null;
+  for (var a = 0; a < cs.length - 1; a++) for (var b = a + 1; b < cs.length; b++){
+    var lo = cs[a], hi = cs[b];
+    if (hi - lo > 16) break;
+    var got = ats.filter(function(x){ return x >= lo && x < hi; }).length;
+    if (got && (!best || got > best.got || got === best.got && hi - lo < best.hi - best.lo && best.lo === lo)) best = { lo: lo, hi: hi, got: got };
   }
-  if (cur.length) parts.push(cur);
-  // fold a short tail back into the phrase before it
-  if (parts.length > 1 && parts[parts.length - 1].length < 4) parts[parts.length - 2] = parts[parts.length - 2].concat(parts.pop());
-  return parts.map(function(p){ return p.join(" "); });
+  if (best) return cap(trimLink(raw.slice(best.lo, best.hi)));
+  // one clause longer than that: 16 words of it, from as early as still holds the scene's last thing
+  var firstAt = ats.length ? Math.min.apply(null, ats) : 0, lastAt = ats.length ? Math.max.apply(null, ats) : 0, st = -1;
+  cs.forEach(function(k){ if (st < 0 && k <= firstAt && lastAt - k < 16) st = k; });
+  // otherwise from the start of the clause the first thing is in, if it's near; or from the first thing, with the small
+  // words that lead into it ("for homework", "the trade chart")
+  if (st < 0) cs.forEach(function(k){ if (st < 0 && k <= firstAt && firstAt - k <= 10) st = k; });
+  if (st < 0){ st = firstAt; while (st > 0 && firstAt - st < 3 && /^(the|a|an|for|of|in|on|at|to|with|from|by|your|my|our|their|his|her|its|this|these|those)$/i.test(raw[st - 1])) st--; }
+  var end = Math.min(n, st + 16);
+  return cap(trimLink(raw.slice(st, end))) + (end < n ? "…" : "");
 }
+// "and the water…", "so they…": a caption doesn't start with the word that joined it to what came before
+function trimLink(ws){
+  var k = 0, e = ws.length;
+  while (k < e - 2 && /^(and|but|so|then|which|that|or)$/i.test(trimPunct(ws[k]))) k++;
+  while (e > k + 2 && /^(and|but|so|or|because)$/i.test(trimPunct(ws[e - 1]))) e--;
+  return trimPunct(ws.slice(k, e).join(" "));
+}
+var PRONOUN = toSet(SPEECH.pronouns);
 // "Do not jump in", "It was not a railroad", "Never run": a picture of the action would say the opposite, so a negated sentence
 // gets no picture and its key words go up on a word card instead. "Not only … but also" and "not just" are plain claims, and a
 // "not" in a side clause ("wash your hands so germs don't spread", "… while anaerobic respiration does not") leaves the main
@@ -135,11 +135,21 @@ function roundTheCycle(subs, recent){
 function notALink(w, i, norm){
   var pv = norm[i - 1] || "", nx = norm[i + 1] || "";
   if (SPEECH_VERB[w]) return true;
+  // "something really cool", "stays cool in a burrow": how it is, not something cooling something
+  if (w === "cool" && /^(really|so|very|pretty|super|is|are|was|that's|it's|stay|stays|keep|keeps|kind|how|or|and|warm)$/.test(pv)) return true;
   if (/^ask(s|ed|ing)?$/.test(w) && (ASK_ABOUT[nx] || ASK_ABOUT[norm[i + 2] || ""])) return true;
   if (/^turns?$/.test(w) && TURN_BEFORE[pv]) return true;
   // "factories stopped making cars": they stopped doing something, nothing was stopped
   if (/^stop(s|ped|ping)?$/.test(w) && /ing$/.test(nx)) return true;
   return false;
+}
+// "A life cycle is all the changes…", "Scarcity means…", "…is called magma": a definition. "Some materials are transparent,
+// like glass" describes them, so its picture stays.
+function definesTerm(kp, norm){
+  var a = kp.main[0].at, b = kp.main[kp.main.length - 1].at + 1;
+  if (a > 0 && norm[a - 1] === "called") return true;
+  if (/^(means|mean|refers|stands)$/.test(norm[b] || "")) return true;
+  return /^(is|are)$/.test(norm[b] || "") && /^(a|an|the|all|one|what|when|where|how|any|anything|something|someone|every|each|made|called|basically)$/.test(norm[b + 1] || "");
 }
 function emptyScene(){ return { show: false, relation: null, verb: "", verbAt: 0, subjects: [], objects: [], then: null, setting: "plain", caption: "" }; }
 
@@ -192,7 +202,8 @@ function analyze(text, extra, context){
     if (RELATION[w] && !blocksIsNoun(norm, i)){ rels.push({ i: i, type: RELATION[w] }); continue; }
     if (names[i] || isName(raw, norm, i)) continue;
     var own = extraConcept(w, extra) !== undefined;
-    if (!own && usedAsVerb(w, i, norm)) continue;
+    // a word used as a verb ("you can switch the numbers") gets no picture, even one of the teacher's word pictures
+    if (usedAsVerb(w, i, norm)) continue;
     // "blocks" is listed as an action ("the goalie blocks the ball"), so the thing is looked up as "block"
     var c = conceptFor(w === "blocks" ? "block" : w, extra), cx = own ? undefined : contextual(w, i, raw, cues);
     if (cx === undefined && !own) cx = senseOf(w, i, norm, cues);
@@ -215,6 +226,21 @@ function analyze(text, extra, context){
   // only an action to show, in a sentence that defines or names something ("A hypothesis is an educated guess"): the word card
   // with the key word says more than a picture of guessing
   if (concepts.length && concepts.every(function(c){ return c.minor; })){ var kp0 = keyPoint(text); if (kp0 && kp0.main) return emptyScene(); }
+  // a list of terms, most with no picture ("militarism, alliances, imperialism and nationalism"): the card shows them all
+  var listWords = norm.filter(function(w){ return w && !/^(and|or|the|a|an)$/.test(w); });
+  if (listWords.length >= 3 && listWords.length <= 6 && norm.length <= listWords.length + 3 && !norm.some(function(w){ return isVerb(w); }) && concepts.length * 2 < listWords.length) return emptyScene();
+  // live: a sentence about a name with no picture of its own ("Americans elected Franklin Roosevelt as president", "the crash
+  // set off the Great Depression") is about that name: its card shows the name in bold, with the pictures beside it
+  if (context && concepts.length <= 2){
+    var runs = nameRuns(raw);
+    if (Object.keys(runs).some(function(k){ return !concepts.some(function(c){ return c.i === +k; }); }) && !concepts.some(function(c){ return runs[c.i] != null; })) return emptyScene();
+  }
+  // a definition whose term has no picture of its own ("A life cycle is all the changes an animal goes through"): its word
+  // card says more than a picture of something in the meaning
+  if (concepts.length){
+    var kp1 = keyPoint(text);
+    if (kp1 && kp1.kind === "means" && kp1.main && kp1.main.length && definesTerm(kp1, norm) && !concepts.some(function(c){ return kp1.main.some(function(tk){ return tk.at === c.i; }); })) return emptyScene();
+  }
   // more than three things: the symbols added for words the drawings and emoji don't cover give way first
   var keys = {};
   concepts.forEach(function(c){ keys[c.key] = 1; });
@@ -260,6 +286,12 @@ function analyze(text, extra, context){
   }
 
   // 5.
+  // live: "…and the whole cycle starts again" brings back the cycle's diagram, if the talk showed one
+  var dg = context && context.diagram;
+  if (rels.some(function(r){ return r.type === "cycle" && /^(cycle|cycles|repeat|repeats|repeated)$/.test(norm[r.i]); }) && dg && dg.diagram && DIAGRAMS[dg.diagram] && /cycle/i.test(DIAGRAMS[dg.diagram].title) && concepts.length < 3){
+    var again = diagramScene(text, dg.diagram);
+    if (again){ again.caption = ruleCaption(again, raw); return again; }
+  }
   var scene = emptyScene();
   // nothing but generic words ("let's read the story"): a word card, which shows their pictures with the words
   if (!concepts.some(function(c){ return !c.weak; })) return scene;
@@ -272,8 +304,9 @@ function analyze(text, extra, context){
     scene.verb = labelOf(raw[rels[0].i]).toLowerCase();
     scene.verbAt = rels[0].i;
     scene.subjects = all.slice(0, 3);
-    // live: "…and the cycle repeats" goes round what the talk has been about (egg, caterpillar, butterfly)
-    if (scene.subjects.length < 3 && context && context.recent) scene.subjects = roundTheCycle(scene.subjects, context.recent);
+    // live: "…and the cycle repeats" goes round what the talk has been about (egg, caterpillar, butterfly); "Uranus spins on
+    // its side" doesn't
+    if (scene.subjects.length < 3 && context && context.recent && /^(cycle|cycles|repeat|repeats|repeated)$/.test(norm[rels[0].i])) scene.subjects = roundTheCycle(scene.subjects, context.recent);
   } else {
     var steps = [], loose = null, prevI = -1;
     for (var j = 0; j < rels.length && steps.length < 2; j++){
