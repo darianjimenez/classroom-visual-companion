@@ -1,8 +1,9 @@
 // Can a student follow the board? Measures one played lesson (live-talk.js playTalk) the way a student meets it: are the
-// lesson's terms there to see (a picture's label, a card's bold word, a diagram), is each scene a whole idea rather than a
-// scrap of a sentence, does it go up while it's still being talked about, and is the pace one a student can read.
+// lesson's terms there to see (a picture's label, a card's bold word, a diagram), is each scene a complete thought rather than
+// a piece of a sentence (thoughts.js), does it go up while it's still being talked about, and is the pace one a student can
+// read.
 import { SceneEngine as E } from "../src/engine/index.js"
-import { isVerb, leadsIn } from "../src/engine/speech.js"
+import { sentencesOf, thoughts } from "./thoughts.js"
 
 const stem = (w) => {
   w = E.normalize(w)
@@ -36,9 +37,6 @@ export function visible(sc) {
 }
 // words as said, digits kept ("1765"), for finding a scene's words in what the teacher said
 const norm = (t) => String(t).replace(/^[A-Za-z ]+: /, "").replace(/…$/, "").split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z0-9']/g, "").replace(/'s$/, "").replace(/'/g, "")).filter(Boolean)
-// a card that stops before its idea: "the size of the", "and the" (a sentence may end on "about" or "of": "what we're talking
-// about", "an honor she doesn't dream of")
-const ENDS_MID = /^(the|a|an|and|or|but|my|your|our|their|his|her|its|very)$/
 /** the text a scene is about: its caption, or what its card says */
 const textOf = (sc) => (sc.words ? (sc.words.main || []).concat(sc.words.words).map((x) => x.t).join(" ") : sc.caption) || ""
 
@@ -48,23 +46,37 @@ export function judge(L, r) {
   const seen = new Set()
   let fragments = 0, late = 0, unseen = 0, waits = 0, cards = 0, pics = 0, diagrams = 0, repeats = 0, prev = "", madeUp = 0, wrongPics = 0
   const spoken = " " + r.phrases.map((p) => norm(p.said).join(" ")).join(" ") + " "
+  // every word said, with when the phrase it was in was finished
+  const stream = r.phrases.flatMap((p) => norm(p.said).map((w) => ({ w, at: p.at })))
+  // a complete thought, not a piece of a sentence: every caption and card but a diagram's, and the cards built around a
+  // term ("Key word: orbit", "Topic: the water cycle")
+  const said = r.board.filter((f) => !f.scene.diagram && textOf(f.scene) && !(f.scene.words && /^(topic|means|example)$/.test(f.scene.words.kind)))
+  const whole = new Map(thoughts(sentencesOf(L.text), said.map((f) => textOf(f.scene))).map((why, i) => [said[i], why]))
   r.board.forEach((f) => {
-    const sc = f.scene, t = textOf(sc), n = t.split(/\s+/).filter(Boolean).length
+    const sc = f.scene, t = textOf(sc)
     visible(sc).forEach((w) => seen.add(w))
     if (sc.words) cards++; else if (sc.diagram) diagrams++; else pics++
-    // …or is only a lead-in to it: "At a divergent boundary", "When people stopped buying"
-    if (sc.words && (n < 3 && !sc.words.main && !norm(t).some(isVerb) || ENDS_MID.test(norm(t).pop() || "") ||
-      !sc.words.main && sc.words.kind !== "question" && /^(in|on|at|after|before|during|for|from|with|without|inside|under|over|by|between|when|if|once)\b/i.test(t) &&
-      leadsIn(t.replace(/[.!?…]+$/, "")))) { fragments++; flag(f, "scrap of a sentence") }
+    if (whole.get(f)) { fragments++; flag(f, "not a complete thought (" + whole.get(f) + ")") }
     // a caption is what was said, word for word: never put together from the pictures' names
     if (!sc.words && !sc.diagram && sc.caption && !spoken.includes(" " + norm(sc.caption).join(" ") + " ")) { madeUp++; flag(f, "caption not said: " + sc.caption) }
     const wrong = E.sceneKeys(sc).filter((k) => (L.not || []).includes(k))
     if (wrong.length) { wrongPics += wrong.length; flag(f, "wrong picture " + wrong.join(", ")) }
     if (f.shownAt == null) { unseen++; flag(f, "never on screen") }
     else {
-      // when it was said: the last phrase before it went up that holds the start of its text
-      const key = norm(t).slice(0, 3).join(" "), p = r.phrases.filter((x) => x.at <= f.shownAt + 500 && norm(x.said).join(" ").includes(key)).pop()
-      const wait = p ? Math.max(0, f.shownAt - p.at) : 0
+      // when it was said: when the words it ends on were finished being said (the latest time they were, before it went up),
+      // since a scene is a whole thought and goes up once that thought is finished; its pictures go up while it's being
+      // said. A scene changed once the rest of its sentence came in counts from then. A diagram's caption is its name, not
+      // what was said, so it isn't timed.
+      const by = Math.max(f.shownAt, f.changedAt || 0) + 500, ws = norm(t)
+      const doneAt = (key) => {
+        let at = null
+        for (let i = 0; i + key.length <= stream.length; i++) {
+          if (key.every((w, k) => stream[i + k].w === w) && stream[i + key.length - 1].at <= by) at = stream[i + key.length - 1].at
+        }
+        return at
+      }
+      const end = doneAt(ws.slice(-3)) ?? (r.phrases.some((x) => x.at > by && norm(x.said).join(" ").includes(ws.slice(-3).join(" "))) ? f.shownAt : doneAt(ws.slice(0, 3)))
+      const wait = sc.diagram || end == null ? 0 : Math.max(0, f.shownAt - end)
       waits += wait
       if (wait > 6000) { late++; flag(f, "up " + Math.round(wait / 1000) + " s after it was said") }
     }

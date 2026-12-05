@@ -2,7 +2,8 @@
 // the store the way the microphone delivers them: by the browser's recogniser (no punctuation, a phrase at every pause) and by
 // Whisper on the device (punctuated, up to 12 seconds at a time). Each board is then checked the way a student meets it
 // (talk-judge.js): the lesson's terms are there to see, every caption is what was said, nothing goes up that was wrong before,
-// few scenes are scraps of a sentence or come late, none is lost, and the pace is one a class can read.
+// every scene is a complete thought rather than a piece of a sentence (thoughts.js) bar a handful in all, few come late
+// (counted from when their thought was finished being said), none is lost, and the pace is one a class can read.
 //
 // The limits only go up. To read a board as a student would: node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]
 import { test } from "node:test"
@@ -19,13 +20,14 @@ useApp.getState().actions.init()
 for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r))
 
 // every lesson: limits a board must keep to
-const EACH = { madeUp: 0, wrongPics: 0, unseen: 0, fragments: 4, terms: 0.5, late: 0.2, perMin: 14 }
+const EACH = { madeUp: 0, wrongPics: 0, unseen: 0, fragments: 1, terms: 0.5, late: 0.2, perMin: 14 }
 // all lessons together
-// (when this was written: 491 and 495 of 547 terms; scraps 15 and 17 in about 2,500 scenes; late 101 and 69; none lost off
-// screen. Before the work it was written for, 80% of terms, a fifth of the scenes run-on sentences, and made-up captions.)
+// (when this was written: 490 and 499 of 547 terms; 2 and 3 scenes not a complete thought in about 2,400 scenes, from 103
+// and 74 before that work; late 40 and 10, from 32 and 40; none lost off screen. Before the work the first limits were
+// written for, 80% of terms, a fifth of the scenes run-on sentences, and made-up captions.)
 const ALL = {
-  chrome: { terms: 0.89, scraps: 0.008, late: 0.042, unseen: 0 },
-  whisper: { terms: 0.89, scraps: 0.008, late: 0.03, unseen: 0 },
+  chrome: { terms: 0.89, scraps: 0.002, late: 0.02, unseen: 0 },
+  whisper: { terms: 0.9, scraps: 0.002, late: 0.006, unseen: 0 },
 }
 
 for (const mode of ["chrome", "whisper"]) {
@@ -40,7 +42,7 @@ for (const mode of ["chrome", "whisper"]) {
       if (s.madeUp > EACH.madeUp) wrong.push(s.madeUp + " captions that weren't said")
       if (s.wrongPics > EACH.wrongPics) wrong.push("wrong pictures")
       if (s.unseen > EACH.unseen) wrong.push(s.unseen + " scenes never on screen")
-      if (s.fragments > EACH.fragments) wrong.push(s.fragments + " scraps of sentences")
+      if (s.fragments > EACH.fragments) wrong.push(s.fragments + " scenes not a complete thought")
       if (seen / of < EACH.terms) wrong.push("terms " + s.terms + " (missing " + s.missing.join(", ") + ")")
       if (s.late > EACH.late * s.scenes) wrong.push(s.late + " of " + s.scenes + " scenes late")
       if (s.perMin > EACH.perMin) wrong.push(s.perMin + " scenes a minute")
@@ -50,10 +52,10 @@ for (const mode of ["chrome", "whisper"]) {
       }
     }
     const lim = ALL[mode]
-    t.diagnostic(`${TALKS.length} lessons, ${scenes} scenes: terms on the board ${termsSeen}/${termsAll}, scraps ${scraps}, late ${late}, never on screen ${unseen}`)
+    t.diagnostic(`${TALKS.length} lessons, ${scenes} scenes: terms on the board ${termsSeen}/${termsAll}, not a complete thought ${scraps}, late ${late}, never on screen ${unseen}`)
     assert.ok(!problems.length, problems.join("\n"))
     assert.ok(termsSeen / termsAll >= lim.terms, "terms on the board: " + termsSeen + "/" + termsAll)
-    assert.ok(scraps <= lim.scraps * scenes, "scraps of sentences: " + scraps)
+    assert.ok(scraps <= lim.scraps * scenes, "scenes not a complete thought: " + scraps)
     assert.ok(late <= lim.late * scenes, "late scenes: " + late)
     assert.ok(unseen <= lim.unseen, "scenes never on screen: " + unseen)
   })

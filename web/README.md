@@ -88,7 +88,7 @@ one, and [tests/ts-loader.mjs](tests/ts-loader.mjs) lets the tests import the Ty
 | `behaviour.test.js` | One case for each problem found in the engine: a sentence, what its scene must and mustn't show. |
 | `scenes.test.js` | Every scene for the lessons, lectures ([fixtures/](tests/fixtures/)) and hard-to-picture talk, against a snapshot. |
 | `tuned.test.js` | How close Just talk comes to the hand-picked scenes of the built-in lessons. |
-| `talks.test.js` | 73 three-minute lessons spoken into Just talk, as the browser and Whisper hear them ([fixtures/talks/](tests/fixtures/talks/), [live-talk.js](tests/live-talk.js)): can a student follow each board ([talk-judge.js](tests/talk-judge.js))? `node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]` prints the boards. |
+| `talks.test.js` | 73 three-minute lessons spoken into Just talk, as the browser and Whisper hear them ([fixtures/talks/](tests/fixtures/talks/), [live-talk.js](tests/live-talk.js)): can a student follow each board ([talk-judge.js](tests/talk-judge.js)), and is every scene a complete thought ([thoughts.js](tests/thoughts.js))? `node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]` prints the boards. |
 | `assets.test.js` | Every picture file the engine can ask for exists, and every Wikimedia diagram is credited. |
 | `store.test.js` | The store driven like a teacher: lessons, Just talk, saving, word pictures, settings, a storyboard with their own pictures. Snapshot. |
 | `visuals.test.js` | Where the teacher's pictures go, what their choices do, reading .txt and Word scripts, a picture as a scene. |

@@ -14,7 +14,7 @@ import { buildPlanPrompt } from "./prompt.js"
 import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
 import { dangling as stopsMidIdea } from "./senses.js"
-import { continues, leadsIn, talkSubject } from "./speech.js"
+import { closing, continues, incomplete, leadsIn, opening, talkSubject } from "./speech.js"
 import { captionKeys } from "./keywords.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
 import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
@@ -22,10 +22,20 @@ import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
 /** a phrase of live talk that stops mid-idea ("we're learning about American", "high up in the sky", "when the clouds get
  * full"): it waits for the next phrase and is drawn with it */
 function dangling(text){
-  if (stopsMidIdea(text)) return true;
-  // "people stopped buying things | when people stopped buying": its last idea waits for the rest
-  var parts = splitSpoken(text);
-  return leadsIn(parts.length ? parts[parts.length - 1] : text);
+  var t = String(text).trim();
+  // a full stop where it stopped: the sentence is over ("so they're full of carbon." isn't waiting for "carbon dioxide")
+  if (/[.!?]["')\]]*$/.test(t)) return false;
+  // on-device voice punctuates: no mark at all where it stopped means it was cut off mid-word-stream ("The light gets in, but
+  // the heat can't" … "get back out")
+  var comma = /[,;:]$/.test(t);
+  if (!comma && /[.!?,;:]/.test(t)) return true;
+  // ("think about that", "me too": whole)
+  if (stopsMidIdea(text) && !/\b(about|at|of|like|with|do|try|see|know|remember) that$|\b(me|you|it|us|them|him|her) too$|^(what|how|who|where|why|when)\b.{0,30}\b(do|does|did)$/i.test(t)) return true;
+  // "people stopped buying things | when people stopped buying": its last idea waits for the rest, as does an opening clause
+  // or a time with no main clause yet ("if I put the north pole of one magnet near the south pole of another magnet"), or,
+  // before a comma, a thing waiting for what it does ("Some white blood cells," … "called phagocytes, swallow germs")
+  var parts = splitSpoken(text), last = parts.length ? parts[parts.length - 1] : text, need = incomplete(last), end = closing(text);
+  return leadsIn(last) && !!need || leadsIn(end) && !!incomplete(end) || need === "leads" || need === "open" || comma && need === "bare";
 }
 
 // ---------- what a scene shows, and when ----------
@@ -79,7 +89,7 @@ export const SceneEngine = {
   // reading sentences
   analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
   renderScene: renderScene,
-  splitSpoken: splitSpoken, dangling: dangling, continues: continues, talkSubject: talkSubject, captionKeys: captionKeys, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  splitSpoken: splitSpoken, dangling: dangling, continues: continues, incomplete: incomplete, opening: opening, talkSubject: talkSubject, captionKeys: captionKeys, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when
   firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,

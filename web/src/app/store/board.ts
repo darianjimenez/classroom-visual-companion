@@ -51,7 +51,7 @@ export function wordsInstead(text: string, live?: boolean): Scene | null {
   const w = E.wordScene(text, { live: !!live, lesson: lessonContext() })
   if (!w.show || shouldSkip(w)) return null
   const fresh = E.sceneWords(w).filter((k) => !rt.shownWords[k])
-  return fresh.length >= (live || get().prefs.calm ? 2 : 1) ? w : null
+  return fresh.length >= (live && !w.words?.words.some((t) => t.b && fresh.includes(E.normalize(t.t))) || get().prefs.calm ? 2 : 1) ? w : null
 }
 const makeFrame = (n: number, sc: Scene, si: number): Frame => ({ n, scene: sc, si, svg: E.renderScene(sc), done: false })
 /** remember a scene as shown, for shouldSkip and wordsInstead */
@@ -128,7 +128,7 @@ export function clearBoard() {
   rt.active = null; rt.frameCount = 0
   rt.shownSigs = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
   clearTimeout(rt.liveTimer); rt.liveQueue = []; rt.lastLiveAt = 0
-  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.heard = {}; rt.doubt = {}; rt.early = {}; rt.pendingEarly = []; rt.liveRecent = []; rt.used = {}
+  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.pendingOpen = false; rt.heard = {}; rt.doubt = {}; rt.early = {}; rt.pendingEarly = []; rt.liveRecent = []; rt.lastDrawn = null; rt.lastBlank = ""; rt.used = {}
   set({ frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "", recapOpen: false, hearing: "" })
   showEmpty()
   updatePace()

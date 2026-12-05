@@ -74,8 +74,13 @@ function verbHere(ws, k){
   if (OBJECT[p] && p !== "it" && TWO_OBJECTS[ws[k - 2] || ""] && !/(ed|ing)$/.test(w)) return false;
   // a word that is more often a thing ("hand", "ring", "plant") is a verb only after its subject or a helping verb
   if (NOUNISH[w.replace(/(es|s)$/, "")] || NOUNISH[w]) {
-    if (!(SUBJECT[p] || AUX[p] || ADVERB[p] || CONTRACTED[p] || p === "to" || p === "let's" || p === "please" || /n't$/.test(p))) return false;
+    // (…or after things named with "the" or a describing word: "thick clouds trap the heat")
+    var things = /[^s]s$/.test(p) && !/s$/.test(w) && (DET[ws[k - 2]] || DESCRIBING[ws[k - 2]]) && (DET[ws[k + 1]] || OBJECT[ws[k + 1]]);
+    if (!(SUBJECT[p] || AUX[p] || ADVERB[p] || CONTRACTED[p] || p === "to" || p === "let's" || p === "please" || /n't$/.test(p) || things)) return false;
   }
+  // "orange is between red and yellow", "red and yellow make orange": after a colour or another describing word, "is" and
+  // "make" are still what the sentence does
+  if (DESCRIBING[p] && (/^(is|are|was|were|has|have|had|isn't|aren't|can|will|make|makes|made|mean|means)$/.test(w))) return true;
   if (NOT_VERB_AFTER[p] && !(/ing$/.test(w) && !DET[p]) && !(/^(is|are|was|were|be)$/.test(p) && /ed$/.test(w))) return false;
   return true;
 }
@@ -134,6 +139,8 @@ function objectGap(ws, v, strict){
   v = mainVerb(ws, v);
   var x = ws[v + 1];
   if (!x) return true;
+  // "they make each other look brighter": "each other" is what they make
+  if (x === "each" && ws[v + 2] === "other" || x === "one" && ws[v + 2] === "another") return false;
   if (/^(this|last|next)$/.test(x) && TIME[ws[v + 2] || ""]) return true;
   return strict ? !!AUX[x] || /^(every|like|to)$/.test(x) : !!GAP[x];
 }
@@ -170,7 +177,8 @@ function sentenceStarts(raw, why, mains){
   for (var i = 1; i < n; i++){
     var w = ws[i], prev = ws[i - 1], prev2 = ws[i - 2] || "", left = i - start, right = n - i, next = ws[i + 1] || "";
     // a full stop, unless it's "Dr." or "D.C."
-    if (/[.!?;]$/.test(raw[i - 1]) && !/^([A-Z]\.|(dr|mr|mrs|ms|st|jr|sr|vs)\.)$/i.test(raw[i - 1]) && left >= 2){ cut(i, "stop"); continue; }
+    // ("M A I N." spells a word out, and ends a sentence)
+    if (/[.!?;]$/.test(raw[i - 1]) && !(/^([A-Z]\.|(dr|mr|mrs|ms|st|jr|sr|vs)\.)$/i.test(raw[i - 1]) && !/^[A-Z]$/.test(raw[i - 2] || "")) && left >= 2){ cut(i, "stop"); continue; }
     if (punctuated) continue;
     // "…like a circle | so let's review": the "so" or "and" goes with the sentence it opens
     if ((prev === "so" || prev === "and" || prev === "but") && left >= 4 && (STARTER[w] && w !== "so" || CONTRACTED[w] || SUBJECT[w] && isVerb(next)) && hasVerb(ws, start, i - 1) && !(sub >= 0)){ cut(i - 1, "so"); continue; }
@@ -178,8 +186,14 @@ function sentenceStarts(raw, why, mains){
     if (left <= 4 && praiseAt(raw, ws, start) === left && right >= 2){ cut(i, "after praise"); continue; }
     // "…the full balance every month | the card company charges interest": after "if" or "when" part way through, the next
     // start is that clause's main clause
-    if (SUBORDINATE[prev] && i - 1 > start) sub = i - 1;
-    if (NO_END[prev] || left < 2) continue;
+    // ("…a tiny bit of blue because blue is really strong | rinse your brush": "because" part way through finishes its
+    // sentence, it doesn't open one)
+    if (SUBORDINATE[prev] && i - 1 > start && !TRAILS[prev]) sub = i - 1;
+    // ("get through", "turn off", "log on": after its verb, a word like "through" ends one)
+    // ("who's hungry me too | we can also…": "too" ends one after a pronoun)
+    if (NO_END[prev] && !(prev === "too" && (OBJECT[prev2] || SUBJECT[prev2])) && !(ENDS_VERB[prev] && verbHere(ws, i - 2) && (/^(these|those|this|that)$/.test(w) || CONTRACTED[w] || SUBJECT[w])) && !(prev === "other" && prev2 === "each") || left < 2) continue;
+    // ("…slide past | each other" is one)
+    if (w === "each" && next === "other") continue;
     var pr = praiseAt(raw, ws, i), kind = "", prevVerb = takesObject(ws, i - 1);
     if (pr && (right > pr || right <= 3) && !(prevVerb && !/^(yes|yeah|okay|ok|alright|thank|wow)$/.test(w))) kind = "praise";
     // "okay", "next", "remember"… but "first the egg then the caterpillar" is a list, with no verb either side
@@ -220,6 +234,8 @@ function sentenceStarts(raw, why, mains){
       else if (/[^s]s$/.test(prev) && /[^s]s$/.test(w) && AUX[next] && !DET[prev2]) kind = "subject";
       // "…hunt at night | animals that are active at night are called nocturnal"
       else if (/[^s]s$/.test(w) && /^(that|who)$/.test(next) && isVerb(ws[i + 2] || "") && !DESCRIBING[prev] && !DET[prev] && !prevVerb && !NUMBER[prev] && !/^\d/.test(prev) && !/ed$/.test(prev)) kind = "subject";
+      // a number of things and what they do: "…trap the heat | eight planets travel around the sun"
+      else if (NUMBER[w] && w !== "one" && /[^s]s$/.test(next) && finiteHere(ws, i + 2) && !prevVerb && !DET[prev] && !NUMBER[prev] && !/^\d/.test(prev)) kind = "subject";
       // the main clause after "when…": "when there's no food | camels can go for days"
       else if (sub >= 0 && /[^s]s$/.test(w) && (AUX[next] || finiteHere(ws, i + 1)) && !DESCRIBING[prev] && !DET[prev] && !prevVerb) kind = "subject";
     }
@@ -246,7 +262,8 @@ function sentenceStarts(raw, why, mains){
       if (prev === "sure" && (prev2 === "make" || prev2 === "be")) continue;
       if (ws.slice(Math.max(start, i - 4), i - 1).some(function(x){ return WH[x] || x === "which" || x === "whatever" || x === "so" || x === "such" || x === "more" || x === "less"; })) continue;
       if (ws.slice(Math.max(start, i - 4), i).some(function(x){ return INTRO_PREP[x]; })) continue;
-      if (PARTICLE[prev] && verbHere(ws, i - 2)) continue;
+      // (but "…for water to get through | these three are connected by Ohm's law": a new subject with its verb)
+      if (PARTICLE[prev] && verbHere(ws, i - 2) && !(ENDS_VERB[prev] && /^(these|those|this|that)$/.test(w) && /^(are|is|were|was)$/.test(ws[i + 2] || "")) && !CONTRACTED[w]) continue;
       if ((/ly$/.test(prev) || LEADS_IN[prev]) && (CONJ[prev2] || LEADS_IN[prev2] || /ly$/.test(prev2))) continue;
     }
     // "when it gets too big for its skin | the caterpillar sheds its skin": the first sentence start after "when…" is its
@@ -310,16 +327,229 @@ function clauseStarts(raw){
   return Object.keys(out).map(Number).sort(function(a, b){ return a - b; });
 }
 
-/** A stretch of speech as separate ideas: its sentences, and a long sentence's clauses. */
+// ---------- a complete thought ----------
+// A scene is read on its own, so its words must stand alone: a sentence, or a clause with its own subject and verb ("the
+// dinosaurs died out"), an instruction or a question. Never a piece of one: "after getting hit by an asteroid", "because
+// thick clouds trap the heat", "a giant ball of hot glowing gas", "takes about 165 years".
+var SUB_CLAUSE = toSet(SPEECH.subClause);
+var TRAILS = toSet(SPEECH.trailingClause);
+var INVERTS = toSet(SPEECH.invertedVerbs);
+var EVENT = toSet(SPEECH.eventNouns);
+// the word that finishes a verb and can end a sentence: "get through", "stand out", "turn it off"
+var ENDS_VERB = toSet(["through", "out", "up", "down", "off", "away", "back"]);
+var FILLER = toSet(["and", "but", "so", "or", "plus", "also", "um", "uh", "well", "yes", "yeah", "oh", "hmm", "right", "alright", "anyway"]);
+/** the words a thought starts with, past "okay so", "first", praise: their number */
+function thoughtStart(raw, ws){
+  var k = 0;
+  for (var guard = 0; guard < 8 && k < ws.length; guard++){
+    var pr = praiseAt(raw, ws, k);
+    if (pr && k + pr < ws.length){ k += pr; continue; }
+    if (FILLER[ws[k]] || STARTER[ws[k]] && ws[k] !== "remember" && ws[k] !== "let's" && !(ws[k] === "today" && (SUBJECT[ws[k + 1]] || AUX[ws[k + 1]] || CONTRACTED[ws[k + 1]]))){ k++; continue; }
+    break;
+  }
+  return k;
+}
+// "is the", "made of", "and then the": stops before its idea. These end one, though: "get through", "think about that", "me
+// too", "in between", "what can we do", "what time it is", "how bright the bulbs are"
+function endsOpen(ws){
+  var n = ws.length, last = ws[n - 1], before = ws[n - 2];
+  if (n < 2 || !NO_END[last]) return false;
+  if (ENDS_VERB[last] && verbHere(ws, n - 2)) return false;
+  if (WH[ws[0]] && /^(do|does|did|is|are|was|were|be)$/.test(last) && n <= 6) return false;
+  if (last === "between" && before === "in" || last === "too" && !DESCRIBING[before]) return false;
+  if (last === "that" && /^(about|at|of|like|with|for|on|in|to|from|do|did|does|try|see|say|said|know|remember|hear|heard)$/.test(before)) return false;
+  return !(/^(is|are|was|were)$/.test(last) && (SUBJECT[before] || WH[before] || /^(that|this)$/.test(before) ||
+    ws.slice(Math.max(0, n - 6), n - 1).some(function(x){ return WH[x]; })));
+}
+/** Does a piece of speech stand alone as a complete thought? "" if it does, or what it needs:
+ *   "open": the rest comes after it ("we're learning about the", "the warm surface")
+ *   "leads": an opening clause or phrase waiting for its main clause ("if you mix red and blue", "after getting hit by an
+ *     asteroid", "about 66 million years ago")
+ *   "trails": it finishes what came before ("because thick clouds trap the heat", "which means cloth", "unless a force acts
+ *     on it", "takes about 165 years")
+ *   "bare": a thing or a list, with no verb ("a giant ball of hot glowing gas", "sleet or hail"), which may go with either */
+function incomplete(text){
+  var raw = Array.isArray(text) ? text : String(text).split(/\s+/).filter(Boolean), all = raw.map(said);
+  var k = thoughtStart(raw, all);
+  // praise on its own ("good morning everyone"): whole, and the board leaves it out
+  if (k < all.length && praiseAt(raw, all, k) === all.length - k) return "";
+  raw = raw.slice(k);
+  var ws = all.slice(k), n = ws.length;
+  if (!n) return "";
+  var last = ws[n - 1], end = /[.!?]["')\]]*$/.test(raw[n - 1]);
+  if (!end && endsOpen(ws)) return "open";
+  // a question: "what makes a planet", "does anyone know", "is one half bigger" (with punctuation, only with its question
+  // mark: "The claim is your position, | what you're arguing for." describes it)
+  var marked = /[.!?,;:]/.test(raw.join(" "));
+  if (/\?["')\]]*$/.test(raw[n - 1]) || !marked && WH[ws[0]] && (AUX[ws[1]] || /'s$/.test(ws[1] || "") || finiteHere(ws, 1) || ws[1] === "many" || ws[1] === "much") ||
+    AUX[ws[0]] && ws[0] !== "need" && (SUBJECT[ws[1]] || DET[ws[1]] || /^[A-Z]/.test(raw[1] || "") || /^(there|anyone|anybody|everyone|that|this)$/.test(ws[1] || ""))) return "";
+  // its verbs, but not one that only describes a thing ("routes that connected China to Europe" has none of its own)
+  var verbs = [], borrowed = false;
+  for (var i = 0; i < n; i++){
+    if (i === 0 && WH[ws[i]]) continue;
+    // "these look like little striped clams": a verb right after "this", "these"…
+    var own = finiteHere(ws, i) || i === 1 && /^(this|that|these|those)$/.test(ws[0]) && isVerb(ws[i]) && !/ing$/.test(ws[i]);
+    if (own && i >= 2 && /^(that|which|who)$/.test(ws[i - 1]) && !DET[ws[i - 2]] && !SUBJECT[ws[i - 2]] && !AUX[ws[i - 2]] && !isVerb(ws[i - 2])) {
+      // the clause describes the thing before it; its verb counts only when the sentence's own verb is still to come
+      continue;
+    }
+    // "…look brighter | and stand out", "the voltage | and current with the multimeter and compare how bright the bulbs are":
+    // a verb right after "and", before any of the piece's own, is still the last one's, and so is what goes with it, until a
+    // new subject
+    if (own && !verbs.length && (i === 0 ? /^(and|or|but)$/.test(all[k - 1] || "") : /^(and|or|but)$/.test(ws[i - 1]))){ borrowed = true; continue; }
+    if (own && borrowed && !verbs.length && !SUBJECT[ws[i - 1]] && !CONTRACTED[ws[i]] && !SUBJECT[ws[i]]) continue;
+    if (own) verbs.push(i);
+  }
+  // after a comma, the main clause: "When the car stops, your body keeps moving"
+  var mainAfterComma = function(from){
+    for (var c = from; c < n - 1; c++) if (/[,;:]$/.test(raw[c]) && verbs.some(function(v){ return v > c; })) return true;
+    return false;
+  };
+  var w0 = ws[0], w1 = ws[1] || "";
+  if (marked && WH[w0] && w0 !== "how" && (verbs.length < 2 || n <= 6)) return "trails";
+  // an opening clause with no main clause: "if you have a battery", "after getting hit by an asteroid", "because thick clouds
+  // trap the heat". "After a few days the egg hatches", "after the asteroid belt come the giant planets" open with a time or
+  // a place instead, and are whole.
+  var clause = SUB_CLAUSE[w0] || /^(after|before|since|until|till)$/.test(w0) && (SUBJECT[w1] || /ing$/.test(w1) && isVerb(w1) ||
+    DET[w1] && !TIME[ws[2] || ""] && !TIME[ws[3] || ""] && !EVENT[ws[2] || ""] && !EVENT[ws[3] || ""] && !ws.slice(2, 5).some(function(x, j){ return INVERTS[x] && DET[ws[j + 3] || ""]; }) && verbs.length === 1);
+  if (w0 === "so" && w1 === "that") clause = true;
+  if (clause){
+    // two subjects with their verbs: "when Germany marched through Belgium to attack France Britain declared war" (but "when
+    // you know how many times you want to repeat" is still one clause)
+    var heads = verbs.filter(function(v){
+      var p = ws[v - 1] || "";
+      if (ws.slice(Math.max(0, v - 4), v - 1).some(function(x){ return WH[x]; })) return false;
+      // ("…and factories that carbon goes into the air": "that carbon" is a subject too)
+      return SUBJECT[p] || p === "there" || CONTRACTED[ws[v]] || /^[A-Z]/.test(raw[v - 1] || "") && v > 1 || v > 2 && DET[ws[v - 2]] && !DET[p] && !NO_END[ws[v - 3]] ||
+        // "the areas of the two small squares add up"
+        /[^s]s$/.test(p) && ws.slice(Math.max(1, v - 4), v - 1).some(function(x){ return DET[x]; }) && !/^(of|in|on|at|for|with|from|by)$/.test(ws[v - 2]);
+    });
+    // ("because…", "unless…" finish the sentence before them, unless a comma shows the main clause after: "Because it
+    // rained, we stayed in")
+    if (TRAILS[w0]) return mainAfterComma(1) ? "" : "trails";
+    if (heads.length >= 2 || mainAfterComma(1)) return "";
+    var mains = [];
+    if (sentenceStarts(raw, null, mains).length || mains.length) return "";
+    return "leads";
+  }
+  // "which means cloth", "who lived in Egypt", "that native fish depend on"
+  if ((w0 === "which" || w0 === "who" || w0 === "whose") && (finiteHere(ws, 1) || AUX[w1] || ADVERB[w1])) return "trails";
+  if (w0 === "that" && !AUX[w1] && !finiteHere(ws, 1) && verbs.length === 1 && /^(on|in|of|to|with|for|at|about|from|into)$/.test(last)) return "trails";
+  // "to catch as much sunlight as possible": what for, but not what happens ("to find c, we take the square root" is whole)
+  // (a verb describing a thing in it doesn't count: "to choose colors that look good together")
+  // ("so to build 347" leads into "I need three flats"; "and to choose colors…" finishes the sentence before)
+  if (w0 === "to" && isVerb(w1) && !verbs.some(function(v){ return v > 1 && !/^(that|which|who)$/.test(ws[v - 1]) && !/^(that|which|who)$/.test(ws[v - 2] || ""); })) return /^(and|or|but)$/.test(all[k - 1] || "") ? "trails" : all[k - 1] === "so" && !end ? "leads" : "bare";
+  // "takes about 165 years", "is the biggest planet", "gives off heat": what something does, without the something
+  // (a verb in a clause of its own doesn't count: "released them when they got too big")
+  var side = n;
+  for (var q = 1; q < n; q++) if (SUB_CLAUSE[ws[q]] || /^(that|which|who|when|where)$/.test(ws[q])){ side = q; break; }
+  if (verbs[0] === 0 && !IMPERATIVE[w0] && (AUX[w0] && w0 !== "need" || /^[a-z]+(s|ed)$/.test(w0) && !/ss$/.test(w0) && !NOUNISH[w0] && !NOUNISH[w0.replace(/(es|s)$/, "")] &&
+    !finiteHere(ws, 1) && !/^(and|or)$/.test(w1) && !verbs.some(function(v){ return v > 1 && v < side && !/^(and|or|that|who|which)$/.test(ws[v - 1]); }))) return "trails";
+  // "…when it costs more to make things | if the price of oil": it ends on a clause still waiting for its verb
+  for (var j = n - 2; j > 0 && n - j <= 8; j--){
+    // ("…kinds of loops for loops and while loops": "while" names a thing there)
+    if (!SUB_CLAUSE[ws[j]] || !(DET[ws[j + 1]] || SUBJECT[ws[j + 1]] || /^[A-Z]/.test(raw[j + 1] || ""))) continue;
+    if (!verbs.some(function(v){ return v > j; }) && !/[,.;:!?]$/.test(raw[j - 1] || "")) return "open";
+    break;
+  }
+  if (verbs.length) return "";
+  // "and stand out": more of what the last one did
+  if (borrowed && !IMPERATIVE[w0]) return "trails";
+  // no verb: an instruction ("wiggle your fingers", "eyes up here", "goggles on") or "let's…" is whole
+  if (/^(let's|lets|please|don't|never|always)$/.test(w0) || IMPERATIVE[w0] || isVerb(w0) && !/(s|ed|ing)$/.test(w0) && (IMP_NEXT[w1] || OBJECT[w1])) return "";
+  if (n === 1) return "";
+  // "Next, the fennec fox", "First, militarism": a heading for what comes
+  if (k > 0 && /^(first|second|third|fourth|fifth|next|finally|lastly)$/.test(all[k - 1]) && n <= 5) return "";
+  // "…to stop people | from escaping to the west": what the verb before it needs
+  if (w0 === "from" && /ing$/.test(w1)) return "trails";
+  // "…since 1958, | at a station on top of a volcano in Hawaii.": with its full stop, it closes the sentence before
+  if (end && (LEAD_IN_START[w0] || /^(about|around)$/.test(w0))) return "trails";
+  // "about 66 million years ago", "in 1775", "instead of one king": a time or a place that leads into what happens
+  if ((LEAD_IN_START[w0] || INTRO_PREP[w0] || /^(about|around|nearly|almost)$/.test(w0)) && !(w0 === "like" || w0 === "of")) return "leads";
+  if (/^(ago|later|earlier|before)$/.test(last) && ws.some(function(x){ return TIME[x]; })) return "leads";
+  return "bare";
+}
+/** what the first piece of a stretch of speech needs, before it is mended: "trails" and "bare" pieces go with what was said
+ * before them */
+function opening(text){
+  var words = String(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  var s = sentenceStarts(words)[0] || words.length;
+  return incomplete(splitLong(words.slice(0, s))[0]);
+}
+/** its last piece, before it is mended: "people stopped buying things | when people stopped buying" may go on */
+function closing(text){
+  var words = String(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  var starts = sentenceStarts(words), from = starts.length ? starts[starts.length - 1] : 0, parts = splitLong(words.slice(from));
+  return parts[parts.length - 1].join(" ");
+}
+
+/** Pieces of one stretch of speech that aren't whole thoughts go with the piece they belong to: "the dinosaurs died out" +
+ * "after getting hit by an asteroid", "about 66 million years ago" + "the dinosaurs died out". */
+function mend(parts){
+  var stop = function(x){ return /[.!?]["')\]]*$/.test(x[x.length - 1]); };
+  var p = parts.map(function(x){ return x.slice(); });
+  for (var guard = 0; guard < 40 && p.length > 1; guard++){
+    var joined = false;
+    for (var i = 0; i < p.length && !joined; i++){
+      var need = incomplete(p[i]);
+      if (!need) continue;
+      // a full stop said where it ends: whole as said ("Great.", "Mercury, Venus, Earth.")
+      if (need !== "open" && stop(p[i]) && (i === 0 || stop(p[i - 1]))) continue;
+      var prev = i > 0 ? p[i - 1] : null, next = i < p.length - 1 ? p[i + 1] : null;
+      // the next piece starts a sentence of its own ("okay", "now", praise, a question): not a main clause for this one
+      var nw = next ? next.map(said) : [], nk = 0;
+      while (nk < nw.length && /^(so|then|now|and|but|um|uh)$/.test(nw[nk])) nk++;
+      var nextMain = next && thoughtStart(next, nw) === nk && !incomplete(next) && !WH[nw[nk]] && !(AUX[nw[nk]] && SUBJECT[nw[nk + 1]]);
+      var to = need === "open" ? (next ? 1 : 0) : need === "trails" ? (prev ? -1 : 0) :
+        need === "leads" ? (nextMain ? 1 : prev ? -1 : 0) :
+        // a thing with no verb: first in what was said, it leads into the next ("about 66 million years ago | the dinosaurs
+        // died out"); after something, it finishes it ("the sun is a star | a giant ball of hot glowing gas")
+        (i === 0 && nextMain ? 1 : prev ? -1 : next ? 1 : 0);
+      // a full stop closes a sentence: nothing joins across it ("…looking for invaders. | Some white blood cells," waits for
+      // the rest of its own sentence)
+      if (to < 0 && stop(prev)) to = next && !stop(p[i]) && need !== "trails" ? 1 : 0;
+      else if (to > 0 && stop(p[i])) to = prev && !stop(prev) ? -1 : 0;
+      if (!to) continue;
+      var a = to < 0 ? i - 1 : i;
+      p.splice(a, 2, p[a].concat(p[a + 1]));
+      joined = true;
+    }
+    if (!joined) break;
+  }
+  // too long to read at once (a run-on the words couldn't split, or pieces joined): split again where both sides are whole
+  var out = [];
+  p.forEach(function(x){ halve(x).forEach(function(y){ out.push(y); }); });
+  return out;
+}
+var LONG = 22;
+function halve(words){
+  if (words.length <= LONG) return [words];
+  var ws = words.map(said), best = -1;
+  var whole = function(k){ return k >= 4 && words.length - k >= 4 && !incomplete(words.slice(0, k)) && !incomplete(words.slice(k)); };
+  var nearer = function(k){ return best < 0 || Math.abs(k - words.length / 2) < Math.abs(best - words.length / 2); };
+  // where a clause starts, the cut nearest the middle; failing that, anywhere a new one could start ("…declared war on
+  // Germany in about a week | all the major powers were at war")
+  clauseStarts(words).forEach(function(k){ if (whole(k) && nearer(k)) best = k; });
+  if (best < 0) for (var k = 4; k < words.length - 3; k++){
+    var w = ws[k];
+    if (NO_END[ws[k - 1]] || w === "each" && ws[k + 1] === "other" || !(DET[w] || SUBJECT[w] || CONTRACTED[w] || STARTER[w] || IMPERATIVE[w] || /^[A-Z]/.test(words[k]))) continue;
+    if (whole(k) && nearer(k)) best = k;
+  }
+  return best < 0 ? [words] : halve(words.slice(0, best)).concat(halve(words.slice(best)));
+}
+
+/** A stretch of speech as separate ideas: its sentences, and a long sentence's clauses, each a whole thought. */
 function splitSpoken(text){
   var words = String(text).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   var starts = sentenceStarts(words).concat(words.length), out = [], from = 0;
   starts.forEach(function(s){
-    splitLong(words.slice(from, s)).forEach(function(p){ if (p.length) out.push(p.join(" ")); });
+    splitLong(words.slice(from, s)).forEach(function(p){ if (p.length) out.push(p); });
     from = s;
   });
-  return out;
+  return mend(out).map(function(p){ return p.join(" "); });
 }
 /** What "it" or "they" in the next sentence can mean, after this scene said as text: its first thing. Not an action ("It hangs
  * upside down from a branch" shows hanging, but "then it makes a shell" is still the caterpillar) and not a description
@@ -375,8 +605,10 @@ function continues(text){
   if (ws[0] === "which" && /^(is|are|was|were|means|mean|meant|makes|helps|has)$/.test(ws[1] || "") || ws[0] === "no" && ws[1] === "matter") return true;
   // "the ruler" + "of egypt was called the pharaoh": no sentence starts with "of"
   if (ws[0] === "of" || ws[0] === "than") return true;
+  // "… | because thick clouds trap the heat", "… | unless a force acts on it", "… | such as corn and wheat"
+  if (ws.length >= 2 && (TRAILS[ws[0]] && ws[0] !== "since" || ws[0] === "such" && ws[1] === "as" || /^(including|especially|except)$/.test(ws[0]))) return true;
   if (!ws.length || ws.length > 4) return false;
   if (ws.some(function(w){ return SUBJECT[w] || AUX[w] || CONTRACTED[w]; })) return false;
   return /^(and|or|nor)$/.test(ws[0]) || ws.length >= 3 && /^(and|or)$/.test(ws[ws.length - 2]);
 }
-export { clauseStarts, continues, isVerb, leadsIn, praiseAt, said, sentenceStarts, splitSpoken, talkSubject };
+export { clauseStarts, closing, continues, incomplete, isVerb, leadsIn, opening, praiseAt, said, sentenceStarts, splitSpoken, talkSubject };

@@ -33,7 +33,10 @@ render.js  renderScene: a 320×200 SVG, with a backdrop, the pictures laid out, 
 Live talk (Just talk) uses the same `analyze`, with what was said around the sentence as context (`TalkContext` in
 index.d.ts). Speech from the browser's recogniser has no punctuation, so [speech.js](speech.js) finds where sentences start
 (`splitSpoken`), says when a phrase stops before its idea and should wait for the next (`dangling`, `continues`), and what "it"
-means in the next sentence (`talkSubject`).
+means in the next sentence (`talkSubject`). Every scene is a complete thought: `incomplete` says what a piece of speech still
+needs ("after getting hit by an asteroid" leads into something, "because thick clouds trap the heat" finishes something, "a
+giant ball of hot glowing gas" has no verb), `splitSpoken` puts such a piece back with the one it belongs to, and live talk
+folds one said after a pause into the scene of the sentence it finishes.
 
 ## Files
 
@@ -41,7 +44,7 @@ means in the next sentence (`talkSubject`).
 | --- | --- |
 | [index.js](index.js) | `SceneEngine`, the engine's interface, and small helpers the app needs (what a scene shows, and when). |
 | [analyze.js](analyze.js) | Reading a sentence into a scene, captions (always the words that were said), and turning Claude's plan into scenes. |
-| [speech.js](speech.js) | Live speech: where sentences start with no punctuation, phrases that wait for the rest, what "it" refers to ([words/speech.json](words/speech.json)). |
+| [speech.js](speech.js) | Live speech: where sentences start with no punctuation, whether a piece is a complete thought, phrases that wait for the rest, what "it" refers to ([words/speech.json](words/speech.json)). |
 | [lookup.js](lookup.js) | Looking a word up: plurals and spellings, the teacher's own pictures, words too loose to picture. |
 | [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
 | [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |

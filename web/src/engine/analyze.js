@@ -8,7 +8,7 @@ import { CHAINABLE, RELATION, RELATIONS, REVERSE_NEXT } from "./relations.js"
 import { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, hasCue, hasMathCue, senseOf, usedAsVerb } from "./senses.js"
 import { SETTINGS, SYM_MINOR, WEAK } from "./vocabulary.js"
 import { nameRuns } from "./keywords.js"
-import { clauseStarts, isVerb, splitSpoken } from "./speech.js"
+import { clauseStarts, incomplete, isVerb, splitSpoken } from "./speech.js"
 import { keyPoint, tidySentence } from "./word-cards.js"
 import SPEECH from "./words/speech.json" with { type: "json" }
 function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
@@ -21,7 +21,9 @@ function ruleCaption(sc, raw){
   if (t && tn <= 16) return t;
   // a little longer, and the part that fits would leave some of the scene out: the whole sentence still reads well
   var c = shortCaption(sc, raw);
-  return t && tn <= 20 && (/…$/.test(c) || c.split(" ").length <= 3 || !coversAll(sc, raw, c)) ? t : c;
+  // (up to 30 words rather than cut it short, or to a piece that isn't a whole thought: "From escaping to the West")
+  var part = /…$/.test(c) || !!incomplete(c.split(" "));
+  return t && (tn <= 20 && (c.split(" ").length <= 3 || !coversAll(sc, raw, c)) || tn <= 30 && part) ? t : c;
 }
 function coversAll(sc, raw, c){
   var words = " " + c.toLowerCase() + " ";
@@ -39,6 +41,8 @@ function shortCaption(sc, raw){
   for (var a = 0; a < cs.length - 1; a++) for (var b = a + 1; b < cs.length; b++){
     var lo = cs[a], hi = cs[b];
     if (hi - lo > 16) break;
+    // a caption is a whole thought: not "Now when you mix two primary colors together" without what you get
+    if (incomplete(raw.slice(lo, hi))) continue;
     var got = ats.filter(function(x){ return x >= lo && x < hi; }).length;
     if (got && (!best || got > best.got || got === best.got && hi - lo < best.hi - best.lo && best.lo === lo)) best = { lo: lo, hi: hi, got: got };
   }

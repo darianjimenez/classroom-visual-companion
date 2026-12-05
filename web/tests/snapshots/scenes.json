@@ -1493,8 +1493,7 @@
  },
  "live": {
   "today we are learning about american / football and the rules of the game": [
-   "today we are learning about american football | american football=m:🏈 ‹Today we are learning about american football›",
-   "and the rules of the game | rules=i:clipboard ‹The rules of the game›"
+   "today we are learning about american football and the rules of the game | american football=m:🏈 + rules=i:clipboard ‹Today we are learning about american football and the rules of the game›"
   ],
   "we are going to visit the power / plant to see how electricity is made": [
    "we are going to visit the power plant to see how electricity is made | power plant=i:factory + electricity=i:bolt ‹We are going to visit the power plant to see how electricity is made›"

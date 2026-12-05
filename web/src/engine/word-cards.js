@@ -3,7 +3,7 @@ import { emptyScene } from "./analyze.js"
 import { DIAGRAMS } from "./diagrams/registry.js"
 import { allItems, cap, conceptFor, normalize, trimPunct } from "./lookup.js"
 import { keyMarks, makeContext } from "./keywords.js"
-import { praiseAt, said as said1 } from "./speech.js"
+import { clauseStarts, incomplete, praiseAt, said as said1 } from "./speech.js"
 import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
 import { el, iconArt } from "./render.js"
 import { contextual, cueSet, senseOf } from "./senses.js"
@@ -213,12 +213,13 @@ function keyPoint(text, opt){
   var body = term ? mean : { a: s, b: e };
   var cut = false;
   if (body && body.b - body.a > MAX){
-    var best = -1;
-    for (var k2 = body.a + 4; k2 < body.a + MAX; k2++){
-      if (comma(k2) || /^(because|which|but|so|while|although|when|if)$/.test(w[k2 + 1] || "")) best = k2 + 1;
+    // where a whole thought ends: never mid-clause ("…in about a…"); up to 30 words rather than that
+    var best = -1, rw = raw.slice(body.a, body.b);
+    clauseStarts(rw).forEach(function(k2){ if (k2 >= 5 && k2 <= MAX && !incomplete(rw.slice(0, k2))) best = body.a + k2; });
+    if (best < 0) for (var k2 = body.a + 4; k2 < body.a + MAX; k2++){
+      if ((comma(k2) || /^(because|which|but|so|while|although|when|if)$/.test(w[k2 + 1] || "")) && !incomplete(raw.slice(body.a, k2 + 1))) best = k2 + 1;
     }
-    body = { a: body.a, b: best > 0 ? best : body.a + MAX };
-    cut = true;
+    if (best > 0 || body.b - body.a > 30){ body = { a: body.a, b: best > 0 ? best : body.a + MAX }; cut = true; }
   }
   function toks(r){
     var out = [];

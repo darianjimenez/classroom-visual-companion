@@ -2,6 +2,8 @@
 
 /** A word of a sentence: its text and where it is in the sentence. k: it carries meaning (not "the", "is"); b: it's one of the
  * card's key words, shown in bold. */
+/** what a piece of speech needs to be a complete thought ("" when it is one): see SceneEngineApi.incomplete */
+export type Incomplete = "" | "open" | "leads" | "trails" | "bare"
 export interface Token { t: string; at: number; k?: boolean; b?: boolean }
 
 /** Something a scene shows: a drawing, an emoji or a symbol, and the word that asked for it. */
@@ -106,6 +108,12 @@ export interface SceneEngineApi {
   /** a short piece that only finishes the phrase before it ("work and play", "sleet or hail"): joined to it */
   continues(text: string): boolean
   dangling(text: string): boolean
+  /** "" if the words stand alone as a complete thought; otherwise what they need: "open" (stops before its idea, "is the"),
+   * "leads" (an opening clause or time without its main clause, "if you mix red and blue"), "trails" (finishes what came
+   * before, "because thick clouds trap the heat"), "bare" (a thing with no verb, "a giant ball of hot glowing gas") */
+  incomplete(text: string): Incomplete
+  /** what the first piece of a stretch of speech needs ("trails" and "bare" go with what was said before them) */
+  opening(text: string): Incomplete
   normalize(word: string): string
   lookup(word: string, extra: Extra): { icon?: string; emoji?: string; sym?: string; key?: string } | null | undefined
   isUnsure(word: string, extra: Extra): boolean

@@ -130,6 +130,36 @@ test("live talk: sentences found in speech with no punctuation", () => {
   assert.ok(!E.dangling("a fox"))
 })
 
+// a scene is read on its own, so its words are a whole thought, never a piece of a sentence
+test("live talk: every piece is a complete thought", () => {
+  const { E } = loadEngine()
+  // what a piece needs: "" when it stands alone
+  for (const [t, need] of [["the dinosaurs died out", ""], ["wiggle your fingers", ""], ["When the car stops, your body keeps moving.", ""],
+    ["what makes a planet a planet", ""], ["Next, the fennec fox.", ""], ["after getting hit by an asteroid", "leads"], ["about 66 million years ago", "leads"],
+    ["if I put the north pole of one magnet near the south pole of another magnet", "leads"], ["because thick clouds trap the heat", "trails"],
+    ["which means cloth", "trails"], ["takes about 165 years", "trails"], ["released them when they got too big.", "trails"],
+    ["a giant ball of hot glowing gas", "bare"], ["routes that connected China to Europe", "bare"], ["we're learning about the", "open"],
+    ["another cause is when it costs more to make things if the price of oil", "open"]]) assert.equal(E.incomplete(t), need, t)
+  // the splitter never leaves one on its own
+  for (const t of ["the dinosaurs went extinct after getting hit by an asteroid", "about 66 million years ago the dinosaurs died out after a giant asteroid hit the earth",
+    "venus is the hottest planet even hotter than mercury because thick clouds trap the heat", "raise your hand if you ate breakfast this morning",
+    "when you put them next to each other they make each other look brighter and stand out"]) assert.equal(E.splitSpoken(t).length, 1, t)
+  assert.deepEqual(E.splitSpoken("and resistance is like a narrow section of pipe that makes it harder for water to get through these three are connected by Ohm's law"),
+    ["and resistance is like a narrow section of pipe that makes it harder for water to get through", "these three are connected by Ohm's law"])
+  assert.deepEqual(E.splitSpoken("venus is the hottest planet because thick clouds trap the heat eight planets travel around the sun"),
+    ["venus is the hottest planet because thick clouds trap the heat", "eight planets travel around the sun"])
+  // too long to read at once: split where both sides are whole
+  assert.deepEqual(E.splitSpoken("machine guns poison gas and tanks made it more deadly than any war before in your groups rank the four main causes from most to least important"),
+    ["machine guns poison gas and tanks made it more deadly than any war before in your groups", "rank the four main causes from most to least important"])
+  // live talk waits for the rest of an opening clause, and for on-device voice cut off mid-sentence; a full stop ends it
+  for (const t of ["after getting hit by an asteroid", "If I put the north pole of one magnet near the south pole of another magnet,", "Some white blood cells,",
+    "The light gets in, but the heat can't"]) assert.ok(E.dangling(t), t)
+  for (const t of ["so they're full of carbon.", "Your body makes antibodies and memory cells,", "think about that"]) assert.ok(!E.dangling(t), t)
+  // a caption keeps to a whole thought: the sentence, rather than "From escaping to the West"
+  assert.equal(E.analyze("in 1961 the communist side built the Berlin Wall to stop people from escaping to the West", {}, { words: [], subject: null, recent: [], next: [] }).caption,
+    "In 1961 the communist side built the Berlin Wall to stop people from escaping to the West")
+})
+
 test("live talk: what a sentence shows", () => {
   const { E } = loadEngine()
   const live = (t, ctx = {}) => describe(E.analyze(t, {}, { words: [], subject: null, recent: [], next: [], ...ctx }))

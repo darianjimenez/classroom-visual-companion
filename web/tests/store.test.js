@@ -176,6 +176,25 @@ test("Just talk: half a sentence waits for its other half, and a repeated pictur
   a().finishTalk(); a().showLessons()
 })
 
+test("Just talk: every scene is a complete thought, even when a pause cuts a sentence in two", () => {
+  a().enterTalk()
+  const said = () => S().frames.map((f) => f.scene.caption || f.scene.words?.say || "")
+  // the sentence goes up, then the rest of it comes after a pause: it goes into that scene rather than up on its own
+  talk.voicePhrase("the dinosaurs went extinct", [], 0)
+  mock.timers.tick(2500)
+  talk.voicePhrase("after getting hit by an asteroid", [], 1)
+  mock.timers.tick(6000)
+  assert.deepEqual(said().filter((c) => /asteroid/i.test(c)), ["The dinosaurs went extinct after getting hit by an asteroid"], said().join(" | "))
+  assert.ok(!said().some((c) => /^after/i.test(c)), said().join(" | "))
+  // a thing said after a pause finishes the sentence before it
+  talk.voicePhrase("the sun is a star", [], 2)
+  mock.timers.tick(2500)
+  talk.voicePhrase("a giant ball of hot glowing gas", [], 3)
+  mock.timers.tick(6000)
+  assert.ok(said().some((c) => /^The sun is a star a giant ball of hot glowing gas$/.test(c)), said().join(" | "))
+  a().finishTalk(); a().showLessons()
+})
+
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {
   a().enterTalk()
   talk.voiceInterim(0, "The sun heats")

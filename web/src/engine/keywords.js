@@ -85,6 +85,22 @@ function isList(words){
     words.every(function(tk){ return tk.k || /^(and|or|the|a|an)$/i.test(normalize(tk.t)); });
 }
 
+/** A list of three things or more inside a sentence, with "and" or "or" before the last ("the secondary colors are orange
+ * green and purple", "historians use an acronym: militarism alliances imperialism and nationalism"): the word numbers of
+ * its things. key(i): is word i a thing that could be on the list (not a small word, not a verb). */
+function listItems(ws, key){
+  var out = [];
+  for (var j = 2; j < ws.length - 1; j++){
+    if (!/^(and|or)$/.test(ws[j]) || !key(j + 1)) continue;
+    var a = j;
+    while (a > 0 && key(a - 1)) a--;
+    if (j - a < 2) continue;
+    for (var k = a; k < j; k++) out.push(k);
+    out.push(j + 1);
+  }
+  return out;
+}
+
 /** Names of more than one word in a sentence, by word number: capitalised words side by side, with "of", "on", "the" or
  * "and" between them ("Declaration of Independence"). The first word of a sentence counts only if the next is a name too.
  * Returns { word number: run number }. */
@@ -131,6 +147,9 @@ function keyMarks(kp, lesson){
     chosen[x.st] = 1; picked++;
   });
   scored.forEach(function(x){ if (chosen[x.st]) x.tk.b = true; });
+  // a list in the sentence is all key ("the secondary colors are ORANGE GREEN and PURPLE")
+  var lw = words.map(function(tk){ return normalize(tk.t); });
+  listItems(lw, function(i){ return words[i].k && !isVerb(lw[i]); }).forEach(function(i){ words[i].b = true; });
   words.forEach(function(tk){ if (unit[tk.at] != null && chosen["name" + unit[tk.at]]) tk.b = true; });
   // a word the lesson keeps saying just before a marked one joins it ("a NEW SUBSTANCE", "the HEART RATE")
   for (var j = 1; j < scored.length; j++){
@@ -165,11 +184,16 @@ function captionKeys(sc, lesson){
     return { w: w, s: s, at: i };
   });
   toks.forEach(function(x){ if (x.s >= 4.5 && (!best || x.s > best.s)) best = x; });
-  if (!best) return [];
+  // a list in the caption that the pictures don't show: all its things ("historians use an acronym M A I N: MILITARISM
+  // alliances IMPERIALISM and NATIONALISM")
+  var ws = toks.map(function(x){ return x.w; });
+  var listed = listItems(ws, function(i){ return ws[i].length > 2 && !STOP[ws[i]] && !isVerb(ws[i]); }).filter(function(i){ return !shown[stem(ws[i])]; }).map(function(i){ return ws[i]; });
+  if (!best) return listed.length >= 2 ? listed : [];
   var out = [best.w], nx = toks[best.at + 1], pv = toks[best.at - 1];
   if (nx && !STOP[nx.w] && (nx.s >= 0 && !everyday(nx.w) || together(lesson, best.w, nx.w))) out.push(nx.w);
   // …or the word before it, when the lesson keeps saying them together ("a NEW SUBSTANCE")
   if (pv && !STOP[pv.w] && together(lesson, pv.w, best.w)) out.unshift(pv.w);
+  if (listed.length >= 2) listed.forEach(function(w){ if (out.indexOf(w) < 0) out.push(w); });
   return out;
 }
 /** said side by side more than twice in the lesson: one term ("physical change") */

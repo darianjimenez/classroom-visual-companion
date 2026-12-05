@@ -6,6 +6,8 @@ import type { SceneItem } from "../../engine/index.js"
 
 type Timer = ReturnType<typeof setTimeout>
 
+/** a live picture, with what was said around it: read again as more is said */
+export type LiveRecent = { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; diagram: Scene | null; after: string[]; found: string; sc: Scene }
 export const rt = {
   // the loaded script, word by word, and where playback is
   sentences: [] as { text: string; tokens: string[] }[],
@@ -23,11 +25,18 @@ export const rt = {
   liveQueue: [] as Scene[], liveTimer: undefined as Timer | undefined, lastLiveAt: 0, voiceSeq: 0,
   transcript: [] as string[], talkCtx: { words: [] as string[], subject: null as SceneItem | null, recent: [] as Scene[], diagram: null as Scene | null },
   pending: "", pendingTimer: undefined as Timer | undefined, pendingAt: 0,
+  /** the phrase waiting to be drawn was cut off mid-sentence (the end of a longer one that stopped without a full stop) */
+  pendingOpen: false,
   /** the recogniser's latest guess at each sentence not yet finished, by its number: the next one can start before the last
    * one's final version arrives */
   heard: {} as Record<number, string>,
   /** the last few pictures of the talk and what was said around them, read again as more is said */
-  liveRecent: [] as { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; diagram: Scene | null; after: string[]; found: string; sc: Scene }[],
+  liveRecent: [] as LiveRecent[],
+  /** the last sentence drawn and when, while a piece said after it can still join it ("the dinosaurs died out" … "after
+   * getting hit by an asteroid") */
+  lastDrawn: null as LiveRecent | null, lastDrawnAt: 0,
+  /** …or the last sentence, if it put nothing up ("it has three digits" with the number already showing) */
+  lastBlank: "",
   /** pictures put up from sentences still being said, by the recogniser's number for each (the next sentence can start before
    * the last one's final version arrives), and those of the phrase waiting to be drawn */
   early: {} as Record<number, { text: string; sc: Scene | null }>, pendingEarly: [] as Scene[],
