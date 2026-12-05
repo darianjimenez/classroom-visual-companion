@@ -75,7 +75,7 @@ function contextual(w, i, raw, cues){
     // "go back to your table", "each table has a bag", "your table group": the furniture, not a data table
     case "table": case "tables": return /^(your|our|my|their|each|every)$/.test(pv) || nx === "group" || nx === "groups" ? ic("table") : undefined;
     // learning stations at centre time aren't train stations
-    case "station": case "stations": return hasCue(cues, cueSet("train trains railway subway bus police fire")) ? undefined : null;
+    case "station": case "stations": return hasCue(raw.map(normalize), cueSet("train trains railway subway bus police fire")) ? undefined : null;
     // "the layers press down": pressing, not a printing press
     case "press": case "presses": case "pressed": return /^(down|on|together|the|it|them|against|into|hard)$/.test(nx) ? null : undefined;
     // a cactus's spines, not spinning; otherwise a backbone
@@ -92,6 +92,16 @@ function contextual(w, i, raw, cues){
     case "switch": return /^(the|it|them|places|sides|to|around|seats)$/.test(nx) ? null : undefined;
     case "code": return hasCue(cues, cueSet("computer computers coding coder program programs python app loop loops")) ? undefined : null;
     case "crater": case "craters": return null;
+    // gas for a car, or in prices, is fuel; in science it's the state of matter
+    case "gas": return hasCue(raw.map(normalize), cueSet("car cars truck trucks drive driving gasoline fuel tank pump rent prices needs")) ? em("⛽") : undefined;
+    // the moon's phases are its shapes; "four phases" of mitosis aren't
+    case "phase": case "phases": return hasCue(cues, cueSet("moon moons crescent waxing waning lunar")) ? undefined : null;
+    // "it drops its sediment", "wind drops sand": dropping, not drops of water
+    case "drops": return nx && !/^(of|on|are|were|fall|fell|form|formed|and|in)$/.test(nx) && pv !== "water" && pv !== "rain" ? null : undefined;
+    // "the mouth of a river"
+    case "mouth": return nx === "of" && /^(river|rivers|the|a)$/.test(normalize(raw[i + 2] || "")) && hasCue(raw.map(normalize), cueSet("river rivers delta deltas")) ? ic("river") : undefined;
+    // "the whole side", "the whole thing": all of it, not a whole in fractions
+    case "whole": return nx && !/^(is|and|or|into|in|divided|cut|pizza|number|numbers)$/.test(nx) ? null : undefined;
     // the programming language
     case "python": return hasCue(cues, cueSet("code coding computer computers program programs loop loops print variable")) ? ic("computer") : undefined;
     // the planet, in a talk about space
@@ -108,7 +118,8 @@ function contextual(w, i, raw, cues){
     // "the speaker might say": a person talking, not a loudspeaker
     case "speaker": case "speakers": return hasCue(raw.map(normalize), cueSet("music song songs volume loud sound sounds audio bluetooth phone radio")) ? undefined : ic("speech");
     // "the colors across from each other on the wheel": the colour wheel
-    case "wheel": return hasCue(cues, cueSet("color colors colour colours primary secondary complementary paint")) ? ic("palette") : undefined;
+    case "wheel": return hasCue(cues, cueSet("color colors colour colours primary secondary complementary paint")) ? ic("palette")
+      : hasCue(raw.map(normalize), cueSet("pulley pulleys machine machines axle gear gears lever")) ? ic("gear") : undefined;
     // "the area might get red": a place on the body, not area in maths
     case "area": case "areas": return hasMathCue(raw.map(normalize)) || hasCue(cues, cueSet("perimeter square squares length width rectangle shape shapes units")) ? undefined : null;
     // "twelve bronze tablets": written laws, not a tablet computer

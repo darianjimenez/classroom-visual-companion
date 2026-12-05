@@ -15,6 +15,7 @@ import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
 import { dangling as stopsMidIdea } from "./senses.js"
 import { continues, leadsIn, talkSubject } from "./speech.js"
+import { captionKeys } from "./keywords.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
 import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
 
@@ -78,7 +79,7 @@ export const SceneEngine = {
   // reading sentences
   analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
   renderScene: renderScene,
-  splitSpoken: splitSpoken, dangling: dangling, continues: continues, talkSubject: talkSubject, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  splitSpoken: splitSpoken, dangling: dangling, continues: continues, talkSubject: talkSubject, captionKeys: captionKeys, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when
   firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,

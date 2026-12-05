@@ -1,10 +1,11 @@
 // Prints what the board showed for each spoken lesson, interleaved with what was said, so a person can read it as a student
 // would see it. Run in web/:
-//   node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [part of a title] [--whisper]
+//   node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [part of a title] [--whisper] [--fresh]
 import { standInBrowser } from "./browser.js"
 import { describe } from "./engine.js"
 import { playTalk } from "./live-talk.js"
-import { TALKS } from "./fixtures/talks/index.js"
+import { TALKS as ALL } from "./fixtures/talks/index.js"
+import { FRESH } from "./fixtures/talks/fresh.js"
 import { judge } from "./talk-judge.js"
 
 standInBrowser(1_700_000_000_000)
@@ -14,6 +15,8 @@ useApp.getState().actions.init()
 for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r))
 
 const args = process.argv.slice(2), mode = args.includes("--whisper") ? "whisper" : "chrome"
+// --fresh: only the lessons written after the engine was tuned on the rest
+const TALKS = args.includes("--fresh") ? FRESH : ALL
 const only = args.filter((a) => !a.startsWith("--")).join(" ").toLowerCase()
 const clock = (ms) => Math.floor(ms / 60000) + ":" + String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")
 

@@ -18,17 +18,20 @@ const hash = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c
 const ONES = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
   thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 }
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
-const isNum = (w) => w in ONES || w in TENS || w === "hundred" || w === "thousand" || w === "million"
+const isNum = (w) => w in ONES || w in TENS || w === "hundred" || w === "thousand" || w === "million" || w === "oh"
 function digits(words) {
   const out = []
   for (let i = 0; i < words.length;) {
     const bare = (k) => (words[k] || "").toLowerCase().replace(/[^a-z]/g, "")
     let j = i
-    while (j < words.length && isNum(bare(j)) && !(j > i && /[,.;:!?]$/.test(words[j - 1]))) j++
+    while (j < words.length && isNum(bare(j)) && !(j > i && /[,.;:!?]$/.test(words[j - 1])) && !(bare(j) === "oh" && (j === i || !(bare(j - 1) in ONES || bare(j - 1) in TENS)))) j++
     if (j === i) { out.push(words[i++]); continue }
     const run = words.slice(i, j).map((_, k) => bare(i + k)), tail = words[j - 1].replace(/^.*?([^A-Za-z]*)$/, "$1")
     // two numbers from 10 to 99 side by side are a year: "seventeen sixty five", "nineteen fourteen"
     const groups = []
+    // "eighteen oh three": a year
+    const oh = run.indexOf("oh")
+    if (oh === 1 && run.length === 3 && ONES[run[0]] >= 10 && ONES[run[2]] < 10) { out.push(String(ONES[run[0]] * 100 + ONES[run[2]]) + tail); i = j; continue }
     for (const w of run) {
       const last = groups[groups.length - 1]
       if (w in TENS) groups.push(TENS[w])

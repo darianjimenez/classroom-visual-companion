@@ -3,6 +3,7 @@ import { emptyScene } from "./analyze.js"
 import { DIAGRAMS } from "./diagrams/registry.js"
 import { allItems, cap, conceptFor, normalize, trimPunct } from "./lookup.js"
 import { keyMarks, makeContext } from "./keywords.js"
+import { praiseAt, said as said1 } from "./speech.js"
 import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
 import { el, iconArt } from "./render.js"
 import { contextual, cueSet, senseOf } from "./senses.js"
@@ -249,6 +250,9 @@ function keyPoint(text, opt){
   // lots of great answers"
   var said = raw.slice(lead, e).join(" ").toLowerCase().replace(/[^a-z' ]/g, "").trim();
   if (CARD_SIGNPOST.test(said)) return null;
+  // praise, with the name of who earned it: "Wow, Mia!", "Good catch, Leo", "Great question, Marcus"
+  var pr = raw.slice(lead, e), prw = pr.map(said1);
+  if (pr.length && praiseAt(pr, prw, 0) === pr.length) return null;
   if (opt.live && !main && keyN < (kind === "idea" || (kind === "question" && !WC_WH[w[s]]) ? 2 : 1)) return null;
   if (!keyN) all.forEach(function(tk){ tk.k = true; });
   return { kind: kind, tag: tag, main: main, words: words, first: all.length ? Math.min.apply(null, all.map(function(tk){ return tk.at; })) : 0, raw: raw, lead: lead, e: e, allKey: !keyN };

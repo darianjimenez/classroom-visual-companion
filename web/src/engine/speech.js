@@ -37,6 +37,7 @@ var TIME = toSet(SPEECH.timeNouns);
 var PLURAL = toSet(SPEECH.irregularPlurals);
 var TRANSITIVE = toSet(SPEECH.transitive);
 var NOUNISH = toSet(SPEECH.nounish);
+var CLASSROOM = toSet(SPEECH.classroomPlaces);
 var NUMBER = toSet("one two three four five six seven eight nine ten eleven twelve twenty hundred thousand million half".split(" "));
 var LEAD_IN_START = toSet(SPEECH.leadInStart);
 var TWO_OBJECTS = toSet(SPEECH.twoObjects);
@@ -64,7 +65,11 @@ var NOT_VERB_AFTER = toSet(["the", "a", "an", "new", "big", "small", "old", "oth
 /** is word k a verb where it stands? "plants" after "new" is a thing; "-ing" with no "is" before it isn't a sentence's verb */
 function verbHere(ws, k){
   var w = ws[k], p = ws[k - 1] || "";
-  if (!isVerb(w)) return false;
+  // a word the lists don't know is still a verb right after its subject or a helping verb: "we recycle", "they paddled",
+  // "can unzip"
+  if (!isVerb(w)) return /^(i|we|they|he|she|it|can|could|will|would|should|must|might|may|to|don't|doesn't|didn't|won't|can't)$/.test(p) &&
+    /^[a-z]+$/.test(w) && w.length > 2 && !NO_END[w] && !DET[w] && !ADVERB[w] && !DESCRIBING[w] && !LEADS_IN[w] && !OBJECT[w] && !SUBJECT[w] &&
+    !/ly$/.test(w) && !PRAISE[w] && !STARTER[w];
   // "pays you interest", "gives us checkups": after "give you", "tell them"…, a thing
   if (OBJECT[p] && p !== "it" && TWO_OBJECTS[ws[k - 2] || ""] && !/(ed|ing)$/.test(w)) return false;
   // a word that is more often a thing ("hand", "ring", "plant") is a verb only after its subject or a helping verb
@@ -247,6 +252,16 @@ function sentenceStarts(raw, why, mains){
     // "when it gets too big for its skin | the caterpillar sheds its skin": the first sentence start after "when…" is its
     // main clause, so it stays
     if (sub >= 0 && !strong){ sub = -1; if (mains) mains.push(i); continue; }
+    // "…don't do those things | in your sorting packet cut out the pictures": a place in the classroom leads into the
+    // instruction after it
+    if (kind === "instruction" || kind === "subject" && /^(you|you'll|you're)$/.test(w)){
+      var pp = -1;
+      for (var q = i - 1; q >= Math.max(start + 3, i - 5); q--){
+        if (/^(in|on|for|at|with|during)$/.test(ws[q])){ pp = q; break; }
+        if (verbHere(ws, q) || CONJ[ws[q]]) break;
+      }
+      if (pp > 0 && CLASSROOM[ws[i - 1]] && hasVerb(ws, start, pp)){ cut(pp, kind); continue; }
+    }
     // "…wrote in hieroglyphics | tomorrow you're going to write", "… | for example the classroom…": these open the next one
     if (prev2 === "for" && (prev === "example" || prev === "now" || prev === "instance") && left >= 5) cut(i - 2, kind);
     else if (LEADS_IN[prev] && !(/^(first|second|third)$/.test(prev) && verbHere(ws, i - 2)) && left >= 4 && !NO_END[prev2]) cut(i - 1, kind);
@@ -318,8 +333,8 @@ function talkSubject(sc, text){
   // "That's where the mass comes from…", "that's why…": still about what came before
   if (/^(that's|that|this|here's|there's)$/.test(ws[0] || "") && /^(where|why|how|because|what|when|called|is|means)$/.test(ws[1] || "")) return undefined;
   // "The plates float on top of the mantle" as words: "they" next means the plates, which have no picture, so not the mantle
-  if (sc.words) return DET[ws[0]] || ws[0] && !SUBJECT[ws[0]] && !CONTRACTED[ws[0]] && !WH[ws[0]] && !AUX[ws[0]] ? null : undefined;
-  if (sc.diagram || sc.photo) return undefined;
+  // the same for a diagram ("Microwaves, like your microwave oven" on the spectrum: "they" next are the microwaves)
+  if (sc.words || sc.diagram || sc.photo) return DET[ws[0]] || ws[0] && !SUBJECT[ws[0]] && !CONTRACTED[ws[0]] && !WH[ws[0]] && !AUX[ws[0]] ? null : undefined;
   var list = sc.subjects || [];
   // "Merchants traveled in large groups called caravans for safety": the sentence was about merchants, who have no picture;
   // "they" next is them, not safety

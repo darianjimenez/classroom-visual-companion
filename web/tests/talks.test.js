@@ -1,4 +1,4 @@
-// Can a student follow Just talk? Fifty-five three-minute lessons, kindergarten to high school (fixtures/talks), are spoken into
+// Can a student follow Just talk? Seventy-three three-minute lessons, kindergarten to high school (fixtures/talks), are spoken into
 // the store the way the microphone delivers them: by the browser's recogniser (no punctuation, a phrase at every pause) and by
 // Whisper on the device (punctuated, up to 12 seconds at a time). Each board is then checked the way a student meets it
 // (talk-judge.js): the lesson's terms are there to see, every caption is what was said, nothing goes up that was wrong before,
@@ -19,13 +19,13 @@ useApp.getState().actions.init()
 for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r))
 
 // every lesson: limits a board must keep to
-const EACH = { madeUp: 0, wrongPics: 0, unseen: 1, fragments: 4, terms: 0.5, late: 0.2, perMin: 14 }
+const EACH = { madeUp: 0, wrongPics: 0, unseen: 0, fragments: 4, terms: 0.5, late: 0.2, perMin: 14 }
 // all lessons together
-// (when this was written: 377 of 422 terms both ways; scraps 15 and 11 in about 2,000 scenes; late 76 and 56; one never on
+// (when this was written: 491 and 495 of 547 terms; scraps 15 and 17 in about 2,500 scenes; late 101 and 69; none lost off
 // screen. Before the work it was written for, 80% of terms, a fifth of the scenes run-on sentences, and made-up captions.)
 const ALL = {
-  chrome: { terms: 0.88, scraps: 0.009, late: 0.042, unseen: 1 },
-  whisper: { terms: 0.88, scraps: 0.007, late: 0.03, unseen: 1 },
+  chrome: { terms: 0.89, scraps: 0.008, late: 0.042, unseen: 0 },
+  whisper: { terms: 0.89, scraps: 0.008, late: 0.03, unseen: 0 },
 }
 
 for (const mode of ["chrome", "whisper"]) {

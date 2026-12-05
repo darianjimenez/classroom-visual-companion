@@ -213,6 +213,17 @@ function analyze(text, extra, context){
     if (c) concepts.push({ i: i, icon: c.icon, emoji: c.emoji, sym: c.sym, key: c.key, label: labelOf(raw[i]), weak: !!WEAK[w] && extraConcept(w, extra) === undefined,
       minor: !!c.sym && !!SYM_MINOR[c.sym], extraSym: !!c.sym });
   }
+  // a thing with its name after it ("a young scientist named Charles Darwin", "a ship called the Beagle"): the picture is
+  // labelled with the name, which says more than "scientist"
+  var named = {};
+  concepts.forEach(function(c){
+    if (!/^(named|called)$/.test(norm[c.i + 1] || "")) return;
+    var k = c.i + 2;
+    if (norm[k] === "the" && /^[A-Z]/.test(raw[k + 1] || "")) k++;
+    var run = [];
+    while (k < n && run.length < 4 && /^[A-Z][a-z]/.test(String(raw[k]).replace(/^[^A-Za-z]+/, ""))){ run.push(trimPunct(raw[k])); named[k] = 1; k++; }
+    if (run.length) c.label = run.join(" ");
+  });
   // 3. "In a democracy, citizens choose…", "Using the sun's energy, the leaf…", "Inside the chrysalis, the caterpillar…": an
   // opening phrase sets the scene; the sentence is about what follows it
   var front = frontPhraseEnd(raw, norm);
@@ -233,7 +244,7 @@ function analyze(text, extra, context){
   // set off the Great Depression") is about that name: its card shows the name in bold, with the pictures beside it
   if (context && concepts.length <= 2){
     var runs = nameRuns(raw);
-    if (Object.keys(runs).some(function(k){ return !concepts.some(function(c){ return c.i === +k; }); }) && !concepts.some(function(c){ return runs[c.i] != null; })) return emptyScene();
+    if (Object.keys(runs).some(function(k){ return !named[k] && !concepts.some(function(c){ return c.i === +k; }); }) && !concepts.some(function(c){ return runs[c.i] != null; })) return emptyScene();
   }
   // a definition whose term has no picture of its own ("A life cycle is all the changes an animal goes through"): its word
   // card says more than a picture of something in the meaning

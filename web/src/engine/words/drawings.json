@@ -41,7 +41,7 @@
       "worker", "voter", "class"
     ],
     "ship": ["ship","boat","sailor","navy","explorer"],
-    "gear": ["machine","gear","wheel","engine","motor","mechanism"],
+    "gear": ["machine","gear","engine","motor","mechanism"],
     "lever": ["lever","seesaw"],
     "robot": ["robot"],
     "book": ["book","story","reading","library","novel"],

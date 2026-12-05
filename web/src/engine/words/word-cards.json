@@ -367,7 +367,11 @@
     "actually",
     "also",
     "plus",
-    "hey"
+    "hey",
+    "hm",
+    "mm",
+    "mmm",
+    "ha"
   ],
   "leadComma": [
     "right",
@@ -400,7 +404,14 @@
     "okay",
     "ok",
     "alright",
-    "guys"
+    "guys",
+    "hmm",
+    "hm",
+    "mm",
+    "mmm",
+    "um",
+    "uh",
+    "ha"
   ],
   "tailComma": [
     "everyone",

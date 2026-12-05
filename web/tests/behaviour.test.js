@@ -24,6 +24,18 @@ const CASES = [
   ["The Federal Reserve can raise interest rates to slow inflation.", { not: "mouse" }],
   ["Getting enough sleep helps your brain store memories.", { not: "🏬" }],
   ["This happens in two stages.", { not: "s:stag" }],
+  // found in lessons spoken into Just talk (tests/fixtures/talks)
+  ["The nuclear membrane breaks down.", { has: "i:cell", not: "☢" }],
+  ["A circle is round, like a wheel on a bus.", { not: "gear" }],
+  ["A car needs gas, kind of like food.", { has: "⛽", not: "vapor" }],
+  ["That's how deltas form at the mouth of a river.", { not: "i:mouth" }],
+  ["Your shoulder is a ball and socket joint.", { not: "plug" }],
+  ["There was only one political party.", { not: "🎉" }],
+  ["When a river slows down, it drops its sediment.", { not: "i:drop" }],
+  ["Mitosis has four phases.", { not: "🌓" }],
+  ["A young scientist named Charles Darwin sailed on a ship called the Beagle.", { has: "Charles Darwin=i:person" }],
+  ["Consumers in a food chain eat other living things.", { not: "🛒" }],
+  ["The Stamp Act taxed paper, and the mail carrier brings the letters to your house.", { not: "🔤" }],
   // places and names
   ["Japan, China and South Korea are in East Asia.", { has: "s:country-japan" }],
   ["Virginia and Massachusetts were two of the first colonies.", { has: "s:state-virginia" }],
@@ -135,6 +147,12 @@ test("live talk: what a sentence shows", () => {
   // "the whole cycle starts again" brings back the cycle's diagram
   const diagram = E.diagramScene("Today we are going to learn about the life cycle of a butterfly.")
   assert.match(live("and the whole cycle starts again", { diagram }), /^DIAGRAM butterflylife/)
+  // a caption shows the lesson's word the pictures don't, in bold: "That's a PHYSICAL CHANGE when ice melts into water"
+  const talk = ["There are two kinds of changes, physical changes and chemical changes.", "A physical change is a change in size or shape.",
+    "Cutting paper is a physical change.", "Melting ice is a physical change too.", "Burning wood makes ash.", "Rust is a new substance.",
+    "You can't unbake a cake.", "Look for bubbles and a new smell."]
+  const ice = E.analyze("that's a physical change when ice melts into water", {}, { words: [], subject: null, recent: [], next: [] })
+  assert.deepEqual(E.captionKeys(ice, E.lessonContext(talk)), ["physical", "change"])
   // "Uranus spins on its side" isn't a cycle of what came before
   assert.doesNotMatch(live("then comes Uranus which spins on its side", { recent: [E.analyze("the asteroid belt", {})] }), /comet/)
 })

@@ -2,9 +2,10 @@
 // sentence carry some meaning, but few are what it's about: "Over time, more and more people agreed that they should govern
 // themselves" is about governing themselves, not about time or people. The lesson around the sentence helps decide: a word it
 // defines, puts in its title or keeps coming back to is likely key; an everyday word ("believe", "time", "pay") rarely is.
-import { conceptFor, looseWord, normalize } from "./lookup.js"
+import { allItems, conceptFor, looseWord, normalize } from "./lookup.js"
 import { isVerb } from "./speech.js"
 import EVERYDAY from "./words/everyday.json" with { type: "json" }
+import CARDS from "./words/word-cards.json" with { type: "json" }
 
 var COMMON = {};
 EVERYDAY.verbs.concat(EVERYDAY.forms, EVERYDAY.nouns, EVERYDAY.describing, EVERYDAY.linking).forEach(function(w){ COMMON[w] = 1; });
@@ -31,14 +32,20 @@ function everyday(w){
 /** What a lesson's sentences say about its words, for keyMarks: the terms it defines or names as its topic, the words of its
  * title, and how many sentences use each word. terms: from cards' big words (word-cards.js lessonContext). */
 function makeContext(sentences, terms, title){
-  var counts = {}, tset = {}, titleSet = {};
+  var counts = {}, pairs = {}, tset = {}, titleSet = {};
   sentences.forEach(function(s){
-    var seen = {};
-    String(s).split(/\s+/).forEach(function(r){ var w = stem(normalize(r)); if (w.length > 2 && !seen[w]){ seen[w] = 1; counts[w] = (counts[w] || 0) + 1; } });
+    var seen = {}, prev = "";
+    String(s).split(/\s+/).forEach(function(r){
+      var w = stem(normalize(r));
+      if (w.length > 2 && !seen[w]){ seen[w] = 1; counts[w] = (counts[w] || 0) + 1; }
+      // two words said together again and again are one term: "physical change", "heart rate"
+      if (prev && w && !seen[prev + " " + w]){ seen[prev + " " + w] = 1; pairs[prev + " " + w] = (pairs[prev + " " + w] || 0) + 1; }
+      prev = w;
+    });
   });
   terms.forEach(function(t){ String(t).split(/\s+/).forEach(function(r){ var w = stem(normalize(r)); if (w.length > 2 && !COMMON[w]) tset[w] = 1; }); });
   String(title || "").split(/\s+/).forEach(function(r){ var w = stem(normalize(r)); if (w.length > 2 && !COMMON[w]) titleSet[w] = 1; });
-  return { counts: counts, terms: tset, title: titleSet, n: sentences.length };
+  return { counts: counts, pairs: pairs, terms: tset, title: titleSet, n: sentences.length };
 }
 
 /** how likely a word of the card is to be what it's about. kp: the card (its words, the sentence, what kind it is) */
@@ -125,12 +132,46 @@ function keyMarks(kp, lesson){
   });
   scored.forEach(function(x){ if (chosen[x.st]) x.tk.b = true; });
   words.forEach(function(tk){ if (unit[tk.at] != null && chosen["name" + unit[tk.at]]) tk.b = true; });
+  // a word the lesson keeps saying just before a marked one joins it ("a NEW SUBSTANCE", "the HEART RATE")
+  for (var j = 1; j < scored.length; j++){
+    var y = scored[j - 1], z = scored[j];
+    if (z.tk.b && !y.tk.b && y.tk.at === z.tk.at - 1 && together(lesson, y.tk.t, z.tk.t)) y.tk.b = true;
+  }
   // keep a phrase whole: the word right after a marked one joins it, if it isn't an everyday word ("positive ions",
   // "MLA format")
   for (var i = 1; i < scored.length && picked < budget + 1; i++){
     var x = scored[i], before = scored[i - 1];
-    if (x.tk.b || !before.tk.b || before.tk.at !== x.tk.at - 1 || x.s < 0 || everyday(normalize(x.tk.t))) continue;
+    if (x.tk.b || !before.tk.b || before.tk.at !== x.tk.at - 1) continue;
+    if ((x.s < 0 || everyday(normalize(x.tk.t))) && !together(lesson, before.tk.t, x.tk.t)) continue;
     x.tk.b = true; picked++;
   }
 }
-export { everyday, keyMarks, makeContext, nameRuns, stem as keyStem };
+var STOP = {};
+CARDS.stop.concat(CARDS.light).forEach(function(w){ STOP[w] = 1; });
+/** A picture's caption, with the lesson's key word in it that the pictures don't show: "That's a PHYSICAL CHANGE when ice
+ * melts into water" shows ice and water, and the term the lesson is about is in the words. Only a word the lesson defines,
+ * keeps coming back to, or that looks like a term counts, with the word after it if it belongs to it. Returns the words to
+ * show in bold, lower case (normalize). */
+function captionKeys(sc, lesson){
+  if (!sc || !sc.show || sc.words || sc.diagram || !sc.caption || !lesson) return [];
+  var raw = String(sc.caption).replace(/…$/, "").split(/\s+/), shown = {};
+  allItems(sc).forEach(function(x){ String(x.label).split(/[\s&]+/).forEach(function(w){ if (w) shown[stem(normalize(w))] = 1; }); });
+  var kp = { raw: raw, kind: "idea" }, best = null;
+  var toks = raw.map(function(t, i){
+    var w = normalize(t);
+    var ok = w.length > 2 && !STOP[w] && !everyday(w) && !shown[stem(w)];
+    // the picture bonus is for things shown; here only what the lesson says about the word counts
+    var s = ok ? score({ t: t, at: i }, kp, lesson) - (!looseWord(w) && conceptFor(w, null) ? 1.5 : 0) : -9;
+    return { w: w, s: s, at: i };
+  });
+  toks.forEach(function(x){ if (x.s >= 4.5 && (!best || x.s > best.s)) best = x; });
+  if (!best) return [];
+  var out = [best.w], nx = toks[best.at + 1], pv = toks[best.at - 1];
+  if (nx && !STOP[nx.w] && (nx.s >= 0 && !everyday(nx.w) || together(lesson, best.w, nx.w))) out.push(nx.w);
+  // …or the word before it, when the lesson keeps saying them together ("a NEW SUBSTANCE")
+  if (pv && !STOP[pv.w] && together(lesson, pv.w, best.w)) out.unshift(pv.w);
+  return out;
+}
+/** said side by side more than twice in the lesson: one term ("physical change") */
+function together(lesson, a, b){ return !!lesson && !!lesson.pairs && (lesson.pairs[stem(normalize(a)) + " " + stem(normalize(b))] || 0) >= 3; }
+export { captionKeys, everyday, keyMarks, makeContext, nameRuns, stem as keyStem };

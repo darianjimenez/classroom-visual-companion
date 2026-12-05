@@ -48,7 +48,7 @@ function queueScene(sc: Scene) {
   q.push(sc); queuedAt.set(sc, Date.now())
   // too many waiting: one goes straight into the storyboard, so nothing said is lost and the screen stays current. The one
   // that shows nothing new (its pictures and key words have all been up) goes first, otherwise the oldest.
-  while (q.length > 3) {
+  while (q.length > 4) {
     const k = q.findIndex((x) => E.sceneWords(x).every((w) => rt.shownWords[w]))
     fileFrame(q.splice(k >= 0 && k < q.length - 1 ? k : 0, 1)[0])
   }
@@ -139,6 +139,8 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   const before = { ...rt.talkCtx }
   const found = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
   let sc = found.show ? found : E.wordScene(text, { live: true, lesson: lessonContext() })
+  // the lesson's word the pictures don't show is bold in the caption ("That's a PHYSICAL CHANGE when ice melts…")
+  if (sc.show && !sc.words) { const bold = E.captionKeys(sc, lessonContext()); if (bold.length) sc = { ...sc, bold } }
   const hl = E.highlightAts(sc)
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)

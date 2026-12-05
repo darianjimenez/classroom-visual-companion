@@ -6,6 +6,9 @@ import { isVerb, leadsIn } from "../src/engine/speech.js"
 
 const stem = (w) => {
   w = E.normalize(w)
+  // "melting" is there when "melts" is
+  if (w.length > 5 && /ing$/.test(w)) w = w.slice(0, -3)
+  else if (w.length > 4 && /ed$/.test(w)) w = w.slice(0, -2)
   return w.length > 4 && /(ches|shes|xes|zes|sses)$/.test(w) ? w.slice(0, -2) : w.length > 3 && /ies$/.test(w) ? w.slice(0, -3) + "y"
     : w.length > 3 && /[^su]s$/.test(w) ? w.slice(0, -1) : w
 }
@@ -27,6 +30,7 @@ export function visible(sc) {
   else {
     (sc.subjects || []).concat(sc.objects || [], sc.then ? sc.then.objects : []).forEach((x) => add(x.label))
     add(sc.verb); if (sc.then) add(sc.then.verb)
+    ;(sc.bold || []).forEach(add)
   }
   return out
 }

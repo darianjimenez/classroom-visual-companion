@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { SceneEngine } from "../src/engine/index.js"
+const E = SceneEngine
 import { LESSONS } from "../src/engine/lessons.js"
 
 // the symbol table arrives in the app after the first screen; here it is handed over once, before any test runs
@@ -27,7 +28,8 @@ export function describe(sc) {
   let s = (sc.subjects || []).map(pic).join(" + ")
   if (sc.relation && sc.relation !== "and" && sc.objects && sc.objects.length) s += " " + sc.verb + "→ " + sc.objects.map(pic).join(" + ")
   if (sc.then) s += " → " + sc.then.verb + " " + sc.then.objects.map(pic).join(" + ")
-  return s + " ‹" + sc.caption + "›"
+  const caption = sc.bold && sc.bold.length ? sc.caption.split(" ").map((w) => (sc.bold.includes(E.normalize(w)) ? w.toUpperCase() : w)).join(" ") : sc.caption
+  return s + " ‹" + caption + "›"
 }
 // drawings get numbered ids in the order they are drawn; take them out so a picture's fingerprint doesn't depend on that order
 export const svgHash = (svg) => createHash("sha1").update(String(svg).replace(/\bs\d+_/g, "s_")).digest("hex").slice(0, 12)

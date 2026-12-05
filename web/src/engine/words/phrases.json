@@ -144,7 +144,12 @@
       "whole notes": "i:note",
       "eighth note": "i:note",
       "eighth notes": "i:note",
-      "quarter rest": "s:silence"
+      "quarter rest": "s:silence",
+      "nuclear membrane": "i:cell",
+      "nuclear envelope": "i:cell",
+      "ball and socket": "i:bone",
+      "political party": "-",
+      "political parties": "-"
     },
     "places, history, civics": {
       "industrial revolution": "i:factory",

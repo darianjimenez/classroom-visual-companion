@@ -32,6 +32,8 @@ export interface Scene {
   words?: WordCard
   /** one of the teacher's own pictures; href is empty until the file has loaded */
   photo?: Photo
+  /** words of the caption to show in bold (lower case, as normalize gives them): the lesson's key words the pictures don't show */
+  bold?: string[]
 }
 
 /** A teacher's picture, as a scene shows it. */
@@ -99,6 +101,8 @@ export interface SceneEngineApi {
   /** what "it" or "they" in the next sentence can mean after this scene: its first thing that isn't an action or a
    * description. undefined: keep the talk's subject (the sentence was itself about "it", or has no such thing); null: forget it */
   talkSubject(sc: Scene, text?: string): SceneItem | null | undefined
+  /** the caption's words to show in bold: a key word of the lesson that the pictures don't show */
+  captionKeys(sc: Scene, lesson: LessonContext | null): string[]
   /** a short piece that only finishes the phrase before it ("work and play", "sleet or hail"): joined to it */
   continues(text: string): boolean
   dangling(text: string): boolean

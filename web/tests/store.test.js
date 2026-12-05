@@ -229,7 +229,7 @@ test("Just talk: the board keeps up when several ideas come at once", () => {
   a().sayTyped("A volcano erupts. The rocket flies to the moon. A whale swims in the ocean. The farmer feeds the cow. Bees visit flowers.")
   // a backlog goes up 2 seconds apart, not a full hold each, and nothing is left out (the clock steps a second at a time:
   // in one big step the test clock would already read the end when the first timer fires)
-  for (let i = 0; i < 7; i++) mock.timers.tick(1000)
+  for (let i = 0; i < 9; i++) mock.timers.tick(1000)
   assert.deepEqual(S().frames.map((f) => f.scene.caption), ["A volcano erupts", "The rocket flies to the moon", "A whale swims in the ocean", "The farmer feeds the cow", "Bees visit flowers"])
   // and a single picture kept waiting goes up within about 3 seconds of being ready
   a().sayTyped("The knight holds a shield.")
