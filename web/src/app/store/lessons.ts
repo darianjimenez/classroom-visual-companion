@@ -16,7 +16,7 @@ import { carryOver, sweepVisuals } from "./visuals.ts"
 
 /** quiet: on opening the app, with no notice and no scrolling */
 export function selectLesson(L: Lesson, quiet?: boolean) {
-  set({ landing: false, lessonId: L.id, script: L.text, visuals: L.visuals ?? [], chosen: choicesOf(L.plan) })
+  set({ lessonId: L.id, script: L.text, visuals: L.visuals ?? [], chosen: choicesOf(L.plan) })
   if (quiet) { loadScript(); updateSource(); return }
   resetPlayback(); renderUnsure(); setBoardHeading(); updateSource()
   toast("Ready: “" + L.title + "”", NEAR_LIST)
@@ -33,17 +33,15 @@ export function deleteLesson(L: Lesson) {
   toast("Deleted “" + L.title + "”", NEAR_LIST)
   void sweepVisuals()
 }
-/** no lesson chosen: an empty script and a board with nothing to start */
-export function clearLesson() {
-  set({ lessonId: null, script: "", saveTitle: "", visuals: [], chosen: {} })
-  resetPlayback(); setBoardHeading(); updateSource(); renderUnsure()
-}
 export function newLesson() {
   const txt = get().script.trim(), L = curLesson()
   // a library or saved lesson is safe to clear; unsaved writing is kept
-  if (!txt || (L && L.text.trim() === txt)) clearLesson()
+  if (!txt || (L && L.text.trim() === txt)) {
+    set({ lessonId: null, script: "", saveTitle: "", visuals: [], chosen: {} })
+    resetPlayback(); setBoardHeading(); updateSource(); renderUnsure()
+  }
   if (get().talk) exitTalk(false)
-  set({ landing: false, panel: "script" })
+  set({ panel: "script" })
 }
 export function setScript(script: string) {
   const before = get().script

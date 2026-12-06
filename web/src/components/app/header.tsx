@@ -33,7 +33,6 @@ function IconButton({ label, onClick, children, className }: { label: string; on
 
 export function Header() {
   const talk = useApp((s) => s.talk)
-  const landing = useApp((s) => s.landing)
   const a = useApp((s) => s.actions)
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
@@ -43,7 +42,7 @@ export function Header() {
           <Logo className="size-7 shrink-0" />
           <span className="hidden text-xl leading-none font-bold tracking-tight text-brand sm:inline">plato</span>
         </button>
-        <Tabs value={landing ? "" : talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
+        <Tabs value={talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
           <TabsList>
             <TabsTrigger value="lessons" className="px-2 sm:px-3"><BookOpen />Lessons</TabsTrigger>
             <TabsTrigger value="talk" className="px-2 sm:px-3"><Mic />Just talk</TabsTrigger>

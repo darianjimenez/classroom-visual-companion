@@ -39,12 +39,9 @@ function check(key, value) {
   if (was !== now) assert.fail(key + "\n  saved: " + String(was).slice(0, 400) + "\n  now:   " + now.slice(0, 400))
 }
 
-test("opening the app: the landing page, no lesson chosen; then the first lesson is picked", async () => {
+test("opening the app: the first lesson is ready", async () => {
   a().init()
   await settle()
-  assert.equal(S().landing, true); assert.equal(S().lessonId, null); assert.equal(S().script, "")
-  a().selectLesson(a().allLessons()[0])
-  assert.equal(S().landing, false)
   check("open", board())
 })
 
@@ -230,21 +227,38 @@ test("Just talk: a time said on its own goes with what happened then, by the pau
   a().finishTalk(); a().showLessons()
 })
 
-test("the logo goes to the landing page: nothing playing, open or chosen", () => {
-  const home = () => ({ landing: S().landing, talk: S().talk, playing: S().playing, panel: S().panel, recap: S().recapOpen, frames: S().frames.length, lesson: S().lessonId, script: S().script })
-  const landing = { landing: true, talk: false, playing: false, panel: null, recap: false, frames: 0, lesson: null, script: "" }
+test("the logo goes home: the lessons, this lesson ready to start, nothing playing or open", () => {
+  const home = () => ({ talk: S().talk, playing: S().playing, panel: S().panel, recap: S().recapOpen, frames: S().frames.length, stage: S().stage, title: S().start.title })
+  // the lesson's start card, as the app opens with it
+  const start = { talk: false, playing: false, panel: null, recap: false, frames: 0, stage: "empty", title: S().start.title }
   // from part way through a lesson, with a panel open
-  a().selectLesson(a().allLessons()[0]); a().nextSentence(); a().nextSentence(); a().openPanel("settings")
+  a().nextSentence(); a().nextSentence(); a().openPanel("settings")
   a().goHome()
-  assert.deepEqual(home(), landing)
-  // a way in from the landing page
-  a().enterApp("lessons"); assert.equal(S().landing, false); assert.equal(S().start.hasScript, false)
+  assert.deepEqual(home(), start)
   // from Just talk, with something on the board
   a().enterTalk(); a().sayTyped("Volcanoes erupt when hot magma rises.")
   a().goHome()
-  assert.deepEqual(home(), landing)
-  a().enterApp("talk"); assert.equal(S().talk, true); a().exitTalk(false)
-  a().goHome(); a().enterApp("sample"); assert.equal(S().playing, true); a().pause()
+  assert.deepEqual(home(), start)
+})
+
+test("leaving a lesson keeps the work: a played premade lesson is copied to My lessons, a lesson only looked at is not", () => {
+  if (S().talk) a().exitTalk(false)
+  const first = a().allLessons()[0], before = S().mine.length
+  // only looked at
+  a().selectLesson(first); a().newLesson()
+  assert.equal(S().mine.length, before)
+  // played: a copy, once, and the original is untouched
+  a().selectLesson(first); a().nextSentence(); a().enterTalk()
+  assert.equal(S().mine.length, before + 1); assert.equal(S().mine[0].title, first.title)
+  assert.equal(a().allLessons()[0].text, first.text)
+  a().exitTalk(false); a().selectLesson(first); a().nextSentence(); a().enterTalk()
+  assert.equal(S().mine.length, before + 1)
+  // writing that was never saved
+  a().exitTalk(false); a().newLesson(); a().setScript("Frogs start as tadpoles. They grow legs."); a().selectLesson(first)
+  assert.equal(S().mine.length, before + 2); assert.ok(S().mine[0].text.startsWith("Frogs start"))
+  // a lesson of the teacher's own, changed, is saved over itself
+  a().selectLesson(S().mine[0]); a().setScript("Frogs start as tadpoles. They grow legs and lungs."); a().selectLesson(first)
+  assert.equal(S().mine.length, before + 2); assert.ok(S().mine[0].text.endsWith("lungs."))
 })
 
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {
