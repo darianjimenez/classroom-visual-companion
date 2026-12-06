@@ -45,8 +45,9 @@ export const rt = {
   /** …or the last sentence, if it put nothing up ("it has three digits" with the number already showing) */
   lastBlank: "",
   /** pictures put up from sentences still being said, by the recogniser's number for each (the next sentence can start before
-   * the last one's final version arrives), and those of the phrase waiting to be drawn */
-  early: {} as Record<number, { text: string; sc: Scene | null }>, pendingEarly: [] as Scene[],
+   * the last one's final version arrives), and those of the phrase waiting to be drawn. scs: one for the words so far, or in a
+   * flow chart one for each whole thought in them, in order (none where a thought had no picture) */
+  early: {} as Record<number, { text: string; scs: (Scene | undefined)[] }>, pendingEarly: [] as Scene[],
   /** words of a sentence still being said that were already drawn, with the half sentence before it */
   used: {} as Record<number, string[]>,
   /** words the recogniser wasn't sure of, and until when that counts: they get no picture */

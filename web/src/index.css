@@ -207,6 +207,18 @@
 @media (prefers-reduced-motion: reduce) { .revised, .revised-art { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .board.mic-on .live-dot { animation: none; } }
 .tabular { font-variant-numeric: tabular-nums; }
+/* Just talk's flow chart: a new box grows in, its arrow draws towards it, and pictures added to a box fade in */
+.board .flow-box { animation: flow-in 320ms var(--ease-out) both; }
+.board .flow-item { animation: flow-fade 320ms var(--ease-out) both; }
+.board .flow-line { animation: flow-draw 280ms var(--ease-out) both; transform-origin: left center; }
+.board .flow-verb { animation: flow-fade 280ms var(--ease-out) 120ms both; }
+@keyframes flow-in { from { opacity: 0; transform: scale(0.9); } }
+@keyframes flow-fade { from { opacity: 0; } }
+@keyframes flow-draw { from { transform: scaleX(0); } }
+.board.no-labels .flow-label { visibility: hidden; }
+.board.calm .flow-box, .board.calm .flow-item, .board.calm .flow-line, .board.calm .flow-verb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .board .flow-box, .board .flow-item, .board .flow-line, .board .flow-verb { animation: none; } }
+
 .thumb-scroll { scrollbar-width: thin; scrollbar-color: var(--board-line) transparent; }
 /* buttons answer the press */
 @media (hover: hover) and (pointer: fine) { .press { transition: transform 160ms var(--ease-out); } }

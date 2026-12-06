@@ -1,4 +1,5 @@
-// Just talk: no script. Each idea spoken (or typed) becomes a picture, and at the end there is a slideshow.
+// Just talk: no script. Each idea spoken (or typed) becomes a picture: on a flow chart that grows as the teacher talks (flow.ts),
+// or one at a time. At the end there is a slideshow.
 import { toast } from "sonner"
 import { clearBoard, dropFrameScene, fileFrame, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
 import { noteTalkEnd } from "./account.ts"
@@ -21,8 +22,11 @@ function showLiveScene(sc: Scene) {
   rt.lastLiveAt = Date.now()
   if (get().talk) { set({ boardIsTalk: true }); talkHeading() }
 }
-// Live pictures each get a few seconds on screen, so students have time to look, and ones that arrive faster wait their
-// turn. But the board keeps up with the teacher: once a picture is ready it waits at most about 3 seconds, and a backlog
+// As a flow chart, every picture stays on the board, so none has to wait for the last to have had its time: each goes up the
+// moment it's ready.
+const flowing = () => get().prefs.flow
+// One picture at a time, live pictures each get a few seconds on screen, so students have time to look, and ones that
+// arrive faster wait their turn. But the board keeps up with the teacher: once a picture is ready it waits at most about 3 seconds, and a backlog
 // (a long stretch without a pause becomes several ideas at once) goes up 2 seconds apart. Without that, a 13-second
 // run-on left the last picture 16 seconds behind. The newest few are kept. Calm mode never hurries.
 const queuedAt = new WeakMap<Scene, number>()
@@ -30,6 +34,7 @@ function pumpLive() {
   clearTimeout(rt.liveTimer)
   const q = rt.liveQueue
   if (!q.length) return
+  if (flowing()) { while (q.length) showLiveScene(q.shift()!); return }
   let showAt = rt.lastLiveAt + liveHold()
   if (!get().prefs.calm) {
     const quick = rt.lastLiveAt + Math.min(2000, liveHold())
@@ -94,29 +99,39 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   // the sentence after a time said on its own has started: the pause before it says where the time goes
   if (rt.pendingTime && key > rt.pendingTime.key) settleTime(rt.heardFirst[key] - rt.pendingTime.end, rt.heard[key])
   holdHalf()
-  // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
+  // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on. A flow chart goes
+  // on two: a first guess there is one more box, changed where it is when the sentence is in, not a whole picture that
+  // takes the screen
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
   // the next sentence starts as a continuation of this one ("…textiles" + "which means cloth"): wait for it
   const goesOn = ws.length >= 2 && E.continues(ws.join(" "))
   if (rt.pending && goesOn) holdHalf(true)
   finishHalf(key, ws.slice(0, -1))
-  if (ws.length < 4 || goesOn) return
-  const text = ws.slice(0, -1).join(" ")
+  const flow = flowing()
+  if (ws.length < (flow ? 3 : 4) || goesOn) return
+  // (in a flow chart, without the words already drawn with the half sentence before it)
+  const text = ws.slice(flow ? rt.used[key]?.length || 0 : 0, -1).join(" ")
   // an earlier sentence is still on its way (being written, or waiting to be drawn): its pictures go up first, so the board
   // keeps the order things were said in
-  if (!rt.early[key]?.sc && (rt.pending || Object.keys(rt.heard).some((k) => +k < key))) return
-  const e = rt.early[key] || (rt.early[key] = { text: "", sc: null })
-  if (e.text === text) return
+  if (!rt.early[key]?.scs.some(Boolean) && (rt.pending || Object.keys(rt.heard).some((k) => +k < key))) return
+  const e = rt.early[key] || (rt.early[key] = { text: "", scs: [] })
+  if (!text || e.text === text) return
   e.text = text
   const now = Date.now(), shaky = new Set(unsure.map(E.normalize))
   const doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now || shaky.has(w))
-  const sc = E.analyze(text, get().extra, { ...rt.talkCtx, next: [], doubt })
-  if (!sc.show || sc.words) return
-  if (e.sc) { if (sceneSig(e.sc) !== sceneSig(sc)) { swapScene(e.sc, sc); e.sc = sc } return }
-  const q = rt.liveQueue
-  if (shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) return
-  e.sc = sc
-  queueScene(sc)
+  // one picture for the words so far; a flow chart has one for each whole thought in them, so a long stretch without a pause
+  // ("…sheds its skin kind of like taking off a jacket…") puts each up as it's said rather than all at its end
+  const parts = flow ? E.splitSpoken(text) : [text], q = rt.liveQueue
+  parts.forEach((part, i) => {
+    const sc = E.analyze(part, get().extra, { ...rt.talkCtx, next: [], doubt })
+    if (!sc.show || sc.words) return
+    const had = e.scs[i]
+    if (had) { if (sceneSig(had) !== sceneSig(sc)) { swapScene(had, sc); e.scs[i] = sc } return }
+    // (never after a picture of something said later)
+    if (e.scs.slice(i + 1).some(Boolean) || shouldSkip(sc) || (q.length && sceneSig(q[q.length - 1]) === sceneSig(sc))) return
+    e.scs[i] = sc
+    queueScene(sc)
+  })
 }
 /** listening stopped or restarted: a sentence that was being said won't be finished, so its picture stays as it is */
 export function forgetEarly() { rt.early = {}; rt.heard = {}; rt.used = {}; showHearing() }
@@ -316,9 +331,9 @@ function unused(key: number | undefined, text: string) {
   return same ? ws.slice(used.length).join(" ") : text
 }
 export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
-  const mine = key != null && rt.early[key] ? rt.early[key].sc : null
+  const mine = key != null && rt.early[key] ? rt.early[key].scs.filter((x): x is Scene => !!x) : []
   if (key != null) delete rt.early[key]
-  let text = unused(key, String(raw).trim()), early = mine ? [mine] : []
+  let text = unused(key, String(raw).trim()), early = mine
   // this sentence's guesses (and any older ones left over) give way to its final version, even an empty one (a cough)
   for (const k of Object.keys(rt.heard)) if (key == null || +k <= key) delete rt.heard[+k]
   if (!text) { early.forEach(dropEarly); showHearing(); return }
@@ -358,8 +373,18 @@ export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
     }
   }
   rt.pending = text; rt.pendingEarly = early; rt.pendingAt = Date.now(); rt.pendingOpen = open
+  // a flow chart doesn't wait for what's said next to put up a whole thought: its picture goes up now, the same way as a
+  // first guess, and is read again with what follows when the wait is over
+  if (flowing() && !open && !early.length) showNow(text)
   showHearing()
   rt.pendingTimer = setTimeout(flushPending, open ? HALF_MS : LOOKAHEAD_MS)
+}
+function showNow(text: string) {
+  const now = Date.now(), doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
+  const sc = E.analyze(text, get().extra, { ...rt.talkCtx, next: [], doubt })
+  if (!sc.show || sc.words || shouldSkip(sc)) return
+  rt.pendingEarly = [sc]
+  queueScene(sc)
 }
 // ---------- a time said on its own ----------
 // "Dinosaurs walk the earth" … "65 million years ago" … "they were wiped out": the time goes with what happened then, the

@@ -109,6 +109,8 @@ export interface SceneEngineApi {
   /** the spellings one of those words can have ("leave" may be "leaf") */
   photoKeys(word: string): string[]
   renderScene(sc: Scene): string
+  /** one picture of a scene on its own (100×100 SVG), for the flow chart. faded: what something is not */
+  itemSVG(item: SceneItem, faded?: boolean): string
   splitSpoken(text: string): string[]
   /** what "it" or "they" in the next sentence can mean after this scene: its first thing that isn't an action or a
    * description. undefined: keep the talk's subject (the sentence was itself about "it", or has no such thing); null: forget it */

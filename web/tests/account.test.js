@@ -18,7 +18,7 @@ const a = () => S().actions
 const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)) }
 const wait = async (ms) => { mock.timers.tick(ms); await settle() }
 
-const PREFS = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, onDevice: false, accurateVoice: false }
+const PREFS = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, accurateVoice: false }
 const lesson = (id, title = id) => ({ id, subject: "My lessons", grade: "", title, text: title + " is a lesson.", plan: {} })
 const mine = (o = {}) => ({ mine: [], extra: {}, prefs: PREFS, history: [], ...o })
 

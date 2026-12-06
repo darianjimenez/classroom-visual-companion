@@ -10,7 +10,7 @@ import type { Frame, Scene } from "./types.ts"
 // ---------- heading and start card ----------
 export function talkHeading() {
   const n = get().frames.length
-  set({ heading: { tag: "Just talk", color: "var(--live)", title: n ? plural(n, "scene so far", "scenes so far") : "Live slideshow" } })
+  set({ heading: { tag: "Just talk", color: "var(--live)", title: n ? plural(n, "scene so far", "scenes so far") : get().prefs.flow ? "Live flow chart" : "Live slideshow" } })
 }
 export function setBoardHeading() {
   if (get().talk) { talkHeading(); return }

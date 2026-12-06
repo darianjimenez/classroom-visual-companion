@@ -6,7 +6,8 @@
 // its own, pictures are joined as the teacher said (no "+" for a link that was said), few come late
 // (counted from when their thought was finished being said), none is lost, and the pace is one a class can read.
 //
-// The limits only go up. To read a board as a student would: node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]
+// Just talk runs as it does by default, as a flow chart: every picture goes up as soon as it's ready (the store tests cover one
+// picture at a time). The limits only go up. To read a board as a student would: node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { standInBrowser } from "./browser.js"

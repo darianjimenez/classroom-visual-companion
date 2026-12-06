@@ -12,7 +12,7 @@ import { PHRASES, addSymbolPhrases } from "./phrases.js"
 import { photoKeys, photoScene, photoWords } from "./photos.js"
 import { buildPlanPrompt } from "./prompt.js"
 import { RELATION } from "./relations.js"
-import { renderScene } from "./render.js"
+import { itemSVG, renderScene } from "./render.js"
 import { dangling as stopsMidIdea } from "./senses.js"
 import { closing, continues, incomplete, leadsIn, onlyTime, opening, talkSubject, timePhrases } from "./speech.js"
 import { boldWord, captionKeys } from "./keywords.js"
@@ -88,7 +88,7 @@ function uniqueEmoji(){ var u = {}; Object.keys(EMOJI_LIB).forEach(function(k){ 
 export const SceneEngine = {
   // reading sentences
   analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
-  renderScene: renderScene,
+  renderScene: renderScene, itemSVG: itemSVG,
   splitSpoken: splitSpoken, dangling: dangling, continues: continues, incomplete: incomplete, opening: opening, onlyTime: onlyTime, timePhrases: timePhrases, talkSubject: talkSubject, captionKeys: captionKeys, boldWord: boldWord, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when

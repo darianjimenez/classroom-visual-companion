@@ -49,6 +49,11 @@ engine/           a sentence in, its scene and SVG out
 - **Voice.** [store/voice.ts](src/app/store/voice.ts) listens with the browser's own speech recogniser (Chrome and Edge) or
   with [Whisper on the device](src/app/whisper/README.md). What it hears either keeps the place in a script read aloud, or
   becomes pictures idea by idea, as in Just talk ([store/talk.ts](src/app/store/talk.ts)).
+- **Just talk as a flow chart.** By default Just talk keeps every idea on the board, linked to the ones before by what was
+  said between them, and puts each up as soon as its words are heard rather than in turn
+  ([store/flow.ts](src/app/store/flow.ts) works out the boxes and arrows,
+  [components/app/flow-chart.tsx](src/components/app/flow-chart.tsx) draws them). The button on the board, or Settings,
+  switches back to one picture at a time.
 - **Accounts.** Optional sign-in with Google keeps a teacher's lessons, settings and class history in their account
   ([docs/accounts.md](docs/accounts.md)). Without it, everything stays in the browser ([store/persist.ts](src/app/store/persist.ts)).
 - **Claude.** When Plato runs inside Claude, "Plan scenes" asks Claude to plan the lesson's pictures
@@ -63,7 +68,7 @@ engine/           a sentence in, its scene and SVG out
 | Path | What's in it |
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Where the page starts, and the page itself. |
-| `src/components/app/` | The screens: header, the home screen the app opens on ([home.tsx](src/components/app/home.tsx)), board, lesson list, the Lesson panel, the other side panels, dialogs, the account panel, and the intro tour every teacher goes through before first use ([intro.tsx](src/components/app/intro.tsx)). |
+| `src/components/app/` | The screens: header, the home screen the app opens on ([home.tsx](src/components/app/home.tsx)), board (and Just talk's flow chart, [flow-chart.tsx](src/components/app/flow-chart.tsx)), lesson list, the Lesson panel, the other side panels, dialogs, the account panel, and the intro tour every teacher goes through before first use ([intro.tsx](src/components/app/intro.tsx)). |
 | `src/components/ui/` | shadcn/ui components on Base UI, as generated (`npx shadcn add …`). |
 | `src/app/store/` | The app's state and behaviour. |
 | `src/app/account/` | Teacher accounts: the Supabase service, and the sync bookkeeping. |

@@ -1,10 +1,11 @@
 // The board, where the pictures go up: its heading and progress dots, the start card or Just talk's screen, the picture
 // being shown (or every scene at the end), the strip of earlier pictures, the spoken-word line and the playback controls.
+// Just talk can draw a flow chart instead of one picture at a time (flow-chart.tsx).
 // It only draws the store's state; what happens when is in app/store/ (board.ts, playback.ts, talk.ts).
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import {
-  CalendarDays, ChevronDown, ChevronUp, LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward,
+  ChevronDown, ChevronUp, LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward, Workflow,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { E, PACES, useApp } from "@/app/store"
@@ -12,6 +13,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { FlowChart } from "./flow-chart"
+import { When } from "./when"
 
 // buttons that sit on the dark board
 const onBoard = "text-board-foreground/85 hover:bg-board-hover hover:text-board-foreground aria-pressed:bg-board-press aria-pressed:text-board-foreground dark:hover:bg-board-hover"
@@ -40,6 +43,8 @@ function BoardHeader() {
   const recapOpen = useApp((s) => s.recapOpen)
   const fullscreen = useApp((s) => s.fullscreen)
   const talk = useApp((s) => s.talk)
+  const talkBoard = useApp((s) => s.boardIsTalk)
+  const flow = useApp((s) => s.prefs.flow)
   const a = useApp((s) => s.actions)
   return (
     <div className="flex items-center gap-2" data-tour="board-tools">
@@ -56,6 +61,7 @@ function BoardHeader() {
             {count.done ? <>All {count.total} sentences</> : <>Sentence <NumberFlow value={count.cur} /> of {count.total}</>}
           </span>
         )}
+        {talkBoard && <BoardButton label="Flow chart" onClick={() => a.setPref("flow", !flow)} pressed={flow}><Workflow /></BoardButton>}
         <BoardButton label="Every scene so far (R)" onClick={a.toggleRecap} pressed={recapOpen}><LayoutGrid /></BoardButton>
         <BoardButton label={fullscreen ? "Exit full screen (F)" : "Full screen (F)"} onClick={a.toggleFullscreen}>{fullscreen ? <Minimize /> : <Maximize />}</BoardButton>
       </div>
@@ -133,6 +139,7 @@ const EXAMPLES = [
 function TalkScreen() {
   const talkBig = useApp((s) => s.talkBig)
   const listening = useApp((s) => s.listening)
+  const flow = useApp((s) => s.prefs.flow)
   const a = useApp((s) => s.actions)
   return (
     <div className="flex max-w-lg flex-col items-center text-center">
@@ -142,7 +149,7 @@ function TalkScreen() {
         {listening ? <Mic className="size-8" /> : <MicOff className="size-8" />}
       </button>
       <h3 className="mt-6 font-caption text-3xl font-medium text-board-foreground [@media(max-height:860px)]:mt-4">{talkBig}</h3>
-      <p className="mt-2 max-w-[56ch] text-sm text-balance text-board-muted">Talk the way you would to your class. Each idea becomes a picture, and naming a topic like “the water cycle” shows its diagram.</p>
+      <p className="mt-2 max-w-[56ch] text-sm text-balance text-board-muted">Talk the way you would to your class. {flow ? "Each idea goes up on a flow chart the moment you say it" : "Each idea becomes a picture"}, and naming a topic like “the water cycle” shows its diagram.</p>
       <div className="mt-6 flex flex-col items-center gap-2 [@media(max-height:860px)]:mt-4">
         <span className="text-xs text-board-muted">No microphone? Try one:</span>
         {EXAMPLES.map((t) => (
@@ -202,15 +209,6 @@ function Hero() {
         <p ref={cap} className="hero-caption text-balance" aria-live="polite">{caption ? <Caption text={caption} bold={frame.scene.bold} /> : <span className="sr-only">{frame.scene.words?.say}</span>}</p>
       </div>
     </div>
-  )
-}
-
-/** when what the scene shows happened ("65 million years ago", "1770"), on the edge of its card so it covers no picture */
-function When({ when, className }: { when: string; className?: string }) {
-  return (
-    <span className={cn("tabular absolute z-10 flex max-w-[70%] items-center gap-1 truncate rounded-full bg-board px-2 py-0.5 font-semibold text-board-foreground ring-1 ring-board-edge", className)}>
-      <CalendarDays className="size-[1.1em] shrink-0" aria-hidden="true" /><span className="truncate">{when}</span>
-    </span>
   )
 }
 
@@ -395,6 +393,7 @@ export function Board() {
   const listening = useApp((s) => s.listening)
   const fullscreen = useApp((s) => s.fullscreen)
   const prefs = useApp((s) => s.prefs)
+  const chart = useApp((s) => s.boardIsTalk && s.prefs.flow)
   return (
     <section id="board" aria-label="Storyboard" data-tour="board"
       className={cn("board relative flex h-[calc(100svh-6.25rem)] min-h-[560px] flex-col rounded-xl border border-board-line bg-board px-4 pt-4 pb-4 text-board-foreground shadow-[var(--shadow-board)] sm:px-5",
@@ -405,10 +404,11 @@ export function Board() {
       {/* everything else has a fixed height; this middle area gets what is left and scrolls if a screen is very short */}
       <div className="relative flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto px-1 py-4">
         {stage === "empty" && (talk ? <TalkScreen /> : <StartCard />)}
-        {stage === "hero" && <Hero />}
+        {stage === "hero" && (chart ? <FlowChart /> : <Hero />)}
         {stage === "recap" && <Recap />}
       </div>
-      <Filmstrip />
+      {/* the flow chart keeps every picture up already */}
+      {!chart && <Filmstrip />}
       {talk && <TalkBar />}
       <Ticker />
       <Controls />

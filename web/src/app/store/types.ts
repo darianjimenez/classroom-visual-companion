@@ -1,10 +1,10 @@
 // The store's state and actions, as the components see them.
-import type { Extra, OwnCard, PlanItem, Scene } from "../../engine/index.js"
+import type { Extra, OwnCard, PlanItem, Scene, SceneItem } from "../../engine/index.js"
 import type { Lesson, Visual } from "../../engine/lessons.js"
 import type { Choice } from "../visuals/storyboard.ts"
 import type { AccountState, Entry, Provider } from "./account.ts"
 
-export type { AccountState, Choice, Entry, Extra, Lesson, OwnCard, PlanItem, Provider, Scene, Visual }
+export type { AccountState, Choice, Entry, Extra, Lesson, OwnCard, PlanItem, Provider, Scene, SceneItem, Visual }
 
 /** A scene on the board. n counts up from 1; si is its sentence in the script, or -1 for live talk and diagrams. */
 export type Frame = {
@@ -16,8 +16,10 @@ export type TickerWord = { t: string; hit: boolean; unsure: boolean; id: number 
 export type Prefs = {
   speed: number; pauseEach: boolean; drawMode: "new" | "all"; calm: boolean; labels: boolean
   tickerOn: boolean; unsure: boolean; autoRecap: boolean; follow: boolean
-  /** seconds each picture stays up in Just talk before the next one */
+  /** seconds each picture stays up in Just talk before the next one (when it isn't a flow chart) */
   liveSeconds: number
+  /** Just talk draws a flow chart: every picture stays up, joined to the ones before, the moment it's heard */
+  flow: boolean
   /** recognise speech on this device with Whisper, even where Chrome's online service is available */
   onDevice: boolean
   /** the larger Whisper model: more accurate, a bigger first download, slower on old computers */

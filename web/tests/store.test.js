@@ -11,6 +11,7 @@ standInBrowser(1_700_000_000_000)
 
 const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")
+const { flowUnits } = await import("../src/app/store/flow.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
 let firstIntro
@@ -83,7 +84,8 @@ test("a custom script: repeats become words, nothing is skipped", () => {
   a().setPref("drawMode", "new")
 })
 
-test("Just talk, typed: pictures, word cards, the slideshow", () => {
+test("Just talk one picture at a time, typed: pictures, word cards, the slideshow", () => {
+  a().setPref("flow", false)
   a().enterTalk()
   check("talk open", board())
   a().sayTyped("Virginia and Massachusetts were two of the first colonies.")
@@ -100,6 +102,7 @@ test("Just talk, typed: pictures, word cards, the slideshow", () => {
   check("talk transcript", S().lastTalk)
   a().recapSave()
   check("talk saved as a script", { script: S().script, panel: S().panel })
+  a().setPref("flow", true)
 })
 
 test("lessons: save, find, delete", () => {
@@ -323,7 +326,8 @@ test("Just talk: pictures keep the order things were said in", () => {
   a().finishTalk(); a().showLessons()
 })
 
-test("Just talk: the board keeps up when several ideas come at once", () => {
+test("Just talk one picture at a time: the board keeps up when several ideas come at once", () => {
+  a().setPref("flow", false)
   a().enterTalk()
   a().sayTyped("A volcano erupts. The rocket flies to the moon. A whale swims in the ocean. The farmer feeds the cow. Bees visit flowers.")
   // a backlog goes up 2 seconds apart, not a full hold each, and nothing is left out (the clock steps a second at a time:
@@ -335,6 +339,7 @@ test("Just talk: the board keeps up when several ideas come at once", () => {
   for (let i = 0; i < 31; i++) mock.timers.tick(100)
   assert.equal(S().frames.length, 6)
   a().finishTalk(); a().showLessons()
+  a().setPref("flow", true)
 })
 
 test("the teacher's own pictures: the storyboard made before class, saved, opened again and taught", async () => {
@@ -388,6 +393,51 @@ test("the teacher's own pictures: the storyboard made before class, saved, opene
   assert.equal(S().mine.length, count)
   assert.deepEqual(S().mine[0].visuals.map((x) => x.name), ["volcano"])
   a().deleteLesson(S().mine[0])
+})
+
+// (these come after the snapshot's steps, so they don't change what the steps before them start from)
+/** the flow chart as a teacher reads it: each box's words, and what leads into it */
+const chart = () => flowUnits(S().frames).map((u) => (u.join ? (u.join.kind === "next" ? "⇢ " : u.join.kind === "plus" ? "+ " : "—" + u.join.label + "→ ") : "") +
+  (u.box.kind === "card" ? "[card]" : u.box.items.map((x) => x.label + (x.gone ? " (" + x.gone + ")" : "")).join(" & ")) + (u.when ? " @" + u.when : ""))
+
+test("Just talk as a flow chart: every idea goes up at once and stays, linked to the ones before", () => {
+  assert.equal(S().prefs.flow, true, "the flow chart is the default")
+  a().enterTalk()
+  assert.equal(S().heading.title, "Live flow chart")
+  a().sayTyped("The sun heats the ocean. The water evaporates and becomes water vapor. The vapor rises into the sky and forms clouds. When the clouds get heavy it rains. The rain flows into rivers and back to the ocean.")
+  // none waits for the one before to have had its time on screen
+  assert.equal(S().frames.length, 5)
+  // a sentence that starts with what the last one ended on carries on from that picture rather than drawing it again
+  assert.deepEqual(chart(), ["sun", "—heats→ ocean", "⇢ water", "—evaporates→ vapor", "—rises→ sky", "⇢ rains", "—flows→ rivers & ocean"])
+  a().sayTyped("The dinosaurs died out 65 million years ago. A whale is a mammal. A caterpillar eats leaves and turns into a butterfly.")
+  assert.deepEqual(chart().slice(7), ["⇢ dinosaurs (died out) @65 million years ago", "⇢ whale", "—is→ mammal", "⇢ caterpillar", "—eats→ leaves", "—turns into→ butterfly"])
+  // finishing still ends on the slideshow, which can be saved
+  a().finishTalk()
+  assert.equal(S().recapOpen, true)
+  assert.equal(S().recap.canSave, true)
+  a().showLessons()
+})
+
+test("Just talk as a flow chart, spoken: a picture from the first words, and one for each idea of a long stretch", () => {
+  a().enterTalk()
+  // two words are enough for a first guess (the third may still change)
+  talk.voiceInterim(0, "The volcano erupts")
+  assert.deepEqual(chart(), ["volcano"])
+  talk.voiceInterim(0, "The volcano erupts with hot lava and")
+  // a long stretch without a pause: each whole thought in it goes up as it's said, in order
+  talk.voiceInterim(0, "The volcano erupts with hot lava and ash the rocket flies to the moon and")
+  assert.equal(S().frames.length, 2, chart().join(" | "))
+  assert.match(S().frames[1].scene.caption, /rocket/i)
+  // the final version takes the early pictures' places, in order, and adds nothing twice
+  talk.voicePhrase("The volcano erupts with hot lava and ash. The rocket flies to the moon.", [], 0)
+  mock.timers.tick(5000)
+  assert.deepEqual(S().frames.map((f) => f.scene.caption), ["The volcano erupts with hot lava and ash", "The rocket flies to the moon"])
+  // a sentence heard whole, with no first guess, goes up as soon as it's in rather than after the wait for what follows
+  talk.voicePhrase("Bees visit flowers.", [], 1)
+  assert.equal(S().frames.length, 3)
+  mock.timers.tick(5000)
+  assert.equal(S().frames.length, 3)
+  a().finishTalk(); a().showLessons()
 })
 
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {

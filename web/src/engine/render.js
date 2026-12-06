@@ -347,4 +347,11 @@ function renderScene(sc){
     '<defs>' + bg.defs + '</defs>' + bg.body +
     (sc.photo ? drawPhoto(sc) : sc.words ? drawWords(sc) : sc.diagram && DIAGRAMS[sc.diagram] ? drawDiagram(sc) : layoutScene(sc)) + '</svg>';
 }
-export { arrowHead, el, iconArt, renderScene, textLabel };
+/** one picture on its own (100×100), for Just talk's flow chart: greyed with a line across if something ended for it, or if
+ * it's what something is not (faded) */
+function itemSVG(item, faded){
+  var g = iconArt(item);
+  if (item.gone || faded) g = '<g opacity="0.42">' + g + '</g>' + ln(14, 75, 86, 25, "#6E6A64", 3, { op: 0.75 });
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + g + '</svg>';
+}
+export { arrowHead, el, iconArt, itemSVG, renderScene, textLabel };

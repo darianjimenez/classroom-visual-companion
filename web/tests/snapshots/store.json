@@ -1167,6 +1167,7 @@
    "autoRecap": true,
    "follow": true,
    "liveSeconds": 4,
+   "flow": true,
    "onDevice": false,
    "accurateVoice": false
   },
@@ -1181,6 +1182,7 @@
    "autoRecap": true,
    "follow": true,
    "liveSeconds": 4,
+   "flow": true,
    "onDevice": false,
    "accurateVoice": false
   }
