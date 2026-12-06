@@ -8,7 +8,8 @@ import { canListen } from "./speech.ts"
 import { enterTalk, exitTalk } from "./talk.ts"
 import { scrollToBoard } from "./text.ts"
 import type { Panel, Way } from "./types.ts"
-import { startListening } from "./voice.ts"
+import { startListening, stopListening } from "./voice.ts"
+import { hideRecap } from "./board.ts"
 
 // ---------- full screen (Safari on older iPads only has the prefixed calls; iPhones have none) ----------
 type Doc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | undefined }
@@ -33,6 +34,17 @@ export function syncFullscreen() { const el = fsElement(); set({ fullscreen: !!e
 export const openPanel = (panel: Exclude<Panel, null>) => set((s) => ({ panel: s.panel === panel ? null : panel }))
 export const closePanel = () => set({ panel: null })
 export function showLessons() { set({ panel: null }); if (get().talk) exitTalk(false) }
+/** the logo: back to where the app opens, the lessons with this lesson ready to start (the first one if none is chosen), and
+ * nothing playing, listening or open over it */
+export function goHome() {
+  set({ panel: null, guideOpen: false, commandOpen: false })
+  if (get().talk) exitTalk(false)
+  if (get().listening) stopListening()
+  hideRecap()
+  if (!get().script.trim() && LESSONS[0]) selectLesson(LESSONS[0], true)
+  else resetPlayback()
+  window.scrollTo({ top: 0 })
+}
 export const openGuide = () => set({ guideOpen: true })
 export function closeGuide() { set({ guideOpen: false }); save(KEYS.help, { seen: true }) }
 export const setCommandOpen = (commandOpen: boolean) => set({ commandOpen })

@@ -11,6 +11,7 @@ export function standInBrowser(now) {
   globalThis.window = globalThis
   globalThis.localStorage = { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) }
   globalThis.matchMedia = () => ({ matches: false })
+  globalThis.scrollTo = () => {}
   const el = () => ({ setAttribute() {}, appendChild() {}, style: {}, styleSheet: null })
   globalThis.document = { addEventListener() {}, getElementById() { return null }, fullscreenElement: null, head: el(),
     getElementsByTagName: () => [el()], createElement: el, createTextNode: () => ({}) }

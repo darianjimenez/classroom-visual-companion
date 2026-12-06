@@ -32,7 +32,7 @@ import { allLessons, lessonIcons, renderUnsure, updateSource } from "./scenes.ts
 import { canListen, voiceBlurb } from "./speech.ts"
 import { enterTalk, exitTalk, finishTalk, micToggle, recapRestart, sayExample, sayTyped, talkOrb } from "./talk.ts"
 import type { Actions, AppData, AppState, Extra, Lesson } from "./types.ts"
-import { closeGuide, closePanel, openGuide, openPanel, setCommandOpen, showLessons, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
+import { closeGuide, closePanel, goHome, openGuide, openPanel, setCommandOpen, showLessons, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
 import { addVisuals, chooseScene, importScript, initVisuals, removeVisual, renameVisual, storyboard } from "./visuals.ts"
 import { readAloud, voiceButton } from "./voice.ts"
 
@@ -104,7 +104,7 @@ const actions: Actions = {
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, openGuide, closeGuide, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome, openGuide, closeGuide, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {

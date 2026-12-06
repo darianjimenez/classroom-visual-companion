@@ -227,6 +227,20 @@ test("Just talk: a time said on its own goes with what happened then, by the pau
   a().finishTalk(); a().showLessons()
 })
 
+test("the logo goes home: the lessons, this lesson ready to start, nothing playing or open", () => {
+  const home = () => ({ talk: S().talk, playing: S().playing, panel: S().panel, recap: S().recapOpen, frames: S().frames.length, stage: S().stage, title: S().start.title })
+  // the lesson's start card, as the app opens with it
+  const start = { talk: false, playing: false, panel: null, recap: false, frames: 0, stage: "empty", title: S().start.title }
+  // from part way through a lesson, with a panel open
+  a().nextSentence(); a().nextSentence(); a().openPanel("settings")
+  a().goHome()
+  assert.deepEqual(home(), start)
+  // from Just talk, with something on the board
+  a().enterTalk(); a().sayTyped("Volcanoes erupt when hot magma rises.")
+  a().goHome()
+  assert.deepEqual(home(), start)
+})
+
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {
   a().enterTalk()
   talk.voiceInterim(0, "The sun heats")

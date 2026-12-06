@@ -144,6 +144,8 @@ export interface Actions {
   openPanel(panel: Exclude<Panel, null>): void
   closePanel(): void
   showLessons(): void
+  /** the logo: the lessons, with this lesson ready to start and nothing playing or open */
+  goHome(): void
   openGuide(): void
   closeGuide(): void
   setCommandOpen(open: boolean): void

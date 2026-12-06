@@ -1,4 +1,4 @@
-// The bar along the top: the logo, Lessons / Just talk, search (⌘K), and the buttons for the side panels, the guide and the
+// The bar along the top: the logo (back home), Lessons / Just talk, search (⌘K), and the buttons for the side panels, the guide and the
 // teacher's account.
 import type * as React from "react"
 import { BookOpen, CircleHelp, Images, Mic, Search, SlidersHorizontal } from "lucide-react"
@@ -37,10 +37,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2">
+        <button type="button" onClick={a.goHome} aria-label="Plato, home"
+          className="flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Logo className="size-7 shrink-0" />
           <span className="hidden text-xl leading-none font-bold tracking-tight text-brand sm:inline">plato</span>
-        </div>
+        </button>
         <Tabs value={talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
           <TabsList>
             <TabsTrigger value="lessons" className="px-2 sm:px-3"><BookOpen />Lessons</TabsTrigger>
