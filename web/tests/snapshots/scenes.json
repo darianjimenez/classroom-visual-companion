@@ -1509,7 +1509,7 @@
    "the ruler of egypt was called the pharaoh | ruler & pharaoh=i:crown —of— egypt=i:pyramid ‹The ruler of egypt was called the pharaoh›"
   ],
   "every cell / phone has a battery inside": [
-   "every cell phone has a battery inside | cell phone=i:phone · battery=i:battery ‹Every cell phone has a battery inside›"
+   "every cell phone has a battery inside | cell phone=i:phone has→ battery=i:battery ‹Every cell phone has a battery inside›"
   ],
   "the cell membrane controls what goes in and out of the cell / inside the cell is a jelly-like fluid called cytoplasm": [
    "the cell membrane controls what goes in and out of the cell | cell & membrane=i:cell ‹The cell membrane controls what goes in and out of the cell›",

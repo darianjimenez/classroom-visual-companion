@@ -27,6 +27,10 @@ var CLAUSE = /^(that|which|who|whom|whose|when|whenever|if|because|so|but|while|
 var PRONOUN = /^(i|we|you|they|he|she|it|someone|everyone|people)$/;
 // (not "of": "the release of energy is an earthquake" is still about the energy)
 var PREP = /^(in|on|at|from|with|without|into|onto|after|before|during|for|to|by|about|under|over|across|through|between|among|around|near|like|than|inside|outside|behind|beyond|along|past|toward|towards|upon)$/;
+// an amount, before "of" ("lots of coal", "a cup of water", "thousands of eggs")
+var AMOUNT = /^(lots|lot|most|some|all|many|much|plenty|few|couple|bunch|pile|piles|pair|half|part|dozens|hundreds|thousands|millions|billions|cup|cups|glass|bowl|bag|bottle|piece|pieces|\d[\d,.]*)$/;
+// doing something so that something else does: "the rain helps the flowers grow", "heat makes the water boil"
+var CAUSE = /^(help|helps|helped|make|makes|made|let|lets)$/;
 var SMALL = /^(the|a|an|my|your|our|their|his|her|its|this|that|these|those|some|many|all|both|each|every|no|two|three|four|five|six|seven|eight|nine|ten|several|few|other|own|big|small|little|new|old|different|same|whole|giant|tiny|huge|young|great)$/;
 // actions that are done with something: "listen to our heart with a stethoscope" (the stethoscope does the listening)
 var WITH_TOOL = /^(listen|listens|listened|look|looks|looked|see|sees|saw|measure|measures|measured|cut|cuts|write|writes|wrote|draw|draws|drew|dig|digs|dug|hit|hits|catch|catches|caught|paint|paints|painted|clean|cleans|cleaned|brush|brushes|brushed|wash|washes|washed|fight|fights|fought|hunt|hunts|hunted|build|builds|built|fix|fixes|fixed|open|opens|opened|stir|stirs|stirred|check|checks|checked|weigh|weighs|weighed|hear|hears|heard|study|studies|studied|cook|cooks|cooked)$/;
@@ -52,7 +56,7 @@ function chooseLink(items, raw, context){
   // the thing that does an action: right before it, as its subject (not "in motion", not "at dinner", not after a comma,
   // not the thing a verb before it was done to, and not when "you" or "they" does it: "how much energy you get")
   var subjectOf = function(x, a){
-    if (a.at - x.at > 6) return false;
+    if (a.at - x.at > 6 || /^(i|you|we|they|he|she|it)'/.test(ws[a.at])) return false;
     for (var k = x.at; k < a.at; k++) if (comma(k) || k > x.at && (CLAUSE.test(ws[k]) || PRONOUN.test(ws[k]) || ws[k] === "and" && PRONOUN.test(ws[k + 1] || ""))) return false;
     // right before it: nothing between but its own name and small words ("Greek philosophers like Socrates asked" isn't Greece
     // asking)
@@ -60,18 +64,47 @@ function chooseLink(items, raw, context){
     for (var q2 = x.at + 1; q2 < a.at; q2++) if (!SMALL.test(ws[q2]) && own.indexOf(ws[q2]) < 0 && !/ly$/.test(ws[q2]) && !/^(also|really|just|still|all|both|even|often|usually|never|always|then|can|could|will|would|should|must|might|may|did|does|do|has|have|had|is|are|was|were)$/.test(ws[q2])) return false;
     // (back past its own name, "ice cubes", and the small words before it)
     var name = String(x.label || "").toLowerCase().split(/[\s&]+/), b = x.at - 1;
-    while (b >= 0 && (SMALL.test(ws[b]) || name.indexOf(ws[b]) >= 0)) b--;
+    while (b >= 0 && (SMALL.test(ws[b]) || name.indexOf(ws[b]) >= 0)){
+      // ("the idea was that alliances would keep the peace": after "was that", "said that", a clause of its own starts)
+      if (ws[b] === "that" && b > x.at - 3 && acts.some(function(o){ return o !== a && b - 1 >= o.at && b - 1 <= o.end; })) return true;
+      b--;
+    }
     return !(b >= 0 && (PREP.test(ws[b]) || acts.some(function(o){ return o !== a && b >= o.at && b <= o.end; })));
+  };
+  // the words that join an action to a thing right after it, when they belong in the arrow's label: "stands for one amino acid",
+  // "competing for colonies", "look at the moon", "came to defend Serbia" (not a place or a time: "melt in the sun", "lived
+  // during the ice age")
+  var joined = function(x, a){
+    var n1 = ws[a.end + 1] || "", own = String(x.label || "").toLowerCase().split(/[\s&]+/), from = a.end + 2, say = n1;
+    if (a.passive || comma(a.end)) return "";
+    if (n1 === "to" && isVerb(ws[a.end + 2] || "") && !SMALL.test(ws[a.end + 2]) && !PLACE[ws[a.end + 2]]){ from = a.end + 3; say = "to " + ws[a.end + 2]; }
+    else if (!(n1 === "for" || n1 === "at" && /^(look|looks|looked|looking|stare|stares|stared|point|points|pointed)$/.test(ws[a.main]))) return "";
+    if (x.at < from || x.at - from > 2) return "";
+    for (var k = from; k < x.at; k++) if (!SMALL.test(ws[k]) && own.indexOf(ws[k]) < 0 || comma(k)) return "";
+    return say;
   };
   // the thing an action is done to: after it, in the same clause, and not the start of a clause of its own ("believed their
   // country was better", "ruled that bus segregation…", "tell you to finish your medicine")
   var objectOf = function(x, a){
     if (x.at - a.end > 6 || describing(raw[x.at])) return false;
-    // (where or when it happened isn't what was done to: "melt in the sun", "lived during the ice age")
-    for (var k0 = a.end + 1; k0 < x.at; k0++) if (/^(in|at|on|near|under|beside|during|within|inside|by|for|of|without|like|as)$/.test(ws[k0])) return false;
+    // (a word done to "it" is an action, not a thing: "hear it crunch, taste it")
+    if (/^(it|them|him|her|us|me)$/.test(ws[x.at + 1] || "") && isVerb(ws[x.at])) return false;
+    if (joined(x, a)) return !nextClause(x, a);
+    // (where or when it happened isn't what was done to: "melt in the sun", "lived during the ice age"; but an amount of it
+    // is: "had lots of coal", "kills most of the germs", "lay thousands of eggs")
+    for (var k0 = a.end + 1; k0 < x.at; k0++) if (/^(in|at|on|near|under|beside|during|within|inside|by|for|of|without|like|as)$/.test(ws[k0]) && !(ws[k0] === "of" && AMOUNT.test(ws[k0 - 1]))) return false;
     // (nor past another verb on the way: "punished Boston by closing the harbor")
     for (var k = a.end; k < x.at; k++) if (k > a.end && (CLAUSE.test(ws[k]) || ws[k] === "to" && k + 1 < x.at && isVerb(ws[k + 1]) && !SMALL.test(ws[k + 1]) || /ing$/.test(ws[k]) && isVerb(ws[k])) || comma(k)) return false;
-    return !acts.some(function(o){ return o !== a && o.at > x.at && o.at - x.at <= 2 && !/^(and|or)$/.test(ws[o.at - 1]); });
+    return !nextClause(x, a);
+  };
+  // the start of a clause of its own right after a thing, "believed prices would go up" (but "helps the flowers grow" helps the
+  // flowers, "has a magnet inside" has the magnet, "a writing system called hieroglyphics" and "one angle that's 90 degrees" say
+  // more about it, and "lay eggs, but only a few grow up" is a clause after another)
+  var nextClause = function(x, a){
+    return acts.some(function(o){ return o !== a && o.at > x.at && o.at - x.at <= 2 && !/^(and|or)$/.test(ws[o.at - 1]) && !PLACE[o.label] &&
+      !(CAUSE.test(ws[a.main]) && !/(s|ed|ing)$/.test(ws[o.main]) && o.main === o.at) &&
+      !(o.main === o.at && /^(called|named)$/.test(ws[o.main])) && !/^(that|which|who)('s)?$/.test(ws[o.at]) &&
+      !ws.slice(x.at + 1, o.at).some(function(w){ return CLAUSE.test(w); }); });
   };
   items = items.slice().sort(byAt);
   // a verb that got a picture of its own ("the fish swims in the ocean", "the cat sat on the mat"): the verb is the link
@@ -83,6 +116,16 @@ function chooseLink(items, raw, context){
   var A = items[0], B = items[1];
   if (!A) return null;
   var times = timePhrases(raw);
+  // a picture "it" or "they" can't stand for: one after "in", "on", "with"… (past its own name and small words), where or with
+  // what, not who; or what something else was doing to ("sodium has lost an electron, so it…" is the sodium), unless "you" or "we" did it ("when you take an
+  // antibiotic, it kills…") or it's a name ("a mistake called a mutation, it can…")
+  var notIt = function(x){
+    var name = String(x.label || "").toLowerCase().split(/[\s&]+/), b = x.at - 1;
+    while (b >= 0 && (SMALL.test(ws[b]) || name.indexOf(ws[b]) >= 0)) b--;
+    if (b < 0) return false;
+    var v = acts.filter(function(o){ return b >= o.at && b <= o.end; })[0];
+    return PREP.test(ws[b]) || !!v && !/^(called|named)$/.test(ws[v.main]) && !/^(i|you|we|they)$/.test(ws[v.at - 1] || "");
+  };
   var inTime = function(x){ return times.some(function(t){ return x.at >= t.a && x.at < t.b && t.kind === "year"; }); };
 
   // 1. an action between pictured things: "dinosaurs walked the earth", "an asteroid hit the planet", "were wiped out by an
@@ -110,11 +153,16 @@ function chooseLink(items, raw, context){
       var tool = w > 0 ? dones.filter(function(x){ return x.at > w; })[0] : null;
       if (tool){ doers = [tool]; dones = dones.filter(function(x){ return x !== tool; }); }
     }
-    // "it", "they": the talk's subject, as for the known actions
-    if (!doers.length && context && context.subject){
+    // "it", "they": the last thing pictured before it in the sentence that it can stand for ("when you take an antibiotic, it
+    // kills…"), or else the talk's subject, as for the known actions
+    if (!doers.length){
       for (var p = from + 1; p < a.at; p++) if (/^(it|they|he|she)$/.test(ws[p])){
-        var cs = context.subject;
-        doers = [{ icon: cs.icon, emoji: cs.emoji, sym: cs.sym, key: cs.key, label: cs.label, at: p }];
+        // (not where or when, "in Alaska it can get down to…", "in water they conduct…", nor a describing word, "when it gets too hot")
+        var here = items.filter(function(x){ return x.at < p && !inTime(x) && !notIt(x) && !describing(raw[x.at]) && !/^(fall|autumn|winter|spring|summer|night|morning|evening|day|today)$/.test(ws[x.at]) && !dones.some(function(o){ return o.key === x.key; }); }).pop();
+        var cs = here || context && context.subject;
+        if (cs) doers = [here || { icon: cs.icon, emoji: cs.emoji, sym: cs.sym, key: cs.key, label: cs.label, at: p }];
+        // (the talk's subject, from sentences before, only for what is plainly done to something: not "it began in Britain")
+        if (cs && !here) dones = dones.filter(function(d){ return !joined(d, a); });
         break;
       }
     }
@@ -151,13 +199,19 @@ function chooseLink(items, raw, context){
       // a season or a time of day it happens in stays with the doer ("in fall, the leaves change color")
       var season = items.filter(function(x){ return x.at < a.at && /^(fall|autumn|winter|spring|summer|night|morning|evening)$/.test(ws[x.at]) && !doers.some(function(d){ return d.key === x.key; }); })[0];
       if (season && doers.length < 2) doers = [season].concat(doers);
-      var link = { relation: "acts", verb: shortVerb(a.label), verbAt: a.at, subjects: doers.slice(-2), objects: dones.slice(0, 2) };
+      // (with what joins them: "stands for", "came to defend", "rises up to form")
+      var via = joined(dones[0], a), said0 = (a.label + " " + via).trim().split(/\s+/);
+      var link = { relation: "acts", verb: via && said0.length <= 4 ? said0.join(" ") : shortVerb(a.label), verbAt: a.at, subjects: doers.slice(-2), objects: dones.slice(0, 2) };
       // a picture said later, in what comes of it, goes on from what was done to ("scientists dig up fossils … to learn how
       // dinosaurs lived": fossils → dinosaurs), so it isn't left off
       var used = link.subjects.concat(link.objects), later = items.filter(function(x){ return x.at > dones[dones.length - 1].at && !used.some(function(y){ return y.key === x.key; }) && !x.gone; })[0];
-      if (later && used.length < 3){
+      var gap = later ? ws.slice(dones[dones.length - 1].at + 1, later.at) : [];
+      // (but "colonies that supplied raw materials like cotton" says what they did: "supplied")
+      var rel0 = gap.findIndex(function(w, g){ return /^(that|which|who)$/.test(w) && isVerb(gap[g + 1] || "") && !/^(is|are|was|were|can|could|will|would)$/.test(gap[g + 1]); });
+      if (later && used.length < 3 && (rel0 >= 0 || !gap.some(function(w){ return CLAUSE.test(w); })) && gap.join(" ").indexOf("by the time") < 0){
         var why = "";
         for (var t0 = dones[dones.length - 1].at + 1; t0 < later.at; t0++){
+          if (/^(that|which|who)$/.test(ws[t0]) && t0 === dones[dones.length - 1].at + 1 + rel0){ why = ws[t0 + 1]; break; }
           if (ws[t0] === "to" && isVerb(ws[t0 + 1] || "")){ why = ws[t0 + 1]; break; }
           // "lays eggs on a leaf": where they went
           if (PLACE[ws[t0]] && later.at - t0 <= 3){ why = ws[t0]; break; }
@@ -170,8 +224,11 @@ function chooseLink(items, raw, context){
     // them over them
     // (only when someone said did it, "they", "this", "traders": not an instruction, "look at the crane", nor "we're learning
     // about…", and only over two things or more)
-    var after = items.filter(function(x){ return x.at > a.end; });
-    if (!undone && !doers.length && dones.length && j === 0 && !items.some(function(x){ return x.at < a.at; }) && after.length > 1 &&
+    var stop = raw.length;
+    // ("porcelain, which is fine pottery" says what the porcelain is: the same clause)
+    for (var c = a.end + 1; c < raw.length; c++) if (CLAUSE.test(ws[c]) && !(/^(which|who|that)$/.test(ws[c]) && /^(is|are|was|were|means)$/.test(ws[c + 1] || ""))){ stop = c; break; }
+    var after = items.filter(function(x){ return x.at > a.end && x.at < stop; });
+    if (!undone && !doers.length && dones.length && !joined(dones[0], a) && j === 0 && !items.some(function(x){ return x.at < a.at; }) && after.length > 1 &&
       a.at > 0 && !/^(i|we|you|let's|lets|please|and|so|then|now|okay)$/.test(said(raw[a.at - 1])) && !/^(we're|i'm|you're|we'll|i'll|you'll)$/.test(said(raw[a.at]))){
       undone = { relation: "list", verb: shortVerb(a.label), verbAt: a.at, subjects: after.slice(0, 3), objects: [] };
     }

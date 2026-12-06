@@ -206,10 +206,23 @@ test("links between pictures: what was said, or side by side", () => {
     ["The fish swims in the ocean", "ocean=i:wave swims in→ fish=i:fish"],
     ["The volcano erupts", "volcano=i:volcano (erupts)"],
     ["South America and Africa fit together like puzzle pieces", "africa=m:🌍 —like— puzzle=i:puzzle"],
+    // an amount of something is what was done to ("lots of", "most of"); "helps the flowers grow" helps the flowers; "that"
+    // after "was" starts a clause with its own doer; "it" is the thing just pictured before it; "for" and "to" + a verb
+    // belong in the arrow; "called…" says more about the thing rather than starting a clause of its own
+    ["Britain had lots of coal and iron", "britain=m:🇬🇧 had→ coal=i:rock"],
+    ["The rain helps the flowers grow", "rain=i:rain helps→ flowers=i:flower"],
+    ["The idea was that alliances would keep the peace", "alliances=i:handshake keep→ peace=i:dove"],
+    ["When you take an antibiotic, it kills most of the bacteria", "antibiotic=i:pill kills→ bacteria=i:virus"],
+    ["European countries were competing for colonies", "countries=i:globe competing for→ colonies=i:map"],
+    ["Russia came to defend Serbia", "russia=m:🇷🇺 came to defend→ serbia=m:🇷🇸"],
+    ["The Egyptians also had their own writing system called hieroglyphics", "egyptians=m:🇪🇬 had→ writing=i:quill"],
   ]) assert.ok(live(t).startsWith(want), t + "\n  wanted " + want + "\n  got    " + live(t))
-  // no arrow where one would be wrong: an object of another verb, a place, a comma, a clause of its own
+  // no arrow where one would be wrong: an object of another verb, a place, a comma, a clause of its own; "it" for the thing an
+  // earlier verb was done to, or for a place; a verb done to "it"; the "you" in "you'll"
   for (const t of ["I heard dog, I heard playground", "The ice cube will melt in the sun", "Some people believed their country was better",
-    "The Supreme Court ruled that bus segregation was illegal", "You earn ten percent on eleven hundred, so you get one hundred ten dollars"]) assert.ok(!/→/.test(live(t).replace(/^.*?\]/, "")), t + ": " + live(t))
+    "The Supreme Court ruled that bus segregation was illegal", "You earn ten percent on eleven hundred, so you get one hundred ten dollars",
+    "Britain won, but the war was really expensive", "Sodium has lost an electron, so it has a positive charge", "In Alaska, it can get down to negative 40 degrees",
+    "When you eat popcorn, you can see it, smell it, hear it crunch, taste it, and touch it", "At the mystery box, you'll put your hand inside"]) assert.ok(!/→/.test(live(t).replace(/^.*?\]/, "")), t + ": " + live(t))
   // "+" only where things are put together
   assert.ok(!/ \+ /.test(live("Living things need food and water")))
 })

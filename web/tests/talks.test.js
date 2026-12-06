@@ -25,12 +25,12 @@ for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r))
 const EACH = { madeUp: 0, wrongPics: 0, unseen: 0, fragments: 1, timeAlone: 0, terms: 0.5, late: 0.2, perMin: 14 }
 // all lessons together
 // (when this was written, with 74 lessons: 497 and 507 of 554 terms; 2 and 2 scenes not a complete thought in about 2,500
-// scenes, from 103 and 74 before that work; no time on its own; pictures with no link where the teacher said one, 313 and
-// 297, from 540 and 526 joined by "+"; late 40 and 14; none lost off screen. Before the work the first limits were written
+// scenes, from 103 and 74 before that work; no time on its own; pictures with no link where the teacher said one, 292 and
+// 287, from 540 and 526 joined by "+"; late 40 and 14; none lost off screen. Before the work the first limits were written
 // for, 80% of terms, a fifth of the scenes run-on sentences, and made-up captions.)
 const ALL = {
-  chrome: { terms: 0.89, scraps: 0.002, unlinked: 0.14, late: 0.02, unseen: 0 },
-  whisper: { terms: 0.9, scraps: 0.002, unlinked: 0.125, late: 0.006, unseen: 0 },
+  chrome: { terms: 0.89, scraps: 0.002, unlinked: 0.13, late: 0.02, unseen: 0 },
+  whisper: { terms: 0.9, scraps: 0.002, unlinked: 0.12, late: 0.006, unseen: 0 },
 }
 
 for (const mode of ["chrome", "whisper"]) {

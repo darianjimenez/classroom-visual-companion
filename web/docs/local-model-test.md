@@ -88,3 +88,19 @@ with no download.
 
 Worth trying again when a better small model, or Chrome's built-in one, can run on ordinary school computers. The test
 page and scoring scripts weren't kept; this page says what they did.
+
+## Afterwards: the rules
+
+The model's right links showed where the rules' guards in [links.js](../src/engine/links.js) were stricter than they
+needed to be:
+- an amount before "of" was taken for a place ("had lots of coal", "kills most of the bacteria");
+- "that" after "was" or "said" hid the doer of the clause it starts ("the idea was that alliances would keep the peace");
+- "helps the flowers grow" and "a writing system called hieroglyphics" looked like a clause of their own;
+- "it" only ever meant the talk's subject from sentences before, never the thing just named ("when you take an antibiotic,
+  it kills…").
+
+Loosening only those, plus "for" and "to" + a verb in the arrow's label ("competing for", "came to defend"), links 24
+more scenes as the browser hears the talks (316 to 292) and 20 more as Whisper does (307 to 287). Every new link was
+read, and nothing else the tests measure changed. That's under a third of what the model added. But it costs nothing to
+download, and none of the new arrows is wrong: the one wrong link found while reading them ("popcorn —crunch→ taste") was
+fixed. The wrong arrows the model drew are now test cases that must stay unlinked.
