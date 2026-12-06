@@ -551,7 +551,9 @@ function incomplete(text){
     if (i === 0 && WH[ws[i]]) continue;
     // "these look like little striped clams": a verb right after "this", "these"…
     var own = finiteHere(ws, i) || i === 1 && /^(this|that|these|those)$/.test(ws[0]) && isVerb(ws[i]) && !/ing$/.test(ws[i]);
-    if (own && i >= 2 && /^(that|which|who)$/.test(ws[i - 1]) && !DET[ws[i - 2]] && !SUBJECT[ws[i - 2]] && !AUX[ws[i - 2]] && !isVerb(ws[i - 2])) {
+    // ("the opposite of that is a dictatorship": after "of", "like"…, "that" is the thing itself)
+    if (own && i >= 2 && /^(that|which|who)$/.test(ws[i - 1]) && !DET[ws[i - 2]] && !SUBJECT[ws[i - 2]] && !AUX[ws[i - 2]] && !isVerb(ws[i - 2]) &&
+      !(ws[i - 1] === "that" && /^(of|about|like|than|after|before|with|from|without)$/.test(ws[i - 2]))) {
       // the clause describes the thing before it; its verb counts only when the sentence's own verb is still to come
       continue;
     }
@@ -600,12 +602,24 @@ function incomplete(text){
   // "to catch as much sunlight as possible": what for, but not what happens ("to find c, we take the square root" is whole)
   // (a verb describing a thing in it doesn't count: "to choose colors that look good together")
   // ("so to build 347" leads into "I need three flats"; "and to choose colors…" finishes the sentence before)
-  if (w0 === "to" && isVerb(w1) && !verbs.some(function(v){ return v > 1 && !/^(that|which|who)$/.test(ws[v - 1]) && !/^(that|which|who)$/.test(ws[v - 2] || ""); })) return /^(and|or|but)$/.test(all[k - 1] || "") ? "trails" : all[k - 1] === "so" && !end ? "leads" : "bare";
+  // ("to be stored in supermarkets", "to have eaten": the word after "be" or "have" is the infinitive's own; "in order to…",
+  // "so as to…" are the same)
+  var ti = (w0 === "in" && w1 === "order" || w0 === "so" && w1 === "as") && ws[2] === "to" ? 2 : 0, tv = ws[ti + 1] || "";
+  var tPart = /^(be|have|get|been)$/.test(tv) ? ti + 3 : ti + 2;
+  // ("to be safe, wear goggles": an instruction after the comma is the main clause)
+  var doAfter = raw.some(function(x, c){
+    var v1 = ws[c + 1] || "", v2 = ws[c + 2] || "";
+    return c < n - 1 && /[,;:]$/.test(x) && (IMPERATIVE[v1] || /^(let's|lets|please|don't|never|always)$/.test(v1) ||
+      isVerb(v1) && !/(s|ed|ing)$/.test(v1) && (IMP_NEXT[v2] || OBJECT[v2] || DET[v2] || !!v2 && !isVerb(v2) && !AUX[v2]));
+  });
+  if (ws[ti] === "to" && (isVerb(tv) || /^(be|have|get)$/.test(tv)) && doAfter) return "";
+  if (ws[ti] === "to" && (isVerb(tv) || /^(be|have|get)$/.test(tv)) && !verbs.some(function(v){ return v >= tPart && !/^(that|which|who)$/.test(ws[v - 1]) && !/^(that|which|who)$/.test(ws[v - 2] || ""); })) return /^(and|or|but)$/.test(all[k - 1] || "") ? "trails" : all[k - 1] === "so" && !end ? "leads" : "bare";
   // "takes about 165 years", "is the biggest planet", "gives off heat": what something does, without the something
   // (a verb in a clause of its own doesn't count: "released them when they got too big")
   var side = n;
   for (var q = 1; q < n; q++) if (SUB_CLAUSE[ws[q]] || /^(that|which|who|when|where)$/.test(ws[q])){ side = q; break; }
-  if (verbs[0] === 0 && !IMPERATIVE[w0] && (AUX[w0] && w0 !== "need" || /^[a-z]+(s|ed)$/.test(w0) && !/ss$/.test(w0) && !NOUNISH[w0] && !NOUNISH[w0.replace(/(es|s)$/, "")] &&
+  // ("do not jump in after them": an instruction)
+  if (verbs[0] === 0 && !IMPERATIVE[w0] && !(w0 === "do" && /^(not|never)$/.test(w1)) && (AUX[w0] && w0 !== "need" || /^[a-z]+(s|ed)$/.test(w0) && !/ss$/.test(w0) && !NOUNISH[w0] && !NOUNISH[w0.replace(/(es|s)$/, "")] &&
     !finiteHere(ws, 1) && !/^(and|or)$/.test(w1) && !verbs.some(function(v){ return v > 1 && v < side && !/^(and|or|that|who|which)$/.test(ws[v - 1]); }))) return "trails";
   // "…when it costs more to make things | if the price of oil": it ends on a clause still waiting for its verb
   for (var j = n - 2; j > 0 && n - j <= 8; j--){

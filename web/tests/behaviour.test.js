@@ -248,6 +248,17 @@ test("live talk: small talk gets no card", () => {
   }
 })
 
+test("a key idea is a whole thought: half a sentence gets no card of its own", () => {
+  const { E } = loadEngine()
+  for (const s of ["to be stored in supermarkets", "To be stored in supermarkets.", "in order to be stored in supermarkets", "which are stored in supermarkets", "because thick clouds trap the heat"]) {
+    assert.equal(E.wordScene(s, { live: true }).show, false, s)
+    assert.equal(E.wordScene(s).show, false, s)
+  }
+  // whole thoughts keep theirs, and so does a list of terms
+  for (const s of ["The opposite of that is a dictatorship.", "To stay safe, always wear goggles.", "Do not jump in after them.", "militarism alliances imperialism and nationalism"])
+    assert.ok(E.wordScene(s, { live: true }).words, s)
+})
+
 test("a sentence that says not to do something gets words, not a picture of doing it", () => {
   const { E } = loadEngine()
   for (const s of ["Do not jump in after them.", "It was not a real railroad.", "Never run on the wet pool deck.", "Don’t touch the stove."]) {

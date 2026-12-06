@@ -257,6 +257,14 @@ function keyPoint(text, opt){
   var pr = raw.slice(lead, e), prw = pr.map(said1);
   if (pr.length && praiseAt(pr, prw, 0) === pr.length) return null;
   if (opt.live && !main && keyN < (kind === "idea" || (kind === "question" && !WC_WH[w[s]]) ? 2 : 1)) return null;
+  // a card in the sentence's own words says a whole thought, never a piece of one: "to be stored in supermarkets", "which are
+  // stored in supermarkets", "after the rain stops" go with the sentence they belong to, or get no card (a card built around
+  // a term, "Key word: photosynthesis", is whole already)
+  var need = main ? "" : incomplete(raw.slice(0, e));
+  // (a list of terms, with no verb, is one: "militarism, alliances, imperialism and nationalism")
+  var list = need === "bare" && /\b(and|or)\b|,/.test(raw.slice(s, e).join(" ")) &&
+    !w.slice(s, e).some(function(z){ return WC_DET[z] || /^(of|in|on|at|to|for|with|from|by|into|about|as)$/.test(z); });
+  if (need && !list) return null;
   if (!keyN) all.forEach(function(tk){ tk.k = true; });
   return { kind: kind, tag: tag, main: main, words: words, first: all.length ? Math.min.apply(null, all.map(function(tk){ return tk.at; })) : 0, raw: raw, lead: lead, e: e, allKey: !keyN };
 }
