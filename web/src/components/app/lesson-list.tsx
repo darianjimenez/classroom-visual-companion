@@ -74,7 +74,7 @@ export function LessonList() {
 
   // a fixed height on wide screens, matching the board, so the list scrolls inside the card instead of spilling past it
   return (
-    <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-6.25rem)] lg:min-h-[560px]" aria-label="Lessons">
+    <aside data-tour="lesson-list" className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-6.25rem)] lg:min-h-[560px]" aria-label="Lessons">
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
         <Tabs value={mineTab ? "mine" : "premade"} onValueChange={(v) => a.setFilter(v === "mine" ? "My lessons" : "All")}>
           <TabsList>
@@ -82,7 +82,7 @@ export function LessonList() {
             <TabsTrigger value="mine">My lessons</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Button size="sm" variant="outline" onClick={a.newLesson}><Plus />New lesson</Button>
+        <Button size="sm" variant="outline" onClick={a.newLesson} data-tour="new-lesson"><Plus />New lesson</Button>
       </div>
       <div className="flex gap-2 px-4 pb-4">
         <InputGroup className="flex-1">

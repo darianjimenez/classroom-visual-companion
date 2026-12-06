@@ -13,6 +13,7 @@ const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
+let firstIntro
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)) }
 
 // what a teacher would see: the board, its scenes, the progress dots, the spoken-word line, and the status line in Just talk
@@ -41,6 +42,7 @@ function check(key, value) {
 
 test("opening the app: the first lesson is ready", async () => {
   a().init()
+  firstIntro = S().intro
   await settle()
   check("open", board())
 })
@@ -378,4 +380,21 @@ test("the teacher's own pictures: the storyboard made before class, saved, opene
 
 test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" }, () => {
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
+})
+
+test("the intro tour: it opens on a first visit, and only its last step lets the teacher in", () => {
+  // a first visit: the tour was on its first step when the app opened
+  assert.equal(firstIntro, 0)
+  a().setIntro(3); assert.equal(S().intro, 3)
+  a().setIntro(-1); assert.equal(S().intro, 0)
+  // not done yet: nothing remembered
+  assert.equal(localStorage.getItem("cvc-intro-done-v1"), null)
+  assert.equal(S().introDone, false)
+  a().finishIntro()
+  assert.deepEqual([S().intro, S().introDone], [null, true])
+  assert.ok(localStorage.getItem("cvc-intro-done-v1"))
+  // the guide's "Take the tour again", even from Just talk with the guide open
+  a().enterTalk(); a().openGuide(); a().startIntro()
+  assert.deepEqual([S().intro, S().talk, S().guideOpen], [0, false, false])
+  a().finishIntro()
 })

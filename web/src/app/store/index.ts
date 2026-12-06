@@ -32,7 +32,7 @@ import { allLessons, lessonIcons, renderUnsure, updateSource } from "./scenes.ts
 import { canListen, voiceBlurb } from "./speech.ts"
 import { enterTalk, exitTalk, finishTalk, micToggle, recapRestart, sayExample, sayTyped, talkOrb } from "./talk.ts"
 import type { Actions, AppData, AppState, Extra, Lesson } from "./types.ts"
-import { closeGuide, closePanel, goHome, openGuide, openPanel, setCommandOpen, showLessons, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
+import { closeGuide, closePanel, finishIntro, goHome, openGuide, openPanel, setCommandOpen, setIntro, showLessons, startIntro, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
 import { addVisuals, chooseScene, importScript, initVisuals, removeVisual, renameVisual, storyboard } from "./visuals.ts"
 import { readAloud, voiceButton } from "./voice.ts"
 
@@ -76,7 +76,7 @@ function initial(): AppData {
     ai: { available: false, status: "", planning: false, useAi: true },
     account: ACCOUNT_START, history: load(KEYS.history, []),
     // panels and dialogs
-    panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
+    panel: null, guideOpen: false, commandOpen: false, intro: load(KEYS.intro, null) ? null : 0, introDone: !!load(KEYS.intro, null),
     wordDialog: { open: false, word: "", now: null, overridden: false },
   }
 }
@@ -104,7 +104,7 @@ const actions: Actions = {
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, startIntro, setIntro, finishIntro, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {

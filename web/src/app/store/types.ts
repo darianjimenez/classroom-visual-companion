@@ -74,6 +74,10 @@ export interface AppData {
   account: AccountState; history: Entry[]
   // panels and dialogs
   panel: Panel; guideOpen: boolean; commandOpen: boolean
+  /** the intro tour's step, or null when it isn't showing. It shows on every visit until it has been gone through to the end */
+  intro: number | null
+  /** the tour has been gone through to the end on this device: taken again from the guide, it can be left early */
+  introDone: boolean
   wordDialog: { open: boolean; word: string; now: WordNow | null; overridden: boolean }
 }
 
@@ -149,6 +153,10 @@ export interface Actions {
   goHome(): void
   openGuide(): void
   closeGuide(): void
+  /** the intro tour: from the start (the guide's "Take the tour again"), to a step, and finished (its last step's button) */
+  startIntro(): void
+  setIntro(step: number): void
+  finishIntro(): void
   setCommandOpen(open: boolean): void
   tryWay(how: Way): void
 }

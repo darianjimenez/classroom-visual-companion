@@ -5,6 +5,7 @@ import { useApp } from "@/app/store"
 import { AccountPanel } from "@/components/app/account"
 import { Board } from "@/components/app/board"
 import { CommandMenu, GuideDialog, WordDialog } from "@/components/app/dialogs"
+import { IntroTour } from "@/components/app/intro"
 import { Header } from "@/components/app/header"
 import { LessonList } from "@/components/app/lesson-list"
 import { LessonPanel } from "@/components/app/lesson-panel"
@@ -16,6 +17,8 @@ function useShortcuts() {
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = useApp.getState(), a = s.actions
+      // the intro tour takes the keyboard until it is done
+      if (s.intro != null) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); a.setCommandOpen(!s.commandOpen); return }
       const t = e.target as HTMLElement | null, tag = t?.tagName
       if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || t?.isContentEditable) return
@@ -61,6 +64,7 @@ export default function App() {
       <GuideDialog />
       <WordDialog />
       <CommandMenu />
+      <IntroTour />
       <Toaster position="bottom-center" />
     </TooltipProvider>
   )

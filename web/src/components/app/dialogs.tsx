@@ -1,6 +1,6 @@
 // The dialogs: the guide (How Plato works), choosing a picture for a word, and search (⌘K).
 import * as React from "react"
-import { BookOpen, CircleHelp, Images, Maximize, Mic, Play, Plus, SlidersHorizontal, StepForward } from "lucide-react"
+import { BookOpen, CircleHelp, Sparkles, Images, Maximize, Mic, Play, Plus, SlidersHorizontal, StepForward } from "lucide-react"
 import { E, useApp, type Way } from "@/app/store"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +29,7 @@ export function GuideDialog() {
         <DialogHeader className="border-b px-6 pt-6 pb-4">
           <DialogTitle className="text-lg">How Plato works</DialogTitle>
           <DialogDescription>It puts a simple picture of each idea on the board as you teach, so students can see what they hear.</DialogDescription>
+          <Button size="sm" variant="outline" className="mt-2 self-start" onClick={a.startIntro}><Sparkles />Take the tour again</Button>
         </DialogHeader>
         <Tabs defaultValue="ways" className="min-h-0 gap-0">
           <TabsList variant="line" className="w-full justify-start gap-2 border-b px-6">

@@ -22,10 +22,10 @@ function Logo({ className }: { className?: string }) {
   )
 }
 
-function IconButton({ label, onClick, children, className }: { label: string; onClick: () => void; children: React.ReactNode; className?: string }) {
+function IconButton({ label, onClick, children, className, tour }: { label: string; onClick: () => void; children: React.ReactNode; className?: string; tour?: string }) {
   return (
     <Tooltip>
-      <TooltipTrigger render={<Button variant="ghost" size="icon" aria-label={label} onClick={onClick} className={className} />}>{children}</TooltipTrigger>
+      <TooltipTrigger render={<Button variant="ghost" size="icon" aria-label={label} onClick={onClick} className={className} data-tour={tour} />}>{children}</TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   )
@@ -45,20 +45,20 @@ export function Header() {
         <Tabs value={talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
           <TabsList>
             <TabsTrigger value="lessons" className="px-2 sm:px-3"><BookOpen />Lessons</TabsTrigger>
-            <TabsTrigger value="talk" className="px-2 sm:px-3"><Mic />Just talk</TabsTrigger>
+            <TabsTrigger value="talk" className="px-2 sm:px-3" data-tour="talk-tab"><Mic />Just talk</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex items-center gap-1">
-          <Button variant="outline" className="hidden w-44 justify-start gap-2 text-muted-foreground md:inline-flex" onClick={() => a.setCommandOpen(true)}>
+          <Button variant="outline" className="hidden w-44 justify-start gap-2 text-muted-foreground md:inline-flex" onClick={() => a.setCommandOpen(true)} data-tour="search">
             <Search />
             <span>Search</span>
             <KbdGroup className="ml-auto"><Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd><Kbd>K</Kbd></KbdGroup>
           </Button>
-          <IconButton label="Search" onClick={() => a.setCommandOpen(true)} className="hidden sm:inline-flex md:hidden"><Search /></IconButton>
-          <IconButton label="Pictures and diagrams" onClick={() => a.openPanel("pictures")}><Images /></IconButton>
-          <IconButton label="Settings" onClick={() => a.openPanel("settings")}><SlidersHorizontal /></IconButton>
-          <IconButton label="Guide" onClick={a.openGuide}><CircleHelp /></IconButton>
-          <AccountButton />
+          <IconButton label="Search" onClick={() => a.setCommandOpen(true)} className="hidden sm:inline-flex md:hidden" tour="search"><Search /></IconButton>
+          <IconButton label="Pictures and diagrams" onClick={() => a.openPanel("pictures")} tour="pictures"><Images /></IconButton>
+          <IconButton label="Settings" onClick={() => a.openPanel("settings")} tour="settings"><SlidersHorizontal /></IconButton>
+          <IconButton label="Guide" onClick={a.openGuide} tour="guide"><CircleHelp /></IconButton>
+          <span data-tour="account" className="inline-flex"><AccountButton /></span>
         </div>
       </div>
     </header>

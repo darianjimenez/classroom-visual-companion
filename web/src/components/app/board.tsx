@@ -42,7 +42,7 @@ function BoardHeader() {
   const talk = useApp((s) => s.talk)
   const a = useApp((s) => s.actions)
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" data-tour="board-tools">
       <div className="flex min-w-0 items-center gap-3">
         <span className="shrink-0 text-xs font-medium tracking-wide text-board-muted uppercase">{heading.tag}</span>
         <h2 className="board-title truncate text-base font-semibold text-board-foreground">{heading.title}</h2>
@@ -100,7 +100,7 @@ function StartCard() {
   }
   const icons = start.icons.map((k) => E.iconSVG(k)).join("")
   return (
-    <div className="flex max-w-lg flex-col items-center text-center">
+    <div className="flex max-w-lg flex-col items-center text-center" data-tour="start">
       {icons && <div className="mb-6 flex gap-3 rounded-lg bg-paper px-4 py-3 shadow-[var(--shadow-thumb)] ring-1 ring-board-line [&_svg]:size-11 sm:[&_svg]:size-12" dangerouslySetInnerHTML={{ __html: icons }} />}
       <h3 className="font-caption text-3xl leading-tight font-medium text-board-foreground sm:text-4xl">{start.title}</h3>
       <p className="mt-2 text-sm text-board-muted">{start.meta}</p>
@@ -312,7 +312,7 @@ function Ticker() {
   const hearing = useApp((s) => s.hearing)
   const a = useApp((s) => s.actions)
   return (
-    <div className="ticker mt-2 shrink-0 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted" aria-hidden="true">
+    <div data-tour="ticker" className="ticker mt-2 shrink-0 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted" aria-hidden="true">
       <div className="flex h-[2lh] flex-col justify-end overflow-hidden">
         <p>
           {ticker.length === 0 && !hearing && <span className="italic opacity-70">Words show up here as you go. Tap one to change its picture.</span>}
@@ -340,7 +340,7 @@ function Controls() {
   const startShowing = useApp((s) => s.stage === "empty" && !s.talk)
   const a = useApp((s) => s.actions)
   return (
-    <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+    <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-3 sm:grid-cols-[1fr_auto_1fr]" data-tour="controls">
       <div className="justify-self-start">
         <BoardButton label={listening ? "Stop listening (M)" : "Microphone (M)"} onClick={a.micToggle} pressed={listening} disabled={!supported}
           className={cn("size-10 rounded-full border border-board-edge", listening && "border-live bg-live text-white hover:bg-live/90 aria-pressed:bg-live")}>
@@ -380,7 +380,7 @@ export function Board() {
   const fullscreen = useApp((s) => s.fullscreen)
   const prefs = useApp((s) => s.prefs)
   return (
-    <section id="board" aria-label="Storyboard"
+    <section id="board" aria-label="Storyboard" data-tour="board"
       className={cn("board relative flex h-[calc(100svh-6.25rem)] min-h-[560px] flex-col rounded-xl border border-board-line bg-board px-4 pt-4 pb-4 text-board-foreground shadow-[var(--shadow-board)] sm:px-5",
         talk && "talking", listening && "mic-on", fullscreen && "is-fullscreen", !prefs.labels && "no-labels", prefs.calm && "calm",
         prefs.unsure && "show-unsure", !prefs.tickerOn && "no-ticker")}>

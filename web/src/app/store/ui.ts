@@ -46,6 +46,21 @@ export function goHome() {
   window.scrollTo({ top: 0 })
 }
 export const openGuide = () => set({ guideOpen: true })
+// ---------- the intro tour ----------
+/** from the first step, on the lessons screen (the tour points at its parts), with nothing open over it */
+export function startIntro() {
+  set({ panel: null, guideOpen: false, commandOpen: false })
+  if (get().talk) exitTalk(false)
+  hideRecap()
+  set({ intro: 0 })
+}
+export const setIntro = (intro: number) => set({ intro: Math.max(0, intro) })
+/** gone through to the end: it won't open by itself again, and neither will the guide */
+export function finishIntro() {
+  set({ intro: null, introDone: true })
+  save(KEYS.intro, { done: true }); save(KEYS.help, { seen: true })
+  window.scrollTo({ top: 0 })
+}
 export function closeGuide() { set({ guideOpen: false }); save(KEYS.help, { seen: true }) }
 export const setCommandOpen = (commandOpen: boolean) => set({ commandOpen })
 /** the guide's "Try it" buttons */
