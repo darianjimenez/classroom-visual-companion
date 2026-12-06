@@ -4,7 +4,7 @@
 //   board.ts     the board: heading, scenes as they go up, the storyboard, the spoken-word line, the progress dots
 //   playback.ts  playing a lesson, or stepping through it
 //   talk.ts      Just talk, where each idea spoken or typed becomes a picture
-//   flow.ts      Just talk's flow chart: the board's scenes as boxes joined by what was said between them
+//   flow.ts      Just talk's flow chart under the picture: the scenes as boxes joined by what was said between them
 //   voice.ts     the microphone, and following along a script read aloud
 //   speech.ts    which speech recogniser this browser gets (its own, or Whisper on the device)
 //   lessons.ts   the lesson list and the script

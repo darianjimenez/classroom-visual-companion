@@ -1,5 +1,5 @@
-// Just talk: no script. Each idea spoken (or typed) becomes a picture: on a flow chart that grows as the teacher talks (flow.ts),
-// or one at a time. At the end there is a slideshow.
+// Just talk: no script. Each idea spoken (or typed) becomes a picture, and the pictures so far build into a flow chart under it
+// (flow.ts). At the end there is a slideshow.
 import { toast } from "sonner"
 import { clearBoard, dropFrameScene, fileFrame, finishActive, hideRecap, replaceFrameScene, revealTo, sceneSig, setBoardHeading, shouldSkip, showRecap, startFrame, talkHeading, tick, wordsInstead } from "./board.ts"
 import { noteTalkEnd } from "./account.ts"
@@ -22,8 +22,8 @@ function showLiveScene(sc: Scene) {
   rt.lastLiveAt = Date.now()
   if (get().talk) { set({ boardIsTalk: true }); talkHeading() }
 }
-// As a flow chart, every picture stays on the board, so none has to wait for the last to have had its time: each goes up the
-// moment it's ready.
+// With the flow chart under the picture, every picture stays in view, so none has to wait for the last to have had its time:
+// each goes up the moment it's ready.
 const flowing = () => get().prefs.flow
 // One picture at a time, live pictures each get a few seconds on screen, so students have time to look, and ones that
 // arrive faster wait their turn. But the board keeps up with the teacher: once a picture is ready it waits at most about 3 seconds, and a backlog
@@ -99,9 +99,8 @@ export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   // the sentence after a time said on its own has started: the pause before it says where the time goes
   if (rt.pendingTime && key > rt.pendingTime.key) settleTime(rt.heardFirst[key] - rt.pendingTime.end, rt.heard[key])
   holdHalf()
-  // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on. A flow chart goes
-  // on two: a first guess there is one more box, changed where it is when the sentence is in, not a whole picture that
-  // takes the screen
+  // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on. With the flow chart
+  // two will do: a first guess is changed where it is when the sentence is in, and the chart keeps every picture anyway
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
   // the next sentence starts as a continuation of this one ("…textiles" + "which means cloth"): wait for it
   const goesOn = ws.length >= 2 && E.continues(ws.join(" "))

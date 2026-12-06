@@ -30,7 +30,7 @@ const STEPS: Step[] = [
   { target: ["board-tools"], icon: LayoutGrid, title: "Edit, review and project",
     body: "The pencil opens the lesson to edit it. The grid lays out every scene so far (R), and they're all laid out again when a lesson ends. Full screen (F) makes the pictures big enough for the back of the room." },
   { target: ["talk-tab"], icon: Mic, title: "Just talk",
-    body: "No script needed. Turn on the microphone and teach the way you normally do: each idea goes up on a flow chart the moment you say it, and at the end you get a slideshow to replay or save. No microphone? Type sentences instead." },
+    body: "No script needed. Turn on the microphone and teach the way you normally do: each idea becomes a picture the moment you say it, the pictures so far build into a flow chart under it, and at the end you get a slideshow to replay or save. No microphone? Type sentences instead." },
   { target: ["new-lesson"], icon: Plus, title: "Write your own",
     body: "Paste or upload your script, and add your own photos, diagrams or slides named with the words you'll say. Check the whole storyboard before class. Your work is saved to My lessons whenever you move on." },
   { target: ["pictures"], icon: Images, title: "Pictures and diagrams",

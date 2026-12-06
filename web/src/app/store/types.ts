@@ -16,9 +16,10 @@ export type TickerWord = { t: string; hit: boolean; unsure: boolean; id: number 
 export type Prefs = {
   speed: number; pauseEach: boolean; drawMode: "new" | "all"; calm: boolean; labels: boolean
   tickerOn: boolean; unsure: boolean; autoRecap: boolean; follow: boolean
-  /** seconds each picture stays up in Just talk before the next one (when it isn't a flow chart) */
+  /** seconds each picture stays up in Just talk before the next one (without the flow chart) */
   liveSeconds: number
-  /** Just talk draws a flow chart: every picture stays up, joined to the ones before, the moment it's heard */
+  /** Just talk's scenes so far build into a flow chart under the picture, and each picture goes up the moment it's heard
+   * (off: a strip of earlier pictures, and each waits for the last to have had its time) */
   flow: boolean
   /** recognise speech on this device with Whisper, even where Chrome's online service is available */
   onDevice: boolean

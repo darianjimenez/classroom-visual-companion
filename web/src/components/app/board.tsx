@@ -1,6 +1,6 @@
 // The board, where the pictures go up: its heading and progress dots, the start card or Just talk's screen, the picture
 // being shown (or every scene at the end), the strip of earlier pictures, the spoken-word line and the playback controls.
-// Just talk can draw a flow chart instead of one picture at a time (flow-chart.tsx).
+// In Just talk, the scenes so far build into a flow chart under the picture instead (flow-chart.tsx).
 // It only draws the store's state; what happens when is in app/store/ (board.ts, playback.ts, talk.ts).
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
@@ -149,7 +149,7 @@ function TalkScreen() {
         {listening ? <Mic className="size-8" /> : <MicOff className="size-8" />}
       </button>
       <h3 className="mt-6 font-caption text-3xl font-medium text-board-foreground [@media(max-height:860px)]:mt-4">{talkBig}</h3>
-      <p className="mt-2 max-w-[56ch] text-sm text-balance text-board-muted">Talk the way you would to your class. {flow ? "Each idea goes up on a flow chart the moment you say it" : "Each idea becomes a picture"}, and naming a topic like “the water cycle” shows its diagram.</p>
+      <p className="mt-2 max-w-[56ch] text-sm text-balance text-board-muted">Talk the way you would to your class. {flow ? "Each idea becomes a picture the moment you say it, and they build into a flow chart under the board" : "Each idea becomes a picture"}, and naming a topic like “the water cycle” shows its diagram.</p>
       <div className="mt-6 flex flex-col items-center gap-2 [@media(max-height:860px)]:mt-4">
         <span className="text-xs text-board-muted">No microphone? Try one:</span>
         {EXAMPLES.map((t) => (
@@ -404,11 +404,11 @@ export function Board() {
       {/* everything else has a fixed height; this middle area gets what is left and scrolls if a screen is very short */}
       <div className="relative flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto px-1 py-4">
         {stage === "empty" && (talk ? <TalkScreen /> : <StartCard />)}
-        {stage === "hero" && (chart ? <FlowChart /> : <Hero />)}
+        {stage === "hero" && <Hero />}
         {stage === "recap" && <Recap />}
       </div>
-      {/* the flow chart keeps every picture up already */}
-      {!chart && <Filmstrip />}
+      {/* the scenes so far: Just talk's as a flow chart, a lesson's as a strip of pictures */}
+      {chart ? <FlowChart /> : <Filmstrip />}
       {talk && <TalkBar />}
       <Ticker />
       <Controls />

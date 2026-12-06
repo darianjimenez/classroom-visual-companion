@@ -400,13 +400,13 @@ test("the teacher's own pictures: the storyboard made before class, saved, opene
 const chart = () => flowUnits(S().frames).map((u) => (u.join ? (u.join.kind === "next" ? "⇢ " : u.join.kind === "plus" ? "+ " : "—" + u.join.label + "→ ") : "") +
   (u.box.kind === "card" ? "[card]" : u.box.items.map((x) => x.label + (x.gone ? " (" + x.gone + ")" : "")).join(" & ")) + (u.when ? " @" + u.when : ""))
 
-test("Just talk as a flow chart: every idea goes up at once and stays, linked to the ones before", () => {
+test("Just talk with its flow chart: every idea goes up at once, and the chart under it links each to the ones before", () => {
   assert.equal(S().prefs.flow, true, "the flow chart is the default")
   a().enterTalk()
-  assert.equal(S().heading.title, "Live flow chart")
   a().sayTyped("The sun heats the ocean. The water evaporates and becomes water vapor. The vapor rises into the sky and forms clouds. When the clouds get heavy it rains. The rain flows into rivers and back to the ocean.")
-  // none waits for the one before to have had its time on screen
+  // none waits for the one before to have had its time on screen: the newest is the one on the board
   assert.equal(S().frames.length, 5)
+  assert.equal(S().viewing, S().frames[4].n)
   // a sentence that starts with what the last one ended on carries on from that picture rather than drawing it again
   assert.deepEqual(chart(), ["sun", "—heats→ ocean", "⇢ water", "—evaporates→ vapor", "—rises→ sky", "⇢ rains", "—flows→ rivers & ocean"])
   a().sayTyped("The dinosaurs died out 65 million years ago. A whale is a mammal. A caterpillar eats leaves and turns into a butterfly.")
@@ -418,7 +418,7 @@ test("Just talk as a flow chart: every idea goes up at once and stays, linked to
   a().showLessons()
 })
 
-test("Just talk as a flow chart, spoken: a picture from the first words, and one for each idea of a long stretch", () => {
+test("Just talk with its flow chart, spoken: a picture from the first words, and one for each idea of a long stretch", () => {
   a().enterTalk()
   // two words are enough for a first guess (the third may still change)
   talk.voiceInterim(0, "The volcano erupts")
@@ -437,6 +437,16 @@ test("Just talk as a flow chart, spoken: a picture from the first words, and one
   assert.equal(S().frames.length, 3)
   mock.timers.tick(5000)
   assert.equal(S().frames.length, 3)
+  a().finishTalk(); a().showLessons()
+})
+
+test("Just talk: a piece that only finishes the sentence before goes into its scene, never a key idea of its own", () => {
+  a().enterTalk()
+  talk.voicePhrase("The bread is shipped on trucks", [], 0)
+  mock.timers.tick(800)
+  talk.voicePhrase("to be stored in supermarkets", [], 1)
+  mock.timers.tick(5000)
+  assert.deepEqual(S().frames.map((f) => f.scene.caption || f.scene.words?.say), ["The bread is shipped on trucks to be stored in supermarkets"])
   a().finishTalk(); a().showLessons()
 })
 

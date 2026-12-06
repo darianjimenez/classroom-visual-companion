@@ -207,7 +207,10 @@
 @media (prefers-reduced-motion: reduce) { .revised, .revised-art { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .board.mic-on .live-dot { animation: none; } }
 .tabular { font-variant-numeric: tabular-nums; }
-/* Just talk's flow chart: a new box grows in, its arrow draws towards it, and pictures added to a box fade in */
+/* Just talk's flow chart under the picture: a new box grows in, its arrow draws towards it, and pictures added to a box fade
+   in. Larger in full screen, for the back of the room */
+.board .flow { --node: 56px; }
+.board.is-fullscreen .flow { --node: 72px; }
 .board .flow-box { animation: flow-in 320ms var(--ease-out) both; }
 .board .flow-item { animation: flow-fade 320ms var(--ease-out) both; }
 .board .flow-line { animation: flow-draw 280ms var(--ease-out) both; transform-origin: left center; }

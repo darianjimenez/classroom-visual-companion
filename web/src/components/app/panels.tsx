@@ -73,7 +73,7 @@ export function SettingsPanel() {
             </div>
             <Slider min={60} max={220} step={10} value={p.speed} onValueChange={(v) => a.setPref("speed", Array.isArray(v) ? v[0] : v)} aria-label="Words per minute" />
           </div>
-          <ToggleRow id="flow" label="Just talk as a flow chart" hint="Every idea goes up the moment you say it and stays, linked to the ones before. Off: one picture at a time." checked={p.flow} onChange={set("flow")} />
+          <ToggleRow id="flow" label="Just talk: a flow chart under the picture" hint="Each picture goes up the moment you say it, and the ones so far build into a flow chart under it. Off: a strip of earlier pictures, and each picture waits its turn." checked={p.flow} onChange={set("flow")} />
           {/* only one picture at a time has a picture's time on screen */}
           {!p.flow && (
             <div className="flex flex-col gap-3 py-3">

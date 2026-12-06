@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 // ---------- guide ----------
 const WAYS: { how: Way; title: string; body: string }[] = [
-  { how: "talk", title: "Just talk", body: "No script and no setup. Turn on the microphone and teach as you normally would. Each idea goes up on a flow chart the moment you say it, linked to the ones before by what you said. At the end you get a slideshow you can replay or save. No microphone? Type sentences or tap the examples." },
+  { how: "talk", title: "Just talk", body: "No script and no setup. Turn on the microphone and teach as you normally would. Each idea becomes a picture the moment you say it, and the pictures so far build into a flow chart under it, linked by what you said. At the end you get a slideshow you can replay or save. No microphone? Type sentences or tap the examples." },
   { how: "play", title: "Play a ready lesson", body: "Pick one of 25 lessons in science, history, math, reading and health, then press Start. It reads at the pace you choose." },
   { how: "step", title: "One sentence at a time", body: "Each press of → (or a presentation clicker) shows the next picture, so you can stop and talk about each one." },
   { how: "read", title: "Read it aloud", body: "Read your script to the class. The microphone follows where you are, even if you slow down or skip a line." },
