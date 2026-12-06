@@ -307,7 +307,7 @@ function TalkBar() {
   )
 }
 
-// The spoken-word line. Its arrow folds it away to give the pictures the room (the same setting as Settings → Spoken words
+// The spoken-word line. The arrow at its start folds it away to give the pictures the room (the same setting as Settings → Spoken words
 // under the board), leaving only the arrow to bring it back.
 function Ticker() {
   const ticker = useApp((s) => s.ticker)
@@ -317,6 +317,16 @@ function Ticker() {
   const label = on ? "Hide the spoken words" : "Show the spoken words"
   return (
     <div data-tour="ticker" className="ticker mt-2 flex shrink-0 items-end gap-2 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted">
+      {/* no background of its own, open or folded: only the arrow, which brightens on hover */}
+      <Tooltip>
+        <TooltipTrigger render={
+          <Button variant="ghost" size="icon-sm" aria-label={label} aria-expanded={on} onClick={() => a.setPref("tickerOn", !on)}
+            className="shrink-0 bg-transparent text-board-muted hover:bg-transparent hover:text-board-foreground aria-expanded:bg-transparent aria-expanded:text-board-muted aria-expanded:hover:text-board-foreground dark:hover:bg-transparent" />
+        }>
+          {on ? <ChevronDown /> : <ChevronUp />}
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
       {on ? (
         <div className="flex h-[2lh] min-w-0 flex-1 flex-col justify-end overflow-hidden" aria-hidden="true">
           <p>
@@ -331,16 +341,7 @@ function Ticker() {
             {hearing && <span className="hearing">{hearing}</span>}
           </p>
         </div>
-      ) : <div className="flex-1" />}
-      <Tooltip>
-        <TooltipTrigger render={
-          <Button variant="ghost" size="icon-sm" aria-label={label} aria-expanded={on} onClick={() => a.setPref("tickerOn", !on)}
-            className={cn(onBoard, "shrink-0 text-board-muted")} />
-        }>
-          {on ? <ChevronDown /> : <ChevronUp />}
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      ) : null}
     </div>
   )
 }

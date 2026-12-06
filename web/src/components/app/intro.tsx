@@ -26,7 +26,7 @@ const STEPS: Step[] = [
   { target: ["controls"], icon: SkipForward, title: "The controls",
     body: "Play or pause with Space. Step with → and ←, or a presentation clicker. Choose a slow, normal or fast pace. The microphone button (M) turns listening on and off." },
   { target: ["ticker"], icon: MousePointerClick, title: "Fix a picture in one tap",
-    body: "The words you say show up here. Tap any one to choose its drawing, an emoji, or no picture at all. Plato remembers your choice. The arrow at the end hides them, to give the pictures more room." },
+    body: "The words you say show up here. Tap any one to choose its drawing, an emoji, or no picture at all. Plato remembers your choice. The arrow at the start of the line hides them, to give the pictures more room." },
   { target: ["board-tools"], icon: LayoutGrid, title: "Edit, review and project",
     body: "The pencil opens the lesson to edit it. The grid lays out every scene so far (R), and they're all laid out again when a lesson ends. Full screen (F) makes the pictures big enough for the back of the room." },
   { target: ["talk-tab"], icon: Mic, title: "Just talk",
