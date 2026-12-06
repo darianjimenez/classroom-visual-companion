@@ -88,6 +88,11 @@ function showHearing() {
 /** a first guess at the sentence being said (key: which sentence, as the recogniser numbers them) */
 export function voiceInterim(key: number, raw: string, unsure: string[] = []) {
   rt.heard[key] = String(raw).trim(); showHearing()
+  const heardAt = Date.now()
+  if (!(key in rt.heardFirst)) rt.heardFirst[key] = heardAt
+  rt.heardLast[key] = heardAt
+  // the sentence after a time said on its own has started: the pause before it says where the time goes
+  if (rt.pendingTime && key > rt.pendingTime.key) settleTime(rt.heardFirst[key] - rt.pendingTime.end, rt.heard[key])
   holdHalf()
   // the last word may still change ("vol…" becomes "volcano"), and two or three words are too few to go on
   const ws = String(raw).trim().split(/\s+/).filter(Boolean)
@@ -141,6 +146,8 @@ function reviseRecent(words: string[]) {
   }
 }
 
+/** the caption's bold words: its time ("65 million years ago") and the lesson's word the pictures don't show */
+function withBold(sc: Scene) { return [...new Set([...(sc.bold || []), ...E.captionKeys(sc, lessonContext())])] }
 // next: the words said just after this phrase. Live talk waits for them, so "it" and "they", and what a word means, can settle.
 // early: pictures already up from this phrase while it was being said; the first scene takes the first one's place.
 function phraseScene(text: string, next: string[], early: Scene[] = []): "none" | "same" | "words" | "shown" {
@@ -152,7 +159,7 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
   const found = E.analyze(text, get().extra, { ...before, next: next || [], doubt })
   let sc = found.show ? found : E.wordScene(text, { live: true, lesson: lessonContext() })
   // the lesson's word the pictures don't show is bold in the caption ("That's a PHYSICAL CHANGE when ice melts…")
-  if (sc.show && !sc.words) { const bold = E.captionKeys(sc, lessonContext()); if (bold.length) sc = { ...sc, bold } }
+  if (sc.show && !sc.words) { const bold = withBold(sc); if (bold.length) sc = { ...sc, bold } }
   const hl = E.highlightAts(sc)
   words.forEach((w, k) => tick(w, hl[k], doubt.includes(E.normalize(w))))
   rt.talkCtx.words = rt.talkCtx.words.concat(words.map(E.normalize)).slice(-100)
@@ -192,13 +199,15 @@ function phraseScene(text: string, next: string[], early: Scene[] = []): "none" 
 // it is, rather than up on its own as half a thought. Only while that sentence is still the last one drawn, and a moment
 // ago. Returns what is left of the phrase to draw, or null if it doesn't finish the last sentence.
 const AMEND_MS = 8000
+let finishing = false
 function amendLast(text: string, leads?: boolean): string | null {
   const r = rt.lastDrawn
-  if (Date.now() - rt.lastDrawnAt > AMEND_MS) return null
+  // (the talk is finishing: the last thing said goes into the last scene however long ago that went up)
+  if (Date.now() - rt.lastDrawnAt > AMEND_MS && !finishing) return null
   // leads: also an opening clause or time that nothing after it finished ("the dinosaurs died out" … "after getting hit by an
   // asteroid" … "okay, now mammals")
   const need = E.opening(text)
-  if (need !== "trails" && need !== "bare" && !(leads && need === "leads")) return null
+  if (need !== "trails" && need !== "bare" && need !== "time" && !(leads && need === "leads")) return null
   // the sentence before put nothing up ("it has three digits" … "three four and seven"): the two are drawn as one
   if (!r) {
     if (!rt.lastBlank) return null
@@ -224,7 +233,7 @@ function amendLast(text: string, leads?: boolean): string | null {
     if (get().talk && rt.transcript.length) rt.transcript[rt.transcript.length - 1] = joined
     return rest.join(" ")
   }
-  if (!sc.words) { const bold = E.captionKeys(sc, lessonContext()); if (bold.length) sc = { ...sc, bold } }
+  if (!sc.words) { const bold = withBold(sc); if (bold.length) sc = { ...sc, bold } }
   swapScene(r.sc, sc, true)
   const hl = E.highlightAts(sc)
   added.forEach((w, k) => tick(w, hl[was + k], doubt.includes(E.normalize(w))))
@@ -245,10 +254,12 @@ function drawPhrase(raw: string, nextText: string, early: Scene[] = []) {
   let made = 0, words = 0, same = 0
   let parts = E.splitSpoken(text)
   // its first idea isn't a whole thought: it finishes the sentence already up
-  if (parts.length && /^(trails|bare|leads)$/.test(E.incomplete(parts[0]))) {
+  if (parts.length && /^(trails|bare|leads|time)$/.test(E.incomplete(parts[0]))) {
     const rest = amendLast(parts.join(" "), true)
     if (rest != null) parts = rest ? E.splitSpoken(rest) : []
   }
+  // a time with nothing to go with yet never goes up on its own: it goes in front of what's said next
+  if (parts.length && E.onlyTime(parts[0])) rt.carry = [rt.carry, parts.shift()].filter(Boolean).join(" ")
   parts.forEach((part, k) => {
     const next = parts.slice(k + 1).concat(nextText || "").join(" ").split(/\s+/).filter(Boolean).slice(0, 24).map(E.normalize)
     const r = phraseScene(part, next, early)
@@ -313,6 +324,13 @@ export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   if (!text) { early.forEach(dropEarly); showHearing(); return }
   const until = Date.now() + 30000
   unsure.forEach((w) => { const k = E.normalize(w); if (k) rt.doubt[k] = until })
+  // how long the pause before it was: from when the last sentence ended to when this one was first heard
+  const end = (key != null && rt.heardLast[key]) || Date.now(), before = ((key != null && rt.heardFirst[key]) || end) - rt.spokeEnd
+  rt.spokeEnd = end
+  if (key != null) for (const k of Object.keys(rt.heardFirst)) if (+k < key - 8) { delete rt.heardFirst[+k]; delete rt.heardLast[+k] }
+  if (rt.carry) { text = rt.carry + " " + text; rt.carry = "" }
+  const time = E.onlyTime(text)
+  if (time && sayWhen(text, time, key ?? -1, before, end, early)) return
   clearTimeout(rt.pendingTimer)
   // the phrase before stopped mid-idea, or this one only finishes it ("… | because thick clouds trap the heat", "… | a giant
   // ball of hot glowing gas"): one phrase
@@ -343,10 +361,59 @@ export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   showHearing()
   rt.pendingTimer = setTimeout(flushPending, open ? HALF_MS : LOOKAHEAD_MS)
 }
+// ---------- a time said on its own ----------
+// "Dinosaurs walk the earth" … "65 million years ago" … "they were wiped out": the time goes with what happened then, the
+// sentence before it or the one after, and never up on its own. A comma or full stop from on-device voice says which; so
+// does a sentence that already has a time of its own (one each); otherwise the pauses do: a teacher pauses longer between
+// sentences than inside one, so the time goes with the side of the shorter pause. When they're about the same, "how long
+// ago" finishes the sentence before and "in 1770" opens the next.
+const TIME_WAIT_MS = 1500, TIE_MS = 300
+function sayWhen(text: string, time: { kind: string; short: string }, key: number, before: number, end: number, early: Scene[]): boolean {
+  // the sentence before stops mid-idea ("dinosaurs walked the"): the usual joining
+  if (rt.pending && waits()) return false
+  early.forEach(dropEarly)
+  if (rt.pending) { clearTimeout(rt.pendingTimer); const t = rt.pending, e = rt.pendingEarly; rt.pending = ""; rt.pendingEarly = []; rt.pendingOpen = false; drawPhrase(t, text, e) }
+  const last = rt.lastDrawn, lastTimes = last ? E.timePhrases(last.text) : []
+  // the same time again ("65 million years ago. Yes, 65 million years ago!"): already up
+  if (lastTimes.some((x) => x.short.toLowerCase() === time.short.toLowerCase())) { showHearing(); return true }
+  const mark = /,["')\]]*$/.test(text) ? "ahead" : /[.!?]["')\]]*$/.test(text) ? "back" : ""
+  const recent = !!last && Date.now() - rt.lastDrawnAt <= AMEND_MS
+  const go = mark || (!recent || lastTimes.length ? "ahead" : "")
+  if (go === "back" && timeBack(text)) return true
+  holdTime(text, go ? null : { key, before, end, kind: time.kind })
+  return true
+}
+function timeBack(text: string) {
+  const rest = amendLast(text)
+  if (rest == null || rest) return false
+  showHearing()
+  return true
+}
+function holdTime(text: string, t: typeof rt.pendingTime) {
+  clearTimeout(rt.pendingTimer)
+  rt.pending = text; rt.pendingEarly = []; rt.pendingAt = Date.now(); rt.pendingOpen = true; rt.pendingTime = t
+  showHearing()
+  // nothing more said for a moment: it finishes the sentence before
+  rt.pendingTimer = setTimeout(t ? () => settleTime(null, "") : flushPending, t ? TIME_WAIT_MS : HALF_MS)
+  // the next sentence may have started already
+  if (t) { const later = Object.keys(rt.heardFirst).map(Number).filter((k) => k > t.key); if (later.length) { const k = Math.min(...later); settleTime(rt.heardFirst[k] - t.end, rt.heard[k] || "") } }
+}
+function settleTime(after: number | null, next: string) {
+  const t = rt.pendingTime
+  if (!t || !rt.pending) return
+  rt.pendingTime = null
+  const back = after == null || E.timePhrases(next).length > 0 || t.before < after - TIE_MS ||
+    !(after < t.before - TIE_MS) && (t.kind === "ago" || t.kind === "then")
+  clearTimeout(rt.pendingTimer)
+  if (back && timeBack(rt.pending)) { rt.pending = ""; rt.pendingOpen = false; return }
+  // it opens what comes next, and waits for it
+  rt.pendingTimer = setTimeout(flushPending, HALF_MS)
+}
+
 export function flushPending() {
   clearTimeout(rt.pendingTimer)
   const t = rt.pending, early = rt.pendingEarly
-  rt.pending = ""; rt.pendingEarly = []; rt.pendingOpen = false
+  rt.pending = ""; rt.pendingEarly = []; rt.pendingOpen = false; rt.pendingTime = null
   if (t) drawPhrase(t, "", early)
   showHearing()
 }
@@ -393,7 +460,12 @@ export function sayTyped(raw: string) {
 }
 export function sayExample(t: string) { flushPending(); drawPhrase(t, "") }
 export function finishTalk() {
-  flushPending(); flushLive()
+  // the last thing said goes up, a time into the last scene
+  finishing = true
+  flushPending()
+  if (rt.carry) { const c = rt.carry; rt.carry = ""; if (amendLast(c) == null) rt.carry = "" }
+  finishing = false
+  flushLive()
   if (!get().frames.length) { exitTalk(false); toast("No pictures yet, so there's no slideshow."); return }
   exitTalk(true)
 }

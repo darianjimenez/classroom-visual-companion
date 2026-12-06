@@ -4,7 +4,7 @@
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import {
-  LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward,
+  CalendarDays, LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { E, PACES, useApp } from "@/app/store"
@@ -193,6 +193,7 @@ function Hero() {
       <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
         <div key={frame.n} className="hero-card relative w-[min(calc(100cqw-24px),calc((100cqh-16px)*1.6+16px))] rounded-xl bg-paper p-2 shadow-[var(--shadow-card)] ring-1 ring-board-line">
           <span className="tabular absolute -top-3 -left-3 z-10 flex size-6 items-center justify-center rounded-full bg-board text-xs font-semibold text-board-foreground ring-1 ring-board-edge">{frame.n}</span>
+          {frame.scene.when && <When when={frame.scene.when} className="-top-3.5 right-3 text-sm" />}
           <div ref={art} key={frame.revised} className={cn("overflow-hidden rounded-sm", frame.revised && "revised-art")} dangerouslySetInnerHTML={{ __html: frame.svg }} />
         </div>
       </div>
@@ -204,10 +205,19 @@ function Hero() {
   )
 }
 
+/** when what the scene shows happened ("65 million years ago", "1770"), on the edge of its card so it covers no picture */
+function When({ when, className }: { when: string; className?: string }) {
+  return (
+    <span className={cn("tabular absolute z-10 flex max-w-[70%] items-center gap-1 truncate rounded-full bg-board px-2 py-0.5 font-semibold text-board-foreground ring-1 ring-board-edge", className)}>
+      <CalendarDays className="size-[1.1em] shrink-0" aria-hidden="true" /><span className="truncate">{when}</span>
+    </span>
+  )
+}
+
 /** a caption, with the lesson's key words the pictures don't show in bold */
 function Caption({ text, bold }: { text: string; bold?: string[] }) {
   if (!bold?.length) return <>{text}</>
-  return <>{text.split(/(\s+)/).map((w, i) => (bold.includes(E.normalize(w)) ? <strong key={i} className="font-semibold">{w}</strong> : w))}</>
+  return <>{text.split(/(\s+)/).map((w, i) => (w.trim() && bold.includes(E.boldWord(w)) ? <strong key={i} className="font-semibold">{w}</strong> : w))}</>
 }
 
 function Recap() {
@@ -227,6 +237,7 @@ function Recap() {
           <button key={f.n} type="button" onClick={() => a.viewFrame(f.n)}
             className="press relative rounded-lg bg-paper p-1 text-left shadow-[var(--shadow-thumb)] ring-1 ring-board-line outline-none focus-visible:ring-2 focus-visible:ring-board-foreground">
             <span className="tabular absolute -top-2 -left-2 flex size-5 items-center justify-center rounded-full bg-board text-xs font-semibold text-board-foreground ring-1 ring-board-edge">{f.n}</span>
+            {f.scene.when && <When when={f.scene.when} className="-top-2.5 right-2 text-xs" />}
             <div className="overflow-hidden rounded-sm" dangerouslySetInnerHTML={{ __html: f.svg }} />
             {f.scene.caption && <p className="mt-2 px-1 pb-1 text-center font-caption text-sm leading-tight text-neutral-800"><Caption text={f.scene.caption} bold={f.scene.bold} /></p>}
           </button>

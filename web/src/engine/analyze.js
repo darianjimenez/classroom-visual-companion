@@ -7,7 +7,8 @@ import { phraseAt } from "./phrases.js"
 import { CHAINABLE, RELATION, RELATIONS, REVERSE_NEXT } from "./relations.js"
 import { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, hasCue, hasMathCue, senseOf, usedAsVerb } from "./senses.js"
 import { SETTINGS, SYM_MINOR, WEAK } from "./vocabulary.js"
-import { nameRuns } from "./keywords.js"
+import { nameRuns, sceneWhen, timeBold } from "./keywords.js"
+import { chooseLink, markEndings } from "./links.js"
 import { clauseStarts, incomplete, isVerb, splitSpoken } from "./speech.js"
 import { keyPoint, tidySentence } from "./word-cards.js"
 import SPEECH from "./words/speech.json" with { type: "json" }
@@ -380,18 +381,29 @@ function analyze(text, extra, context){
         if (REVERSE_NEXT[norm[loose.i + 1]]){ var tt = S; S = O; O = tt; }
         scene.relation = loose.type; scene.verb = verbText(loose); scene.verbAt = loose.i;
         scene.subjects = S; scene.objects = O;
-      } else {
-        scene.subjects = all.slice(0, 3); scene.relation = all.length > 1 ? "and" : null;
-      }
-    } else {
-      scene.subjects = all.slice(0, 3);
-      scene.relation = all.length > 1 ? "and" : null;
-      scene.verbAt = scene.subjects[0].at;
-    }
+      } else linkThem();
+    } else linkThem();
   }
+  // no known action links them: what was said between them does (links.js), or they stand side by side
+  function linkThem(){
+    var ln = chooseLink(all, raw, context);
+    if (ln){ scene.relation = ln.relation; scene.verb = ln.verb; scene.verbAt = ln.verbAt; scene.subjects = ln.subjects; scene.objects = ln.objects; if (ln.then) scene.then = ln.then; return; }
+    scene.subjects = all.slice(0, 3);
+    scene.relation = all.length > 1 ? "list" : null;
+    scene.verbAt = scene.subjects[0].at;
+  }
+  if (scene.relation !== "cycle") markEndings(allItems(scene), raw);
   scene.setting = autoSetting(allItems(scene));
   scene.caption = ruleCaption(scene, raw);
+  whenOf(scene, raw);
   return scene;
+}
+// when it happened, for the time tag, and in bold in the caption ("Dinosaurs walked the earth **65 million years ago**")
+function whenOf(scene, raw){
+  var w = sceneWhen(raw);
+  if (w) scene.when = w;
+  var b = timeBold(scene.caption);
+  if (b.length) scene.bold = b;
 }
 
 // Turn one item of Claude's plan into a scene, timed against the sentence's words.
@@ -441,7 +453,8 @@ function sceneFromAI(o, text, extra){
   var objects = rel === "cycle" ? [] : list(o.objects, 2);
   if (!subjects.length && objects.length){ subjects = objects; objects = []; }
   if (!subjects.length) return emptyScene();
-  if (!objects.length && rel !== "cycle") rel = subjects.length > 1 ? "and" : null;
+  // (with no objects, the pictures stand side by side, joined as the plan said: "list", "then", "is", "word", "not", "combine")
+  if (!objects.length && rel !== "cycle" && !/^(then|is|word|not|combine|does|list)$/.test(rel || "")) rel = subjects.length > 1 ? "list" : null;
   var minObj = objects.length ? Math.min.apply(null, objects.map(function(x){ return x.at; })) : n - 1;
   var maxSub = Math.max.apply(null, subjects.map(function(x){ return x.at; }));
   var scene = {
@@ -461,6 +474,9 @@ function sceneFromAI(o, text, extra){
   }
   scene.setting = SETTINGS.indexOf(o.setting) >= 0 ? o.setting : autoSetting(allItems(scene));
   scene.caption = (typeof o.caption === "string" && o.caption.trim()) ? o.caption.trim().slice(0, 80) : ruleCaption(scene, raw);
+  if (rel !== "cycle") markEndings(allItems(scene), raw);
+  // (a short caption may leave the time out; the tag keeps it)
+  whenOf(scene, raw);
   return scene;
 }
 export { analyze, emptyScene, sceneFromAI, splitSpoken };

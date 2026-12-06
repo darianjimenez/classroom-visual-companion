@@ -27,6 +27,13 @@ export const rt = {
   pending: "", pendingTimer: undefined as Timer | undefined, pendingAt: 0,
   /** the phrase waiting to be drawn was cut off mid-sentence (the end of a longer one that stopped without a full stop) */
   pendingOpen: false,
+  /** the phrase waiting is a time said on its own ("65 million years ago"): the pause before it, when it ended, and what kind
+   * of time, until the pause after it shows which sentence it goes with */
+  pendingTime: null as { key: number; before: number; end: number; kind: string } | null,
+  /** a time that couldn't go with anything yet: it goes in front of what's said next */
+  carry: "",
+  /** when each sentence the recogniser is writing was first and last heard, by its number, and when the last one ended */
+  heardFirst: {} as Record<number, number>, heardLast: {} as Record<number, number>, spokeEnd: 0,
   /** the recogniser's latest guess at each sentence not yet finished, by its number: the next one can start before the last
    * one's final version arrives */
   heard: {} as Record<number, string>,

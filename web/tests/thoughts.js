@@ -40,6 +40,23 @@ function finite(ws, k) {
   return !NONFIN_BEFORE.test(p)
 }
 
+// only a time: "65 million years ago", "in 1770", "during the ice age", "millions of years later" (judged on its own, in any
+// scene, since a time alone never says what happened)
+const NUM = "(\\d[\\d,]*|a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|a few|many|several|hundreds|thousands|millions|billions)( (hundred|thousand|million|billion))?( of)?"
+const TIME_ALONE = new RegExp("^(" + [
+  "(about |around |nearly |almost |over |more than |some |roughly )?" + NUM + " (seconds|minutes|hours|days|weeks|months|years|decades|centuries) (ago|later|earlier)",
+  "a long time ago", "long ago", "back then", "at that time",
+  "(in|around|by|since|until|about) (the )?(early |late |mid )?\\d{3,4}s?( bc| ad| b c| a d)?",
+  "(in|during|after|before|since|throughout) the [a-z ]{0,25}(age|ages|war|revolution|depression|era|period|century|empire|renaissance|times)",
+  "(on |in )?(january|february|march|april|may|june|july|august|september|october|november|december)( [a-z0-9]+){0,2}( \\d{3,4})?",
+  "\\d{3,4}",
+].join("|") + ")$")
+export function timeAlone(text) {
+  const t = String(text).toLowerCase().replace(/[^a-z0-9, ]/g, "").replace(/,/g, "").replace(/\s+/g, " ").trim()
+    .replace(/^(and |so |but |okay |then |now |finally |first |next )+/, "")
+  return TIME_ALONE.test(t)
+}
+
 /** Why words that are part of a sentence don't stand alone, or "" if they do. raw: as written (commas kept) when known. */
 export function notWhole(raw) {
   raw = raw.filter(Boolean)
@@ -92,6 +109,7 @@ export function thoughts(lesson, texts) {
   const { words, toks, sent } = lesson
   let from = 0
   return texts.map((text) => {
+    if (timeAlone(String(text).replace(/…$/, ""))) return "a time on its own"
     const cut = /…$/.test(text)
     const q = String(text).replace(/…$/, "").split(/\s+/).map(tok).filter(Boolean)
     if (!q.length) return ""

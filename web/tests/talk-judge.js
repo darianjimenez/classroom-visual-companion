@@ -37,6 +37,20 @@ export function visible(sc) {
 }
 // words as said, digits kept ("1765"), for finding a scene's words in what the teacher said
 const norm = (t) => String(t).replace(/^[A-Za-z ]+: /, "").replace(/…$/, "").split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z0-9']/g, "").replace(/'s$/, "").replace(/'/g, "")).filter(Boolean)
+/** Pictures joined by "+", or by nothing, while the teacher said how they're connected ("dinosaurs + earth" for "Dinosaurs
+ * walk the earth"): the words said between the first two, or "" if that's fair (a list, "plus", nothing said between). */
+export function plusSaid(sc) {
+  const S = sc.subjects || [], O = sc.objects || [], rel = sc.relation
+  if (!sc.show || sc.words || sc.diagram || sc.photo || O.length || S.length < 2) return ""
+  if (!(rel == null || rel === "and" || rel === "combine" || rel === "list" && !sc.verb)) return ""
+  // where the pictures' names are in the caption (what was said, word for word)
+  const ws = String(sc.caption || "").split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z0-9']/g, ""))
+  const where = (x) => { const last = stem(String(x.label || "").split(/[\s&]+/).filter(Boolean).pop() || ""); return ws.findIndex((w) => last && stem(w) === last) }
+  const at = S.map(where).filter((i) => i >= 0).sort((a, b) => a - b)
+  if (at.length < 2) return ""
+  const between = ws.slice(at[0] + 1, at[1]).filter(Boolean)
+  return between.some((w) => !/^(and|or|the|a|an|plus|also|some|many|other|its|their|our|your|his|her|my|this|that|these|those)$/.test(w)) ? between.join(" ") : ""
+}
 /** the text a scene is about: its caption, or what its card says */
 const textOf = (sc) => (sc.words ? (sc.words.main || []).concat(sc.words.words).map((x) => x.t).join(" ") : sc.caption) || ""
 
@@ -44,7 +58,7 @@ const textOf = (sc) => (sc.words ? (sc.words.main || []).concat(sc.words.words).
 export function judge(L, r) {
   const flags = {}, flag = (f, why) => { (flags[f.n] = flags[f.n] || []).push(why) }
   const seen = new Set()
-  let fragments = 0, late = 0, unseen = 0, waits = 0, cards = 0, pics = 0, diagrams = 0, repeats = 0, prev = "", madeUp = 0, wrongPics = 0
+  let plus = 0, timeAlone = 0, fragments = 0, late = 0, unseen = 0, waits = 0, cards = 0, pics = 0, diagrams = 0, repeats = 0, prev = "", madeUp = 0, wrongPics = 0
   const spoken = " " + r.phrases.map((p) => norm(p.said).join(" ")).join(" ") + " "
   // every word said, with when the phrase it was in was finished
   const stream = r.phrases.flatMap((p) => norm(p.said).map((w) => ({ w, at: p.at })))
@@ -57,6 +71,9 @@ export function judge(L, r) {
     visible(sc).forEach((w) => seen.add(w))
     if (sc.words) cards++; else if (sc.diagram) diagrams++; else pics++
     if (whole.get(f)) { fragments++; flag(f, "not a complete thought (" + whole.get(f) + ")") }
+    if (whole.get(f) === "a time on its own") timeAlone++
+    const ps = plusSaid(sc)
+    if (ps) { plus++; flag(f, "no link where the teacher said “" + ps + "”") }
     // a caption is what was said, word for word: never put together from the pictures' names
     if (!sc.words && !sc.diagram && sc.caption && !spoken.includes(" " + norm(sc.caption).join(" ") + " ")) { madeUp++; flag(f, "caption not said: " + sc.caption) }
     const wrong = E.sceneKeys(sc).filter((k) => (L.not || []).includes(k))
@@ -91,7 +108,7 @@ export function judge(L, r) {
     flags, missing,
     stats: {
       scenes: r.board.length, perMin: +(r.board.length / minutes).toFixed(1), pics, cards, diagrams,
-      terms: terms.length - missing.length + "/" + terms.length, missing, fragments, late, unseen, repeats, madeUp, wrongPics,
+      terms: terms.length - missing.length + "/" + terms.length, missing, fragments, timeAlone, plus, late, unseen, repeats, madeUp, wrongPics,
       wait: r.board.length ? +(waits / Math.max(1, r.board.length - unseen) / 1000).toFixed(1) : 0,
     },
   }

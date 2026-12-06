@@ -195,6 +195,38 @@ test("Just talk: every scene is a complete thought, even when a pause cuts a sen
   a().finishTalk(); a().showLessons()
 })
 
+test("Just talk: a time said on its own goes with what happened then, by the pauses around it", () => {
+  // each phrase said word by word (first guesses), its final version, then a pause of the given length
+  let key = 0
+  const say = (text, pause) => {
+    const ws = text.split(" "), k = key++
+    ws.forEach((_, i) => { mock.timers.tick(350); talk.voiceInterim(k, ws.slice(0, i + 1).join(" ")) })
+    mock.timers.tick(600); talk.voicePhrase(text, [], k); mock.timers.tick(pause)
+  }
+  const board = () => S().frames.map((f) => f.scene.caption || f.scene.words?.say || "")
+  // a short pause before it and a long one after: it finishes the sentence before, which gets its time tag
+  a().enterTalk()
+  say("dinosaurs walk the earth", 300); say("65 million years ago", 1600); say("they were wiped out by an asteroid", 6000)
+  mock.timers.tick(10000)
+  assert.equal(board()[0], "Dinosaurs walk the earth 65 million years ago", board().join(" | "))
+  assert.equal(S().frames[0].scene.when, "65 million years ago")
+  a().finishTalk(); a().showLessons()
+  // a long pause before it and a short one after: it opens the next
+  a().enterTalk()
+  say("the factories were small", 1600); say("in 1770", 300); say("british soldiers fired into a crowd", 6000)
+  mock.timers.tick(10000)
+  assert.ok(board().some((c) => /^In 1770 british soldiers fired into a crowd/.test(c)), board().join(" | "))
+  a().finishTalk(); a().showLessons()
+  // on-device voice: its comma says the time opens the next sentence
+  a().enterTalk()
+  say("Dinosaurs walked the earth.", 900); say("65 million years ago,", 900); say("they were wiped out by an asteroid.", 6000)
+  mock.timers.tick(10000)
+  assert.ok(board().some((c) => /^65 million years ago, they were wiped out/.test(c)), board().join(" | "))
+  // never a scene of its own
+  assert.ok(!board().some((c) => /^(65 million years ago|in 1770)$/i.test(c.replace(/^[A-Za-z ]+: /, ""))), board().join(" | "))
+  a().finishTalk(); a().showLessons()
+})
+
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {
   a().enterTalk()
   talk.voiceInterim(0, "The sun heats")

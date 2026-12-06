@@ -20,7 +20,9 @@ sentence
         each word looked up          lookup.js (spellings, the teacher's own pictures), vocabulary.js (which word shows which
                                      picture), phrases.js ("power plant" is one thing), names.js ("Rosa Parks" is a person),
                                      senses.js (which meaning: "bat" the animal or the bat in baseball), relations.js (actions)
-        then the action between the things, and a caption
+        then how the things are joined: a known action (relations.js), else what was said between them (links.js: any
+        action, "is", "like", "not", "then", a place, or side by side), what ended for them ("died"), when it happened
+        (speech.js timePhrases, for the time tag) and a caption
   nothing to picture? ───────────→ word-cards.js  wordScene: the key point in words; keywords.js picks the one to three
                                      key words (bold, with pictures), using the lesson around it (lessonContext)
                                      ↓
@@ -36,7 +38,9 @@ index.d.ts). Speech from the browser's recogniser has no punctuation, so [speech
 means in the next sentence (`talkSubject`). Every scene is a complete thought: `incomplete` says what a piece of speech still
 needs ("after getting hit by an asteroid" leads into something, "because thick clouds trap the heat" finishes something, "a
 giant ball of hot glowing gas" has no verb), `splitSpoken` puts such a piece back with the one it belongs to, and live talk
-folds one said after a pause into the scene of the sentence it finishes.
+folds one said after a pause into the scene of the sentence it finishes. A time said on its own ("65 million years ago") goes
+with what happened then, never up by itself: `timePhrases` finds it, and the store decides which side it belongs to from the
+pauses around it (app/store/talk.ts, `sayWhen`).
 
 ## Files
 
@@ -44,7 +48,8 @@ folds one said after a pause into the scene of the sentence it finishes.
 | --- | --- |
 | [index.js](index.js) | `SceneEngine`, the engine's interface, and small helpers the app needs (what a scene shows, and when). |
 | [analyze.js](analyze.js) | Reading a sentence into a scene, captions (always the words that were said), and turning Claude's plan into scenes. |
-| [speech.js](speech.js) | Live speech: where sentences start with no punctuation, whether a piece is a complete thought, phrases that wait for the rest, what "it" refers to ([words/speech.json](words/speech.json)). |
+| [speech.js](speech.js) | Live speech: where sentences start with no punctuation, whether a piece is a complete thought, the actions and the times said in it, phrases that wait for the rest, what "it" refers to ([words/speech.json](words/speech.json)). |
+| [links.js](links.js) | How a scene's pictures are joined when no known action links them: an arrow with any verb as said, "is", "like", "or", "not", "then", where one thing is (on, under, around…), side by side; and the pictures something ended for ("died", "wiped out"), drawn greyed. |
 | [lookup.js](lookup.js) | Looking a word up: plurals and spellings, the teacher's own pictures, words too loose to picture. |
 | [vocabulary.js](vocabulary.js) | Which word shows which picture: drawings, then emoji, then symbols. Also each drawing's backdrop. |
 | [phrases.js](phrases.js), [names.js](names.js), [senses.js](senses.js), [relations.js](relations.js) | Phrases, people's names, words with more than one meaning, and action words. |

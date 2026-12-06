@@ -3,7 +3,7 @@ import { emptyScene } from "./analyze.js"
 import { DIAGRAMS } from "./diagrams/registry.js"
 import { allItems, cap, conceptFor, normalize, trimPunct } from "./lookup.js"
 import { keyMarks, makeContext } from "./keywords.js"
-import { clauseStarts, incomplete, praiseAt, said as said1 } from "./speech.js"
+import { clauseStarts, incomplete, onlyAmount, praiseAt, said as said1 } from "./speech.js"
 import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
 import { el, iconArt } from "./render.js"
 import { contextual, cueSet, senseOf } from "./senses.js"
@@ -78,6 +78,8 @@ function keyPoint(text, opt){
   // "…way more than what you bought so": a joining word left at the end
   while (e - 1 > s && /^(so|and|but|or|then|because)$/.test(w[e - 1])) e--;
   if (e - s < 1) return null;
+  // a time or an amount alone says nothing on its own: "65 million years ago", "about 4,000 miles"
+  if (onlyAmount(raw.slice(s, e))) return null;
   // 3. what kind of thing was said
   var x0 = w[s], x1 = w[s + 1] || "";
   if (endQ || (WC_WH[x0] && !(x0 === "how" && x1 === "to")) || (WC_AUX[x0] && WC_AUX_SUBJ[x1])) kind = "question";

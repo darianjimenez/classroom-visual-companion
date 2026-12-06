@@ -6,8 +6,8 @@ Two problems seen in a spoken lesson about dinosaurs and the ice age (December 2
 2. Pictures are joined with a "+" even when the teacher said how they're connected: "dinosaurs + earth" for "Dinosaurs
    walk the earth", "asteroid + planet + dinosaurs" for "an asteroid hit the planet and wiped out a lot of the dinosaurs".
 
-This plan says what causes each, what to change, every case the change has to handle, and how to check it. Nothing here is
-built yet.
+This plan says what causes each, what to change, every case the change has to handle, and how to check it. It's built; the
+last section says how it came out and where the build differs from the plan.
 
 ---
 
@@ -393,3 +393,40 @@ a verb's picture when the verb is the link. Describing words are a separate fix.
 - **Saved lessons look different** where "+" becomes a list with no sign. Same pictures, different joining.
 - **The pause rule can't be tuned on real voices here.** The simulator's pauses are random. Real recordings would make it
   better.
+
+---
+
+## How it came out (built December 2026)
+
+Measured on the 74 spoken lessons (the 73 before, and this lesson in tests/fixtures/talks/found.js), both ways of hearing:
+
+| | Before | After |
+| --- | --- | --- |
+| A time on a scene of its own | 2 (browser), 4 (Whisper) | 0 |
+| Pictures with no link where the teacher said one | 540 and 526, joined by "+" | 308 and 292, side by side with no sign |
+| Scenes (sentences of the lessons, read on their own) that say how their pictures connect | 263, all arrows of the known actions | 540: 282 known actions, 258 new links (any action 78, a linking word 96, "is" 57, a place 23, "then" and "not" 6); and 30 single pictures labelled with what they do |
+| Key terms on the board | 497 and 506 of 554 | 497 and 507 |
+| Late scenes | 40 and 13 | 40 and 14 |
+| Wrong pictures | 1 ("the planet" as Saturn) | 0 |
+
+The lesson from the screenshot now reads: "Dinosaurs walk the earth 65 million years ago" (dinosaurs —walk→ Earth, with a
+time tag), "asteroid —hit→ Earth, dinosaurs greyed: wiped out", "caused: ice age, animals greyed: died".
+
+Where the build differs from the plan:
+
+- **Precision over coverage.** An arrow needs its doer right before the verb and the thing it's done to right after, in the
+  same clause; a linking word ("with", "of", "for", "or") counts only when the two pictures are at most four words apart; "is"
+  only between things close together. Reading a sample of each kind turned up wrong links otherwise ("I heard dog, I heard
+  playground" as dog → playground, "Greek philosophers like Socrates asked" as Greece asking). So about 300 scenes per mode
+  still stand side by side where something was said between them; with no sign, not a "+".
+- **One picture and what it does** ("the volcano erupts") is shown only when the verb has nothing after it, the picture is its
+  subject, and the sentence isn't a question.
+- **What was done, when nothing pictured did it** ("they traded gold and spices") goes over the pictures as a heading, only
+  when someone other than "I", "we" or "you" did it, and over two pictures or more.
+- **A picture said later** in an action's sentence goes on from what was done to ("scientists —dig up→ fossils → learn
+  dinosaurs", "butterfly —lays→ eggs → on leaf") rather than being left off.
+- **Maths signs** (2 sentences in the lessons) aren't done: "plus" and "times" are still pictures there.
+- **The time tag** sits on the edge of the card, beside its number, so it covers no picture.
+- **The test speaker** now pauses longer between sentences (0.65–1.45 s) than inside one (0.3–0.65 s), so the pause rule can
+  be tested; real teachers may differ.
+

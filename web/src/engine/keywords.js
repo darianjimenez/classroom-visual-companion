@@ -3,7 +3,7 @@
 // themselves" is about governing themselves, not about time or people. The lesson around the sentence helps decide: a word it
 // defines, puts in its title or keeps coming back to is likely key; an everyday word ("believe", "time", "pay") rarely is.
 import { allItems, conceptFor, looseWord, normalize } from "./lookup.js"
-import { isVerb } from "./speech.js"
+import { isVerb, timePhrases } from "./speech.js"
 import EVERYDAY from "./words/everyday.json" with { type: "json" }
 import CARDS from "./words/word-cards.json" with { type: "json" }
 
@@ -147,6 +147,8 @@ function keyMarks(kp, lesson){
     chosen[x.st] = 1; picked++;
   });
   scored.forEach(function(x){ if (chosen[x.st]) x.tk.b = true; });
+  // so is when it happened ("In the EARLY 1900S, the big powers…")
+  timePhrases(kp.raw).forEach(function(t){ words.forEach(function(tk){ if (tk.at >= t.a && tk.at < t.b && tk.k && TAGGED[t.kind]) tk.b = true; }); });
   // a list in the sentence is all key ("the secondary colors are ORANGE GREEN and PURPLE")
   var lw = words.map(function(tk){ return normalize(tk.t); });
   listItems(lw, function(i){ return words[i].k && !isVerb(lw[i]); }).forEach(function(i){ words[i].b = true; });
@@ -196,6 +198,25 @@ function captionKeys(sc, lesson){
   if (listed.length >= 2) listed.forEach(function(w){ if (out.indexOf(w) < 0) out.push(w); });
   return out;
 }
+// the times that say when something happened ("65 million years ago", "1770", "during the ice age"), which a time tag shows
+var TAGGED = { ago: 1, year: 1, date: 1, span: 1, era: 1 };
+/** the time a scene's sentence says things happened, as its tag shows it ("65 million years ago", "1770"), or "" */
+function sceneWhen(raw){
+  var t = timePhrases(raw).filter(function(x){ return TAGGED[x.kind]; })[0];
+  return t ? t.short : "";
+}
+/** the words of the times in a caption, to show in bold ("**65 million years ago**", "in **1770**"): lower case, digits kept
+ * (boldWord) */
+function timeBold(text){
+  var raw = String(text || "").split(/\s+/).filter(Boolean), out = [];
+  timePhrases(raw).forEach(function(t){
+    if (!TAGGED[t.kind]) return;
+    raw.slice(t.a, t.b).forEach(function(w){ var x = boldWord(w); if (x && !/^(in|on|the|during|around|about|by|after|before|of|a|an|since|until|from|to|and|between|throughout)$/.test(x) && out.indexOf(x) < 0) out.push(x); });
+  });
+  return out;
+}
+/** a word as a caption's bold list holds it: normalize, or for a number, its digits ("1770", "1930s") */
+function boldWord(w){ return /\d/.test(w) ? String(w).toLowerCase().replace(/[^a-z0-9]/g, "") : normalize(w); }
 /** said side by side more than twice in the lesson: one term ("physical change") */
 function together(lesson, a, b){ return !!lesson && !!lesson.pairs && (lesson.pairs[stem(normalize(a)) + " " + stem(normalize(b))] || 0) >= 3; }
-export { captionKeys, everyday, keyMarks, makeContext, nameRuns, stem as keyStem };
+export { boldWord, captionKeys, everyday, keyMarks, makeContext, nameRuns, sceneWhen, stem as keyStem, timeBold };

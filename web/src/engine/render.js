@@ -93,12 +93,21 @@ function makeGroup(items, cx, cy, size, dir){
   });
   return { pl: pl, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, hw: Math.max(8, (maxX - minX) / 2), hh: Math.max(8, (maxY - minY) / 2) };
 }
-function drawItem(p, showLabel, side){
+function drawItem(p, showLabel, side, faded){
   var s = Math.round(p.size / 100 * 1000) / 1000;
   var g = sub(iconArt(p.item), p.x, p.y, s);
+  // something ended for it ("died", "wiped out"), or it's what something is not: greyed, with a soft line across, and the
+  // words under its name
+  var gone = p.item.gone || faded;
+  if (gone){
+    var r = p.size * 0.36;
+    g = '<g opacity="0.42">' + g + '</g>' + ln(p.x - r, p.y + r * 0.7, p.x + r, p.y - r * 0.7, "#6E6A64", 3, { op: 0.75 });
+  }
   if (showLabel && p.item.label){
     g += side === "right" ? textLabel(p.item.label, p.x + p.size * 0.44 + 5, p.y + 5, 16, "start", "lbl")
                           : textLabel(p.item.label, p.x, p.y + p.size * 0.46 + 13, 15, "middle", "lbl");
+    // (not when the arrow already says it: "asteroid —wiped out→ dinosaurs")
+    if (p.item.gone && p.item.gone !== sceneVerb) g += textLabel(p.item.gone, side === "right" ? p.x + p.size * 0.44 + 5 : p.x, side === "right" ? p.y + 22 : p.y + p.size * 0.46 + 30, 12, side === "right" ? "start" : "middle", "lbl");
   }
   return el(p.item.at, g);
 }
@@ -172,8 +181,10 @@ function connector(e, rel, text, below, fontSize){
   return out;
 }
 
+var sceneVerb = "";
 function layoutScene(sc){
   var S = sc.subjects || [], O = sc.objects || [], T = sc.then ? sc.then.objects : [];
+  sceneVerb = sc.verb || "";
   var rel = sc.relation, vAt = sc.verbAt | 0, out = "", i, p;
 
   if (rel === "cycle"){
@@ -221,14 +232,49 @@ function layoutScene(sc){
     return out;
   }
 
+  // pictures side by side, joined as was said (links.js): nothing between them (a list), "+" (put together), arrows (one after
+  // another), or the linking word ("like", "or", "is", "not"); what was done to them, when nothing pictured did it, over them
   if (!O.length){
     var row = S.slice(0, 3);
-    if (row.length === 1) return drawItem({ item: row[0], x: 160, y: 88, size: 118 }, true);
-    var xs = row.length === 2 ? [100, 220] : [62, 160, 258], size = row.length === 2 ? 100 : 80;
-    for (i = 0; i < row.length; i++){
-      out += drawItem({ item: row[i], x: xs[i], y: 90, size: size }, true);
-      if (i > 0) out += el(row[i].at, textLabel("+", (xs[i] + xs[i - 1]) / 2, 100, 30));
+    if (row.length === 1){
+      out += drawItem({ item: row[0], x: 160, y: rel === "does" ? 96 : 88, size: rel === "does" ? 108 : 118 }, true);
+      if (rel === "does" && sc.verb) out += el(vAt, textLabel(sc.verb, 160, 30, 18));
+      return out;
     }
+    var xs = row.length === 2 ? [100, 220] : [62, 160, 258], size = row.length === 2 ? 100 : 80, y0 = rel === "list" && sc.verb ? 98 : 90;
+    for (i = 0; i < row.length; i++){
+      out += drawItem({ item: row[i], x: xs[i], y: y0, size: size }, true, null, rel === "not" && i === 1);
+      if (!i) continue;
+      var mx = (xs[i] + xs[i - 1]) / 2;
+      if (rel === "combine") out += el(row[i].at, textLabel("+", mx, 100, 30));
+      else if (rel === "then"){
+        var half = size * 0.42 + 4;
+        out += el(row[i].at, connector({ x1: xs[i - 1] + half, y1: y0, x2: xs[i] - half, y2: y0 }, "leads", "", false, 14));
+      } else if ((rel === "word" || rel === "is" || rel === "not") && i === 1 && sc.verb){
+        var fs = sc.verb.length > 9 ? 13 : sc.verb.length > 5 ? 15 : 18;
+        out += el(vAt, textLabel(sc.verb, mx, y0 + 6, fs));
+      }
+    }
+    if (rel === "list" && sc.verb) out += el(vAt, textLabel(sc.verb, 160, 26, 17));
+    return out;
+  }
+
+  // where one thing is: on, under or above another, near it, or going around it
+  if ((rel === "on" || rel === "under" || rel === "above" || rel === "near" || rel === "around") && S.length && O.length){
+    var thing = S[0], place = O[0];
+    if (rel === "on"){
+      out += drawItem({ item: place, x: 160, y: 118, size: 104 }, true, "right");
+      out += drawItem({ item: thing, x: 160, y: 58, size: 66 }, true, "right");
+    } else if (rel === "under" || rel === "above"){
+      var top = rel === "under" ? place : thing, bot = rel === "under" ? thing : place;
+      out += drawItem({ item: top, x: 160, y: 50, size: 70 }, true, "right") + drawItem({ item: bot, x: 160, y: 136, size: 70 }, true, "right");
+    } else if (rel === "near"){
+      out += drawItem({ item: thing, x: 122, y: 90, size: 92 }, true) + drawItem({ item: place, x: 206, y: 90, size: 92 }, true);
+    } else {
+      out += el(vAt, '<ellipse cx="160" cy="96" rx="104" ry="54" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.6"/>');
+      out += drawItem({ item: place, x: 160, y: 94, size: 86 }, true) + drawItem({ item: thing, x: 252, y: 58, size: 50 }, false);
+    }
+    if (sc.verb) out += el(vAt, textLabel(sc.verb, rel === "near" ? 164 : 56, rel === "near" ? 30 : 30, 16));
     return out;
   }
 

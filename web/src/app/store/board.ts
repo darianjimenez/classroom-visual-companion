@@ -128,7 +128,7 @@ export function clearBoard() {
   rt.active = null; rt.frameCount = 0
   rt.shownSigs = {}; rt.skipped = {}; rt.popTimes = []; rt.recent = []; rt.shownWords = {}; rt.wordsFor = {}
   clearTimeout(rt.liveTimer); rt.liveQueue = []; rt.lastLiveAt = 0
-  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.pendingOpen = false; rt.heard = {}; rt.doubt = {}; rt.early = {}; rt.pendingEarly = []; rt.liveRecent = []; rt.lastDrawn = null; rt.lastBlank = ""; rt.used = {}
+  clearTimeout(rt.pendingTimer); rt.pending = ""; rt.pendingOpen = false; rt.pendingTime = null; rt.carry = ""; rt.heardFirst = {}; rt.heardLast = {}; rt.spokeEnd = 0; rt.heard = {}; rt.doubt = {}; rt.early = {}; rt.pendingEarly = []; rt.liveRecent = []; rt.lastDrawn = null; rt.lastBlank = ""; rt.used = {}
   set({ frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "", recapOpen: false, hearing: "" })
   showEmpty()
   updatePace()

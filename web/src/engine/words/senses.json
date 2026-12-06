@@ -10,7 +10,9 @@
     "dieBefore": "\"A die\", \"the standard die\": the dice, not dying.",
     "mailCues": "Letters in a sentence about mail are envelopes, not the alphabet.",
     "foodChainCues": "Consumers in a food chain are animals, not shoppers.",
-    "bodyCues": "\"Strong\" is a muscle only when it's about a body."
+    "bodyCues": "\"Strong\" is a muscle only when it's about a body.",
+    "earthTalk": "\"The planet\" or \"our planet\" is Earth when the talk is about life on Earth (\"an asteroid hit the planet\" in a lesson about dinosaurs).",
+    "solarTalk": "…but any planet when it's about the solar system."
   },
   "teeth": [
     "teeth",
@@ -1362,5 +1364,51 @@
     "lift",
     "lifting",
     "athlete"
+  ],
+  "earthTalk": [
+    "earth",
+    "dinosaur",
+    "dinosaurs",
+    "climate",
+    "warming",
+    "ocean",
+    "oceans",
+    "land",
+    "humans",
+    "people",
+    "life",
+    "living",
+    "home",
+    "pollution",
+    "species",
+    "extinct",
+    "extinction",
+    "greenhouse",
+    "mammoths",
+    "fossils",
+    "forests",
+    "weather"
+  ],
+  "solarTalk": [
+    "solar",
+    "system",
+    "orbit",
+    "orbits",
+    "mars",
+    "jupiter",
+    "saturn",
+    "venus",
+    "mercury",
+    "neptune",
+    "uranus",
+    "pluto",
+    "rings",
+    "moons",
+    "telescope",
+    "planets",
+    "stars",
+    "galaxy",
+    "astronaut",
+    "astronauts"
   ]
 }

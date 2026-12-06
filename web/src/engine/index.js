@@ -14,8 +14,8 @@ import { buildPlanPrompt } from "./prompt.js"
 import { RELATION } from "./relations.js"
 import { renderScene } from "./render.js"
 import { dangling as stopsMidIdea } from "./senses.js"
-import { closing, continues, incomplete, leadsIn, opening, talkSubject } from "./speech.js"
-import { captionKeys } from "./keywords.js"
+import { closing, continues, incomplete, leadsIn, onlyTime, opening, talkSubject, timePhrases } from "./speech.js"
+import { boldWord, captionKeys } from "./keywords.js"
 import { EMOJI_LIB, SYM, SYM_WORDS, VOCAB, WORD_TO_ICON, applySymbols, setAssetBase } from "./vocabulary.js"
 import { lessonContext, sceneWords, wordScene } from "./word-cards.js"
 
@@ -89,7 +89,7 @@ export const SceneEngine = {
   // reading sentences
   analyze: analyze, sceneFromAI: sceneFromAI, wordScene: wordScene, lessonContext: lessonContext, diagramScene: diagramScene, photoScene: photoScene,
   renderScene: renderScene,
-  splitSpoken: splitSpoken, dangling: dangling, continues: continues, incomplete: incomplete, opening: opening, talkSubject: talkSubject, captionKeys: captionKeys, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
+  splitSpoken: splitSpoken, dangling: dangling, continues: continues, incomplete: incomplete, opening: opening, onlyTime: onlyTime, timePhrases: timePhrases, talkSubject: talkSubject, captionKeys: captionKeys, boldWord: boldWord, normalize: normalize, lookup: lookup, isUnsure: isUnsure,
   photoWords: photoWords, photoKeys: photoKeys,
   // what a scene shows and when
   firstAt: firstAt, highlightAts: highlightAts, sceneKeys: sceneKeys, sceneWords: sceneWords, sceneIcons: sceneIcons,

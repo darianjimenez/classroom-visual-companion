@@ -16,7 +16,9 @@ export function loadEngine() {
 // the app's own sentence splitter
 export { splitSentences } from "../src/app/store/text.ts"
 
-const pic = (x) => x.label + "=" + (x.icon ? "i:" + x.icon : x.sym ? "s:" + x.sym : "m:" + x.emoji)
+const pic = (x) => x.label + "=" + (x.icon ? "i:" + x.icon : x.sym ? "s:" + x.sym : "m:" + x.emoji) + (x.gone ? " (" + x.gone + ")" : "")
+// pictures side by side, as each link draws them: "·" nothing between, "+" put together, "→" one after another
+const ROW = { list: " · ", and: " · ", combine: " + ", then: " → " }
 // one line per scene: what is drawn, how it is connected, and the caption
 export function describe(sc) {
   if (!sc || !sc.show) return "—"
@@ -25,10 +27,15 @@ export function describe(sc) {
     return "[" + k.label + "] " + (k.main ? "«" + t(k.main) + "» " : "") + t(k.words) + (sc.caption ? " ‹" + sc.caption + "›" : "")
   }
   if (sc.diagram) return "DIAGRAM " + sc.diagram + (sc.highlight && sc.highlight.length ? " (" + sc.highlight.join(",") + ")" : "") + " ‹" + sc.caption + "›"
-  let s = (sc.subjects || []).map(pic).join(" + ")
-  if (sc.relation && sc.relation !== "and" && sc.objects && sc.objects.length) s += " " + sc.verb + "→ " + sc.objects.map(pic).join(" + ")
+  const S = sc.subjects || [], O = sc.objects || []
+  let s
+  if (O.length || !sc.relation || sc.relation === "cycle") s = S.map(pic).join(" + ")
+  else if (sc.relation === "does") s = S.map(pic).join(" + ") + " (" + sc.verb + ")"
+  else if (ROW[sc.relation]) s = (sc.verb ? "[" + sc.verb + "] " : "") + S.map(pic).join(ROW[sc.relation])
+  else s = pic(S[0]) + " —" + sc.verb + "— " + S.slice(1).map(pic).join(" · ")
+  if (sc.relation && sc.relation !== "and" && O.length) s += " " + sc.verb + "→ " + O.map(pic).join(" + ")
   if (sc.then) s += " → " + sc.then.verb + " " + sc.then.objects.map(pic).join(" + ")
-  const caption = sc.bold && sc.bold.length ? sc.caption.split(" ").map((w) => (sc.bold.includes(E.normalize(w)) ? w.toUpperCase() : w)).join(" ") : sc.caption
+  const caption = sc.bold && sc.bold.length ? sc.caption.split(" ").map((w) => (sc.bold.includes(E.boldWord(w)) ? w.toUpperCase() : w)).join(" ") : sc.caption
   return s + " ‹" + caption + "›"
 }
 // drawings get numbered ids in the order they are drawn; take them out so a picture's fingerprint doesn't depend on that order

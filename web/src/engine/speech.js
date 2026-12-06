@@ -67,7 +67,9 @@ function verbHere(ws, k){
   var w = ws[k], p = ws[k - 1] || "";
   // a word the lists don't know is still a verb right after its subject or a helping verb: "we recycle", "they paddled",
   // "can unzip"
-  if (!isVerb(w)) return /^(i|we|they|he|she|it|can|could|will|would|should|must|might|may|to|don't|doesn't|didn't|won't|can't)$/.test(p) &&
+  // (…or after the plural a sentence starts with: "plants capture energy")
+  if (!isVerb(w)) return (/^(i|we|they|he|she|it|can|could|will|would|should|must|might|may|to|don't|doesn't|didn't|won't|can't)$/.test(p) ||
+      /[^s]s$/.test(p) && (k === 1 || ws[k - 2] === p) && (DET[ws[k + 1]] || OBJECT[ws[k + 1]])) &&
     /^[a-z]+$/.test(w) && w.length > 2 && !NO_END[w] && !DET[w] && !ADVERB[w] && !DESCRIBING[w] && !LEADS_IN[w] && !OBJECT[w] && !SUBJECT[w] &&
     !/ly$/.test(w) && !PRAISE[w] && !STARTER[w];
   // "pays you interest", "gives us checkups": after "give you", "tell them"…, a thing
@@ -76,7 +78,12 @@ function verbHere(ws, k){
   if (NOUNISH[w.replace(/(es|s)$/, "")] || NOUNISH[w]) {
     // (…or after things named with "the" or a describing word: "thick clouds trap the heat")
     var things = /[^s]s$/.test(p) && !/s$/.test(w) && (DET[ws[k - 2]] || DESCRIBING[ws[k - 2]]) && (DET[ws[k + 1]] || OBJECT[ws[k + 1]]);
-    if (!(SUBJECT[p] || AUX[p] || ADVERB[p] || CONTRACTED[p] || p === "to" || p === "let's" || p === "please" || /n't$/.test(p) || things)) return false;
+    // (…or after the plural a sentence starts with: "dinosaurs walk the earth", "students work hard", "birds nest in trees")
+    // (or the same word said twice, the second starting the sentence: "…about dinosaurs dinosaurs walk the earth")
+    var opener = /[^s]s$/.test(p) && !/s$/.test(w) && (k === 1 || k === 2 && /^(the|these|those|some|many|most|all)$/.test(ws[0]) || ws[k - 2] === p) &&
+      (!ws[k + 1] || DET[ws[k + 1]] || OBJECT[ws[k + 1]] || ADVERB[ws[k + 1]] || /ly$/.test(ws[k + 1]) ||
+        /^(on|in|at|to|from|with|across|around|through|over|under|into|for|along|near|up|down|out|away|hard|fast|south|north)$/.test(ws[k + 1]));
+    if (!(SUBJECT[p] || AUX[p] || ADVERB[p] || CONTRACTED[p] || p === "to" || p === "let's" || p === "please" || /n't$/.test(p) || things || opener)) return false;
   }
   // "orange is between red and yellow", "red and yellow make orange": after a colour or another describing word, "is" and
   // "make" are still what the sentence does
@@ -234,6 +241,8 @@ function sentenceStarts(raw, why, mains){
       else if (/[^s]s$/.test(prev) && /[^s]s$/.test(w) && AUX[next] && !DET[prev2]) kind = "subject";
       // "…hunt at night | animals that are active at night are called nocturnal"
       else if (/[^s]s$/.test(w) && /^(that|who)$/.test(next) && isVerb(ws[i + 2] || "") && !DESCRIBING[prev] && !DET[prev] && !prevVerb && !NUMBER[prev] && !/^\d/.test(prev) && !/ed$/.test(prev)) kind = "subject";
+      // after a time, things and what they do: "it began in Britain around 1760 | factories were built everywhere"
+      else if ((/^\d{3,4}s?$/.test(prev) || /^(ago|later|earlier)$/.test(prev)) && /[^s]s$/.test(w) && (AUX[next] || finiteHere(ws, i + 1)) && !prevVerb) kind = "subject";
       // a number of things and what they do: "…trap the heat | eight planets travel around the sun"
       else if (NUMBER[w] && w !== "one" && /[^s]s$/.test(next) && finiteHere(ws, i + 2) && !prevVerb && !DET[prev] && !NUMBER[prev] && !/^\d/.test(prev)) kind = "subject";
       // the main clause after "when…": "when there's no food | camels can go for days"
@@ -327,6 +336,157 @@ function clauseStarts(raw){
   return Object.keys(out).map(Number).sort(function(a, b){ return a - b; });
 }
 
+// ---------- actions ----------
+var BE = toSet(["is", "are", "was", "were", "be", "been", "being", "am", "'s", "it's", "that's", "there's", "here's", "they're", "we're", "you're", "he's", "she's", "isn't", "aren't", "wasn't", "weren't"]);
+var HELPER = toSet(["is", "are", "was", "were", "be", "been", "being", "am", "has", "have", "had", "having", "do", "does", "did", "can", "could", "will", "would", "should", "may", "might", "must", "shall", "get", "gets", "got", "getting", "also", "really", "just", "still", "already", "even", "then", "never", "always", "often", "usually", "slowly", "quickly", "finally", "eventually", "actually"]);
+var PARTICIPLE = toSet("built made seen done given taken written eaten known found held kept left lost won sold told thrown worn broken chosen frozen stolen born brought bought caught taught thought sent spent hit cut put set shut spread split hurt shot fought led fed met paid said sung drunk swum begun run grown flown drawn shown blown hidden ridden risen driven forgotten".split(" "));
+/** The actions said in a stretch of speech, in order (nouns: word numbers that are part of a thing's name, never actions): { at (its first word), main (the verb itself, after "were", "can"…),
+ * end (its last word: "wiped out" ends on "out"), label (as an arrow shows it: "walk", "wiped out", "lays"), passive ("were
+ * wiped out by…": the doer comes after "by"), be ("is", "are": says what something is, rather than what it does), relative
+ * (describes the thing before it: "the plants that grow…") } */
+function actions(raw, nouns){
+  var ws = raw.map(said), n = ws.length, out = [];
+  nouns = nouns || {};
+  for (var i = 0; i < n; i++){
+    // (a word inside a picture's name is part of it: "polar bears live", not "bears")
+    if (nouns[i]) continue;
+    // ("this caused…", "these look…": a verb right after "this")
+    var own = finiteHere(ws, i) || BE[ws[i]] && i > 0 || i === 1 && /^(this|that|these|those)$/.test(ws[0]) && isVerb(ws[i]) && !/ing$/.test(ws[i]);
+    // not "as long as", and not the thing right after an action ("need water")
+    if (!own || ws[i - 1] === "as" || ws[i + 1] === "as" && /^(long|tall|big|small|fast|old|heavy|wide|deep|high|short)$/.test(ws[i]) ||
+      out.length && out[out.length - 1].end === i - 1 && !BE[ws[i]] && !/^(and|or)$/.test(ws[i - 1])) continue;
+    var m = i, be = false, passive = false;
+    // past the helping words to the verb itself: "were wiped out", "can pull", "has lost", "also died" (but "has spines" is
+    // having something)
+    while (m + 1 < n && HELPER[ws[m]] && !DET[ws[m + 1]]){
+      var h = ws[m], nx = ws[m + 1], part = PARTICIPLE[nx] || /(ed|en)$/.test(nx) && isVerb(nx);
+      var ok = /^(has|have|had|having|get|gets|got|getting)$/.test(h) ? part || HELPER[nx] :
+        // ("are living things": a describing word, not what they're doing)
+        BE[h] ? part || /ing$/.test(nx) && isVerb(nx) && !DESCRIBING[nx] && !/^(living|interesting|amazing|exciting|boring|missing|growing|moving|flowing|running)$/.test(nx) || HELPER[nx] : isVerb(nx) || PARTICIPLE[nx] || HELPER[nx];
+      if (!ok) break;
+      m++;
+    }
+    // (it has to end on a verb: "are all around us" is being somewhere)
+    if (m > i && !isVerb(ws[m]) && !PARTICIPLE[ws[m]]) m = i;
+    var helpers = ws.slice(i, m);
+    if (m === i && BE[ws[i]] || HELPER[ws[m]] && !isVerb(ws[m + 1] || "")) be = BE[ws[m]] || /'s$|'re$/.test(ws[m]);
+    else if (helpers.some(function(h){ return BE[h] || /^(get|gets|got|getting|been|being)$/.test(h); }) && (/(ed|en)$/.test(ws[m]) || PARTICIPLE[ws[m]])) passive = true;
+    var e = m;
+    if (ENDS_VERB[ws[m + 1]]) e = m + 1;
+    // "came up with", "ran out of"
+    if (e > m && /^(with|of)$/.test(ws[e + 1] || "") && /^(up|out)$/.test(ws[e])) e++;
+    var label = raw.slice(m, e + 1).join(" ").toLowerCase().replace(/[^a-z' -]/g, "").trim();
+    var relative = i >= 2 && /^(that|which|who)$/.test(ws[i - 1]) && !DET[ws[i - 2]] && !SUBJECT[ws[i - 2]] && !AUX[ws[i - 2]] && !verbHere(ws, i - 2);
+    out.push({ at: i, main: m, end: e, label: label, passive: passive, be: !!be, relative: relative });
+    i = e;
+  }
+  return out;
+}
+/** a describing word ("cold", "huge", "blue"): a picture of it next to a thing is a quality, not something else */
+function describing(w){ return !!DESCRIBING[said(w)]; }
+
+// ---------- when ----------
+// "65 million years ago", "in 1770", "on July fourth, 1776", "from 1939 to 1945", "during the ice age": when something
+// happened. Not the classroom's time ("tomorrow", "this week"), a habit ("at night", "every year", "during the day") or an
+// amount of time ("for four years").
+var ERA = toSet(SPEECH.eras), MONTH = toSet(SPEECH.months);
+var UNIT = toSet("second seconds minute minutes hour hours day days week weeks month months year years decade decades century centuries".split(" "));
+var BIG = toSet("hundred hundreds thousand thousands million millions billion billions".split(" "));
+var SMALL_NUM = toSet("a an one two three four five six seven eight nine ten eleven twelve fifteen twenty thirty forty fifty sixty seventy eighty ninety few several many some couple".split(" "));
+var DECADE = toSet("tens twenties thirties forties fifties sixties seventies eighties nineties hundreds".split(" "));
+function yearish(w){ return /^\d{3,4}s?$/.test(w) && +w.replace(/s$/, "") >= 100 && +w.replace(/s$/, "") <= 2100; }
+/** The time phrases in a stretch of speech: [{ a, b (word numbers, b after the last), kind, short }]. kind: "ago" (65 million
+ * years ago, a few days later), "year" (in 1770, the 1930s), "date", "span" (from 1939 to 1945), "era" (during the ice
+ * age, after the war) or "then" (back then, at that time; shown in the caption only). short: how a time tag says it. */
+function timePhrases(raw){
+  raw = Array.isArray(raw) ? raw : String(raw).split(/\s+/).filter(Boolean);
+  var ws = raw.map(function(w){ return said(w).replace(/'s$/, ""); }), n = ws.length, out = [];
+  var plain = function(a, b){ return raw.slice(a, b).join(" ").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "").replace(/[,;:]/g, ""); };
+  for (var i = 0; i < n; i++){
+    var w = ws[i], m = null;
+    // ago / later: "(about) 65 million years ago", "millions of years later", "a long time ago", "long ago"
+    var s0 = i, k = i;
+    if (/^(about|around|nearly|almost|over|roughly|some)$/.test(w) || w === "more" && ws[i + 1] === "than") k += w === "more" ? 2 : 1;
+    var q = k;
+    while (q < n && (/^\d[\d,]*$/.test(ws[q]) || SMALL_NUM[ws[q]] || BIG[ws[q]] || ws[q] === "of" && BIG[ws[q - 1]])) q++;
+    if (q > k && UNIT[ws[q]] && /^(ago|later|earlier|before|after)$/.test(ws[q + 1] || "") && !(ws[q + 1] === "after" && DET[ws[q + 2]] || ws[q + 1] === "before" && DET[ws[q + 2]])){
+      m = { a: s0, b: q + 2, kind: "ago" };
+    } else if (w === "a" && ws[i + 1] === "long" && ws[i + 2] === "time" && ws[i + 3] === "ago") m = { a: i, b: i + 4, kind: "ago" };
+    else if (w === "long" && ws[i + 1] === "ago" && ws[i - 1] !== "how") m = { a: i, b: i + 2, kind: "ago" };
+    else if (w === "back" && ws[i + 1] === "then" || w === "at" && ws[i + 1] === "that" && ws[i + 2] === "time" || w === "in" && ws[i + 1] === "those" && ws[i + 2] === "days")
+      m = { a: i, b: i + (w === "back" ? 2 : 3), kind: "then" };
+    // a span: "from 1939 to 1945", "between 1861 and 1865"
+    else if ((w === "from" || w === "between") && yearish(ws[i + 1]) && /^(to|and|until|till)$/.test(ws[i + 2] || "") && yearish(ws[i + 3])) m = { a: i, b: i + 4, kind: "span", short: ws[i + 1] + "–" + ws[i + 3] };
+    // a date: "(on) July fourth (,) 1776", "June 28th 1914"
+    else if (MONTH[w] && w !== "may" || w === "may" && /^\d/.test(ws[i + 1] || "")){
+      var e = i + 1;
+      while (e < n && e - i <= 3 && (/^\d{1,2}(st|nd|rd|th)?$/.test(ws[e]) || /^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|twentieth|thirtieth)$/.test(ws[e]) || /^(twenty|thirty)$/.test(ws[e]))) e++;
+      var yr = yearish(ws[e]) ? e : -1;
+      if (e > i + 1 || yr > 0) m = { a: ws[i - 1] === "on" || ws[i - 1] === "in" ? i - 1 : i, b: yr > 0 ? yr + 1 : e, kind: "date" };
+    }
+    // a year or a decade: "in 1770", "around 1760", "in the 1930s", "in the early 19 hundreds", "in 509 BC"
+    if (!m && /^(in|around|by|since|until|till|before|after|about|circa)$/.test(w)){
+      var y = i + 1;
+      if (ws[y] === "the") y++;
+      if (/^(early|late|mid|middle)$/.test(ws[y] || "")) y++;
+      if (yearish(ws[y]) || /^\d{2}$/.test(ws[y] || "") && DECADE[ws[y + 1] || ""]){
+        var yb = y + 1;
+        if (DECADE[ws[yb] || ""]) yb++;
+        if (/^(bc|ad|bce|ce)$/.test(ws[yb] || "")) yb++;
+        else if (/^(b|a)$/.test(ws[yb] || "") && /^(c|d)$/.test(ws[yb + 1] || "")) yb += 2;
+        // not an amount: "in 1000 years", "about 4000 miles"
+        if (!UNIT[ws[yb] || ""] && !/^(miles|dollars|people|feet|meters|kilometers|pounds|cents|percent|degrees|times)$/.test(ws[yb] || "")) m = { a: i, b: yb, kind: "year" };
+      }
+    }
+    // a period or an event: "during the ice age", "after the war", "in the middle ages", "before the industrial revolution"
+    if (!m && /^(during|after|before|since|until|in|throughout)$/.test(w) && ws[i + 1] === "the"){
+      for (var z = i + 2; z < Math.min(n, i + 6); z++){
+        if (ERA[ws[z]] && !(ws[z] === "end" || ws[z] === "beginning") || (ws[z] === "end" || ws[z] === "beginning") && ws[z + 1] === "of"){
+          var zb = z + 1;
+          if ((ws[z] === "end" || ws[z] === "beginning") && ws[z + 1] === "of"){ zb = z + 2; while (zb < n && zb < z + 6 && !/^(the|a|,)$/.test(ws[zb]) && !finiteHere(ws, zb)) zb++; if (ws[zb] === "the") { zb++; while (zb < n && zb < z + 7 && !finiteHere(ws, zb) && !/[,.]$/.test(raw[zb - 1])) zb++; } }
+          // "during the day", "in the morning": a habit, not a time in history
+          if (!/^(day|night|morning|afternoon|evening|week|summer|winter|spring|fall)$/.test(ws[i + 2])) m = { a: i, b: zb, kind: "era" };
+          break;
+        }
+        if (finiteHere(ws, z) || /[,.;]$/.test(raw[z])) break;
+      }
+    }
+    if (!m) continue;
+    if (!m.short){
+      var txt = plain(m.a, m.b);
+      if (m.kind === "year") txt = txt.replace(/^(in|by|since|until|till|before|after|circa) (the )?/i, "").replace(/^(around|about) the /i, "$1 ").replace(/(\d{2}) (tens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)$/i, function(_, c, d){ return c + { tens: "10s", twenties: "20s", thirties: "30s", forties: "40s", fifties: "50s", sixties: "60s", seventies: "70s", eighties: "80s", nineties: "90s" }[d.toLowerCase()]; }).replace(/(\d{2}) hundreds$/i, "$100s").replace(/\b(b) (c)$/i, "BC").replace(/\b(a) (d)$/i, "AD");
+      // "July fourth 1776" → "July 4, 1776"
+      if (m.kind === "date") txt = txt.replace(/^(on|in) /i, "").replace(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|twentieth|thirtieth)\b/gi, function(o){
+        return String(["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth"].indexOf(o.toLowerCase()) + 1 || (o.toLowerCase() === "twentieth" ? 20 : 30));
+      }).replace(/\b(\d{1,2})(st|nd|rd|th)\b/gi, "$1").replace(/\b(\d{1,2}) (\d{3,4})$/, "$1, $2");
+      m.short = txt;
+    }
+    out.push(m);
+    i = m.b - 1;
+  }
+  return out;
+}
+/** is the piece nothing but a time phrase (and words like "okay", "so", "and")? its time phrase, or null */
+function onlyTime(raw){
+  raw = Array.isArray(raw) ? raw : String(raw).split(/\s+/).filter(Boolean);
+  var ws = raw.map(said), k = 0, e = ws.length;
+  while (k < e && /^(and|so|but|okay|ok|um|uh|that|this|it|was|well|yes|right|then|now)$/.test(ws[k])) k++;
+  while (e > k && /^(too|okay|right|now|so|um|uh)$/.test(ws[e - 1])) e--;
+  if (k >= e) return null;
+  var t = timePhrases(raw.slice(k, e));
+  return t.length === 1 && t[0].a === 0 && t[0].b === e - k ? t[0] : null;
+}
+/** a time or an amount, and nothing else: "about 4,000 miles", "three dollars", "65 million years" */
+function onlyAmount(raw){
+  raw = Array.isArray(raw) ? raw : String(raw).split(/\s+/).filter(Boolean);
+  if (onlyTime(raw)) return true;
+  var ws = raw.map(said).filter(Boolean), k = 0;
+  if (/^(about|around|nearly|almost|over|roughly|only|just)$/.test(ws[k] || "")) k++;
+  var q = k;
+  while (q < ws.length && (/^\d[\d,.]*%?$/.test(ws[q]) || SMALL_NUM[ws[q]] || BIG[ws[q]] || ws[q] === "of" && BIG[ws[q - 1]])) q++;
+  return q > k && q >= ws.length - 2 && (q === ws.length || /^(miles|dollars|cents|feet|foot|meters|kilometers|pounds|percent|degrees|inches|grams|kilograms|liters|people|times|seconds|minutes|hours|days|weeks|months|years|decades|centuries|a|per|each)$/.test(ws[q]) && (q + 1 === ws.length || /^(year|day|hour|second|minute|week|month|each|ago|later|old)$/.test(ws[q + 1])));
+}
+
 // ---------- a complete thought ----------
 // A scene is read on its own, so its words must stand alone: a sentence, or a clause with its own subject and verb ("the
 // dinosaurs died out"), an instruction or a question. Never a piece of one: "after getting hit by an asteroid", "because
@@ -373,6 +533,8 @@ function incomplete(text){
   var k = thoughtStart(raw, all);
   // praise on its own ("good morning everyone"): whole, and the board leaves it out
   if (k < all.length && praiseAt(raw, all, k) === all.length - k) return "";
+  // "65 million years ago", "in 1770": when, without what happened
+  if (onlyTime(raw)) return "time";
   raw = raw.slice(k);
   var ws = all.slice(k), n = ws.length;
   if (!n) return "";
@@ -495,9 +657,23 @@ function mend(parts){
     for (var i = 0; i < p.length && !joined; i++){
       var need = incomplete(p[i]);
       if (!need) continue;
+      var prev = i > 0 ? p[i - 1] : null, next = i < p.length - 1 ? p[i + 1] : null;
+      // a time goes with what happened then (never on its own, even across a full stop): a comma after it opens the next
+      // sentence, a full stop closes the one before; first in what was said, it opens the next; otherwise one that says
+      // how long ago ("65 million years ago") finishes the sentence before, and one that says when ("in 1770", "during the
+      // ice age") opens the next, unless that sentence already has a time of its own
+      if (need === "time"){
+        var tp = onlyTime(p[i]), lastTok = p[i][p[i].length - 1], hasTime = function(x){ return !!x && timePhrases(x).length > 0; };
+        var ahead = /,$/.test(lastTok) ? !!next : stop(p[i]) ? !prev : !prev ? !!next : !next ? false :
+          hasTime(prev) ? true : hasTime(next) ? false : !(tp.kind === "ago" || tp.kind === "then");
+        if (!ahead && !prev && !next) continue;
+        var t2 = ahead ? (next ? 1 : -1) : (prev ? -1 : 1), a2 = t2 < 0 ? i - 1 : i;
+        p.splice(a2, 2, p[a2].concat(p[a2 + 1]));
+        joined = true;
+        continue;
+      }
       // a full stop said where it ends: whole as said ("Great.", "Mercury, Venus, Earth.")
       if (need !== "open" && stop(p[i]) && (i === 0 || stop(p[i - 1]))) continue;
-      var prev = i > 0 ? p[i - 1] : null, next = i < p.length - 1 ? p[i + 1] : null;
       // the next piece starts a sentence of its own ("okay", "now", praise, a question): not a main clause for this one
       var nw = next ? next.map(said) : [], nk = 0;
       while (nk < nw.length && /^(so|then|now|and|but|um|uh)$/.test(nw[nk])) nk++;
@@ -611,4 +787,4 @@ function continues(text){
   if (ws.some(function(w){ return SUBJECT[w] || AUX[w] || CONTRACTED[w]; })) return false;
   return /^(and|or|nor)$/.test(ws[0]) || ws.length >= 3 && /^(and|or)$/.test(ws[ws.length - 2]);
 }
-export { clauseStarts, closing, continues, incomplete, isVerb, leadsIn, opening, praiseAt, said, sentenceStarts, splitSpoken, talkSubject };
+export { actions, clauseStarts, closing, continues, describing, incomplete, isVerb, leadsIn, onlyAmount, onlyTime, opening, praiseAt, said, sentenceStarts, splitSpoken, talkSubject, timePhrases };

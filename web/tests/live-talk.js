@@ -51,7 +51,8 @@ export function digits(words) {
       }
       value = ok ? total + cur : null
     }
-    if (value == null || (run.length === 1 && value < 10)) { out.push(...words.slice(i, j)); i = j; continue }
+    // "65 million": a scale word after a number written as digits stays a word
+    if (value == null || (run.length === 1 && value < 10) || /^(hundred|thousand|million|billion)$/.test(run[0]) && /^\d/.test(out[out.length - 1] || "")) { out.push(...words.slice(i, j)); i = j; continue }
     out.push(value >= 1e6 && value % 1e6 === 0 ? value / 1e6 + " million" : String(value) + tail)
     i = j
   }
@@ -70,7 +71,8 @@ export function asChrome(text) {
 }
 
 // Where a teacher pauses mid-sentence: after a comma, or a hesitation after a small word ("we're going to talk about … the
-// pyramids"). A sentence ends with a pause most of the time; a fast talker runs two together.
+// pyramids"). A sentence ends with a pause most of the time, longer than one inside a sentence; a fast talker runs two
+// together.
 const HESITATE = new Set(["about", "the", "is", "are", "called", "of", "and", "to", "that", "a", "so", "because", "like"])
 
 /** A lesson as the recogniser hears it: phrases, each a list of words with when each word is said (ms from the start), and
@@ -96,10 +98,11 @@ export function speak(text, mode = "chrome", seed = hash(text)) {
       if (last) return
       const comma = /[,;:—]$/.test(raw[i] || ""), small = HESITATE.has(w.toLowerCase())
       // Whisper cuts only at real silences; the browser's recogniser also at short ones
-      if (comma && rnd() < (mode === "chrome" ? 0.3 : 0.12)) end(450 + rnd() * 500)
+      // (a pause inside a sentence is shorter than one between sentences)
+      if (comma && rnd() < (mode === "chrome" ? 0.3 : 0.12)) end(300 + rnd() * 350)
       else if (small && i >= 2 && rnd() < (mode === "chrome" ? 0.05 : 0.02)) end(700 + rnd() * 900)
     })
-    if (rnd() < (mode === "chrome" ? 0.78 : 0.65)) end(500 + rnd() * 900)
+    if (rnd() < (mode === "chrome" ? 0.78 : 0.65)) end(650 + rnd() * 800)
     else t += 150
   }
   end(0)

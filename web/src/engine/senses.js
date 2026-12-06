@@ -22,6 +22,7 @@ var TEETH = cueSet(SENSES.teeth),
     STORY = cueSet(SENSES.story),
     NUM_WORD = cueSet(SENSES.numWord);
 var MONEY = cueSet(SENSES.money), SOUND_LIKE = cueSet(SENSES.soundLike), DIE_BEFORE = cueSet(SENSES.dieBefore);
+var EARTH_TALK = cueSet(SENSES.earthTalk), SOLAR_TALK = cueSet(SENSES.solarTalk);
 var MAIL = cueSet(SENSES.mailCues), FOOD_CHAIN = cueSet(SENSES.foodChainCues), BODY = cueSet(SENSES.bodyCues);
 function isNum(t){ return t != null && (/^\d/.test(t) || !!NUM_WORD[normalize(t)]); }
 function contextual(w, i, raw, cues){
@@ -155,6 +156,9 @@ function senseOf(w, i, norm, cues){
       return fb === 2 || (fb === 0 && L(CUE.kick) && L(CUE.goal)) ? em("⚽") : em("🏈");
     case "sport": case "sports": return em("🏅");
     case "bat": case "bats": return pick(CUE.batAnimal, CUE.ballgame) === 2 ? em("⚾") : ic("bat");
+    // "an asteroid hit the planet" in a lesson about dinosaurs is Earth; in one about the solar system, any planet
+    // ("our planet" is Earth unless the talk is about the solar system)
+    case "planet": var pl = /^(our|this|the|whole)$/.test(pv) ? pick(EARTH_TALK, SOLAR_TALK) : -1; return pl === 1 || pv === "our" && pl === 0 ? ic("globe") : undefined;
     case "bark": case "barks": return pick(CUE.dog, CUE.tree) === 1 ? null : undefined;
     case "bill": case "bills": var bl = pick(CUE.duckBird, CUE.law); return bl === 1 ? null : bl === 2 ? ic("scroll") : undefined;
     case "ruler": case "rulers": return pick(CUE.royal, CUE.measure) === 1 ? ic("crown") : undefined;

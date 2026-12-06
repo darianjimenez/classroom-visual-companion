@@ -75,7 +75,7 @@ engine/           a sentence in, its scene and SVG out
 | `supabase/` | The account database's tables and access rules ([migrations/](supabase/migrations/)), and the local test setup. |
 | `tests/` | See below. |
 | `tools/pictures/` | Rebuilds the picture data. `review.js` and `diagrams.js` hold the choices made by hand. |
-| `docs/` | [accounts.md](docs/accounts.md): setting up and testing sign-in. [plan-time-and-links.md](docs/plan-time-and-links.md): the plan for time phrases that end up alone and "+" between pictures (not built yet). |
+| `docs/` | [accounts.md](docs/accounts.md): setting up and testing sign-in. [plan-time-and-links.md](docs/plan-time-and-links.md): the plan for time phrases that end up alone and "+" between pictures, and what was built. |
 | `.env.production` | The Supabase project the published site signs in with (public values). `.env.local`, not committed, does the same for `npm run dev`. |
 
 ## Tests
@@ -88,7 +88,7 @@ one, and [tests/ts-loader.mjs](tests/ts-loader.mjs) lets the tests import the Ty
 | `behaviour.test.js` | One case for each problem found in the engine: a sentence, what its scene must and mustn't show. |
 | `scenes.test.js` | Every scene for the lessons, lectures ([fixtures/](tests/fixtures/)) and hard-to-picture talk, against a snapshot. |
 | `tuned.test.js` | How close Just talk comes to the hand-picked scenes of the built-in lessons. |
-| `talks.test.js` | 73 three-minute lessons spoken into Just talk, as the browser and Whisper hear them ([fixtures/talks/](tests/fixtures/talks/), [live-talk.js](tests/live-talk.js)): can a student follow each board ([talk-judge.js](tests/talk-judge.js)), and is every scene a complete thought ([thoughts.js](tests/thoughts.js))? `node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]` prints the boards. |
+| `talks.test.js` | 74 three-minute lessons spoken into Just talk (one, in found.js, is what a teacher said in the app), as the browser and Whisper hear them ([fixtures/talks/](tests/fixtures/talks/), [live-talk.js](tests/live-talk.js)): can a student follow each board ([talk-judge.js](tests/talk-judge.js)), is every scene a complete thought ([thoughts.js](tests/thoughts.js)), and are pictures joined as the teacher said? `node --import ./tests/ts-hooks.mjs tests/talk-report.mjs [title]` prints the boards. |
 | `assets.test.js` | Every picture file the engine can ask for exists, and every Wikimedia diagram is credited. |
 | `store.test.js` | The store driven like a teacher: lessons, Just talk, saving, word pictures, settings, a storyboard with their own pictures. Snapshot. |
 | `visuals.test.js` | Where the teacher's pictures go, what their choices do, reading .txt and Word scripts, a picture as a scene. |

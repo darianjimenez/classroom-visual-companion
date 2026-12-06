@@ -3,11 +3,14 @@
 /** A word of a sentence: its text and where it is in the sentence. k: it carries meaning (not "the", "is"); b: it's one of the
  * card's key words, shown in bold. */
 /** what a piece of speech needs to be a complete thought ("" when it is one): see SceneEngineApi.incomplete */
-export type Incomplete = "" | "open" | "leads" | "trails" | "bare"
+export type Incomplete = "" | "open" | "leads" | "trails" | "bare" | "time"
+/** a time said in a lesson: see SceneEngineApi.timePhrases */
+export interface TimePhrase { a: number; b: number; kind: "ago" | "year" | "date" | "span" | "era" | "then"; short: string }
 export interface Token { t: string; at: number; k?: boolean; b?: boolean }
 
 /** Something a scene shows: a drawing, an emoji or a symbol, and the word that asked for it. */
-export interface SceneItem { key: string; at: number; icon?: string; emoji?: string; sym?: string; label?: string }
+/** a picture in a scene. gone: something ended for it ("died", "wiped out"), so it's drawn greyed with these words */
+export interface SceneItem { key: string; at: number; icon?: string; emoji?: string; sym?: string; label?: string; gone?: string }
 
 /** A sentence's key point in words, for sentences with nothing to picture. */
 export interface WordCard {
@@ -20,6 +23,10 @@ export interface Scene {
   show: boolean
   caption: string
   setting: string
+  /** how the pictures are joined (links.js): an action kind (heats, becomes, needs…) or "acts" (any other action), drawn as an
+   * arrow from subjects to objects; a place (on, under, above, near, around, contains); or, with no objects, "list" (side by
+   * side), "then", "is", "word", "not", "combine" (+) or "does" (one picture and what it does). verb: the arrow's label or
+   * the linking word */
   relation: string | null
   verb: string
   verbAt: number
@@ -34,8 +41,11 @@ export interface Scene {
   words?: WordCard
   /** one of the teacher's own pictures; href is empty until the file has loaded */
   photo?: Photo
-  /** words of the caption to show in bold (lower case, as normalize gives them): the lesson's key words the pictures don't show */
+  /** words of the caption to show in bold (lower case, as normalize gives them): when it happened, and the lesson's key words
+   * the pictures don't show */
   bold?: string[]
+  /** when what the sentence says happened, as a time tag shows it ("65 million years ago", "1770", "1939–1945") */
+  when?: string
 }
 
 /** A teacher's picture, as a scene shows it. */
@@ -105,6 +115,8 @@ export interface SceneEngineApi {
   talkSubject(sc: Scene, text?: string): SceneItem | null | undefined
   /** the caption's words to show in bold: a key word of the lesson that the pictures don't show */
   captionKeys(sc: Scene, lesson: LessonContext | null): string[]
+  /** a caption word as Scene.bold lists it (lower case; a number keeps its digits) */
+  boldWord(word: string): string
   /** a short piece that only finishes the phrase before it ("work and play", "sleet or hail"): joined to it */
   continues(text: string): boolean
   dangling(text: string): boolean
@@ -114,6 +126,11 @@ export interface SceneEngineApi {
   incomplete(text: string): Incomplete
   /** what the first piece of a stretch of speech needs ("trails" and "bare" go with what was said before them) */
   opening(text: string): Incomplete
+  /** the times in a stretch of speech that say when something happened ("65 million years ago", "in 1770", "during the ice
+   * age"), not the classroom's time or a habit: word numbers a..b, the kind, and how a time tag says it ("1770", "1930s") */
+  timePhrases(text: string | string[]): TimePhrase[]
+  /** the time, if the words are nothing but one ("so 65 million years ago") */
+  onlyTime(text: string | string[]): TimePhrase | null
   normalize(word: string): string
   lookup(word: string, extra: Extra): { icon?: string; emoji?: string; sym?: string; key?: string } | null | undefined
   isUnsure(word: string, extra: Extra): boolean

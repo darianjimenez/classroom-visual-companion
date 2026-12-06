@@ -76,9 +76,9 @@
    "svg": "fbddc827dde2"
   },
   "food-chain 5": {
-   "tuned": "decomposers=i:mushroom break down→ fox=i:fox ‹When the fox dies, mushrooms and other decomposers break it down›",
-   "rule": "fox=i:fox + mushrooms & decomposers=i:mushroom ‹When the fox dies, mushrooms and other decomposers break it down›",
-   "svg": "d69cfbe9b79e"
+   "tuned": "decomposers=i:mushroom break down→ fox=i:fox (dies) ‹When the fox dies, mushrooms and other decomposers break it down›",
+   "rule": "fox=i:fox (dies) · mushrooms & decomposers=i:mushroom ‹When the fox dies, mushrooms and other decomposers break it down›",
+   "svg": "cb4b7e08bcc1"
   },
   "food-chain 6": {
    "tuned": "grass=i:grass + rabbit=i:rabbit + fox=i:fox ‹The food chain starts again›",
@@ -87,8 +87,8 @@
   },
   "butterfly 1": {
    "tuned": "leaf=i:leaf on a leaf→ tiny egg=i:egg ‹A butterfly starts life as a tiny egg on a leaf›",
-   "rule": "butterfly=i:butterfly + egg=i:egg + leaf=i:leaf ‹A butterfly starts life as a tiny egg on a leaf›",
-   "svg": "b5b9f7ed4db5"
+   "rule": "butterfly=i:butterfly · egg=i:egg · leaf=i:leaf ‹A butterfly starts life as a tiny egg on a leaf›",
+   "svg": "81196d949e17"
   },
   "butterfly 2": {
    "tuned": null,
@@ -122,8 +122,8 @@
   },
   "matter 2": {
    "tuned": "ice (solid)=i:snowflake packed tight→ molecules=i:atom ‹Ice is a solid, and its molecules hold tightly together›",
-   "rule": "ice=i:snowflake + molecules=i:atom ‹Ice is a solid, and its molecules hold tightly together›",
-   "svg": "04629acd25cc"
+   "rule": "ice=i:snowflake · molecules=i:atom ‹Ice is a solid, and its molecules hold tightly together›",
+   "svg": "1d49bc374778"
   },
   "matter 3": {
    "tuned": "heat=i:flame melts→ ice=i:snowflake → becomes liquid water=i:drop ‹When heat melts the ice, it becomes liquid water›",
@@ -182,8 +182,8 @@
   },
   "solar-system 5": {
    "tuned": "comet=i:comet made of→ ice=i:snowflake + rock=i:rock ‹A comet is a ball of ice and rock that swings around the sun›",
-   "rule": "comet=i:comet + ice=i:snowflake + rock=i:rock ‹A comet is a ball of ice and rock that swings around the sun›",
-   "svg": "77081dc90b8c"
+   "rule": "comet=i:comet —is— ice=i:snowflake ‹A comet is a ball of ice and rock that swings around the sun›",
+   "svg": "c85079465b6f"
   },
   "solar-system 6": {
    "tuned": null,
@@ -237,8 +237,8 @@
   },
   "electricity 5": {
    "tuned": "you=i:hand flips the switch→ circuit=i:plug ‹A switch is just a safe way to open and close the circuit›",
-   "rule": "switch=i:switch + circuit=i:plug ‹A switch is just a safe way to open and close the circuit›",
-   "svg": "7636501ba217"
+   "rule": "switch=i:switch · circuit=i:plug ‹A switch is just a safe way to open and close the circuit›",
+   "svg": "73437780c17f"
   },
   "body 1": {
    "tuned": "lungs=i:lungs breathe in→ oxygen=i:oxygen ‹Your lungs breathe in oxygen from the air›",
@@ -302,8 +302,8 @@
   },
   "light 3": {
    "tuned": "colors=i:palette bounce into→ eye=i:eye ‹Our eyes see color when light bounces off objects and into the eye›",
-   "rule": "eyes & eye=i:eye + color=i:palette ‹Our eyes see color when light bounces off objects and into the eye›",
-   "svg": "d7d32f4570b5"
+   "rule": "eyes & eye=i:eye see→ color=i:palette ‹Our eyes see color when light bounces off objects and into the eye›",
+   "svg": "48a76666c3b4"
   },
   "light 4": {
    "tuned": "telescope=i:telescope collects light→ distant stars=i:star ‹A telescope collects light so we can see distant stars›",
@@ -311,14 +311,14 @@
    "svg": "410bc1d20e7b"
   },
   "dinosaurs 1": {
-   "tuned": "dinosaur=i:dinosaur ‹Dinosaurs lived on Earth millions of years ago›",
-   "rule": "dinosaurs=i:dinosaur + earth=i:globe ‹Dinosaurs lived on Earth millions of years ago›",
-   "svg": "014284aa14ab"
+   "tuned": "dinosaur=i:dinosaur ‹Dinosaurs lived on Earth MILLIONS of YEARS AGO›",
+   "rule": "dinosaurs=i:dinosaur lived on→ earth=i:globe ‹Dinosaurs lived on Earth MILLIONS of YEARS AGO›",
+   "svg": "c17a53f41a52"
   },
   "dinosaurs 2": {
    "tuned": "mud & sand=i:rock buried→ bones=i:bone ‹When a dinosaur died, mud and sand covered its bones›",
-   "rule": "dinosaur=i:dinosaur + sand=i:sandy + bones=i:bone ‹When a dinosaur died, mud and sand covered its bones›",
-   "svg": "dca919e6807d"
+   "rule": "sand=i:sandy covered→ bones=i:bone ‹When a dinosaur died, mud and sand covered its bones›",
+   "svg": "f9e8420e473c"
   },
   "dinosaurs 3": {
    "tuned": "bones=i:bone turned into→ stone fossils=i:fossil ‹Over time, the bones turned into fossils made of stone›",
@@ -327,8 +327,8 @@
   },
   "dinosaurs 4": {
    "tuned": "scientists=i:person study→ fossil=i:fossil ‹Scientists dig up fossils and study them to learn how dinosaurs lived›",
-   "rule": "scientists=i:person + fossils=i:fossil + dinosaurs=i:dinosaur ‹Scientists dig up fossils and study them to learn how dinosaurs lived›",
-   "svg": "d448d789b48a"
+   "rule": "scientists=i:person dig up→ fossils=i:fossil → learn dinosaurs=i:dinosaur ‹Scientists dig up fossils and study them to learn how dinosaurs lived›",
+   "svg": "cc214877e012"
   },
   "egypt 1": {
    "tuned": "Egypt=i:pyramid grew along→ Nile River=i:river ‹Ancient Egypt grew up along the Nile River›",
@@ -371,8 +371,8 @@
    "svg": "35db6227b3b3"
   },
   "industrial 1": {
-   "tuned": "industry=i:factory changed→ workers=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
-   "rule": "industrial revolution=i:factory changed→ people=i:group ‹In the 1800s, the Industrial Revolution changed how people worked›",
+   "tuned": "industry=i:factory changed→ workers=i:group ‹In the 1800S, the Industrial Revolution changed how people worked›",
+   "rule": "industrial revolution=i:factory changed→ people=i:group ‹In the 1800S, the Industrial Revolution changed how people worked›",
    "svg": "cae85659b600"
   },
   "industrial 2": {
@@ -397,13 +397,13 @@
   },
   "democracy 1": {
    "tuned": "citizens=i:group choose→ leaders=i:person ‹In a democracy, citizens choose their leaders›",
-   "rule": "democracy=i:columns + citizens=i:group + leaders=i:person ‹In a democracy, citizens choose their leaders›",
-   "svg": "e8f57b52d683"
+   "rule": "citizens=i:group choose→ leaders=i:person ‹In a democracy, citizens choose their leaders›",
+   "svg": "d2ea1d8087d4"
   },
   "democracy 2": {
    "tuned": "people=i:group vote→ election=i:ballot → to pick president=i:person ‹People vote in an election to pick a president›",
-   "rule": "people=i:group + vote & election=i:ballot + president=i:person ‹People vote in an election to pick a president›",
-   "svg": "80f064ed7780"
+   "rule": "people=i:group · vote & election=i:ballot · president=i:person ‹People vote in an election to pick a president›",
+   "svg": "67e810eee277"
   },
   "democracy 3": {
    "tuned": "Congress=i:columns writes→ laws=i:scroll ‹Congress writes the laws›",
@@ -412,8 +412,8 @@
   },
   "democracy 4": {
    "tuned": "courts=i:scale decide→ what laws mean=i:scroll ‹Courts decide what the laws mean›",
-   "rule": "courts=i:scale + laws=i:scroll ‹Courts decide what the laws mean›",
-   "svg": "2ec1ac7054ac"
+   "rule": "courts=i:scale · laws=i:scroll ‹Courts decide what the laws mean›",
+   "svg": "7970317da0f9"
   },
   "democracy 5": {
    "tuned": "newspaper=i:newspaper informs→ citizens=i:group ‹A newspaper helps citizens learn the facts before they vote›",
@@ -421,8 +421,8 @@
    "svg": "6e4b6dbdd4d4"
   },
   "explorers 1": {
-   "tuned": "explorers=i:ship sailed across→ ocean=i:wave → to find trade routes=i:map ‹Long ago, explorers sailed ships across the ocean to find new trade routes›",
-   "rule": "explorers=i:ship sailed→ ocean=i:wave ‹Long ago, explorers sailed ships across the ocean to find new trade routes›",
+   "tuned": "explorers=i:ship sailed across→ ocean=i:wave → to find trade routes=i:map ‹LONG AGO, explorers sailed ships across the ocean to find new trade routes›",
+   "rule": "explorers=i:ship sailed→ ocean=i:wave ‹LONG AGO, explorers sailed ships across the ocean to find new trade routes›",
    "svg": "f6b0ef1fd723"
   },
   "explorers 2": {
@@ -432,8 +432,8 @@
   },
   "explorers 3": {
    "tuned": null,
-   "rule": "gold=i:coins + spices=m:🌶️ + countries=i:globe ‹They traded gold and spices with other countries›",
-   "svg": "6a199089ffe8"
+   "rule": "[traded] gold=i:coins · spices=m:🌶️ · countries=i:globe ‹They traded gold and spices with other countries›",
+   "svg": "75c3488b601a"
   },
   "explorers 4": {
    "tuned": null,
@@ -442,8 +442,8 @@
   },
   "fractions 1": {
    "tuned": "part of a whole=i:pizza ‹A fraction shows part of a whole›",
-   "rule": "fraction=i:pizza + whole=i:whole ‹A fraction shows part of a whole›",
-   "svg": "013d21d886b5"
+   "rule": "fraction=i:pizza · whole=i:whole ‹A fraction shows part of a whole›",
+   "svg": "1e1313abe4e3"
   },
   "fractions 2": {
    "tuned": "pizza=i:whole cut into 4→ one quarter=i:slice ‹If you cut a pizza into four equal slices, each slice is one quarter›",
@@ -496,14 +496,14 @@
    "svg": "26fb4d3b7012"
   },
   "measurement 4": {
-   "tuned": "time=i:clock + days=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
-   "rule": "clock=i:clock + calendar=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
-   "svg": "8240ce7ee393"
+   "tuned": "time=i:clock · days=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
+   "rule": "clock=i:clock · calendar=i:calendar ‹A clock measures time, and a calendar keeps track of days›",
+   "svg": "e8e7736c7ab3"
   },
   "story 1": {
-   "tuned": "characters=i:person + setting=i:map + plot=i:puzzle ‹Every story has characters, a setting, and a plot›",
-   "rule": "story=i:book + characters=i:person + plot=i:puzzle ‹Every story has characters, a setting, and a plot›",
-   "svg": "0e467f1a1ea2"
+   "tuned": "characters=i:person · setting=i:map · plot=i:puzzle ‹Every story has characters, a setting, and a plot›",
+   "rule": "story=i:book has→ characters=i:person →  plot=i:puzzle ‹Every story has characters, a setting, and a plot›",
+   "svg": "f423681ecd11"
   },
   "story 2": {
    "tuned": "author=i:quill writes about→ a problem=i:question ‹The author writes about a problem the characters must solve›",
@@ -517,18 +517,18 @@
   },
   "story 4": {
    "tuned": "hero=i:person solves→ problem=i:question → then the end=i:book ‹In the end, the hero solves the problem and the story wraps up›",
-   "rule": "hero=i:person + problem=i:question + story=i:book ‹In the end, the hero solves the problem and the story wraps up›",
-   "svg": "97aaaf4bce7e"
+   "rule": "hero=i:person solves→ problem=i:question →  story=i:book ‹In the end, the hero solves the problem and the story wraps up›",
+   "svg": "42e4d56bad0c"
   },
   "research 1": {
    "tuned": "a question=i:question ‹Good research starts with a question›",
-   "rule": "research=i:magnifier + question=i:question ‹Good research starts with a question›",
-   "svg": "17532914c470"
+   "rule": "research=i:magnifier · question=i:question ‹Good research starts with a question›",
+   "svg": "7a2bbe6a17b3"
   },
   "research 2": {
    "tuned": "you=i:person collect clues→ books=i:book + internet=i:computer ‹You collect clues from books and the internet›",
-   "rule": "clues=i:magnifier + books=i:book + internet=i:computer ‹You collect clues from books and the internet›",
-   "svg": "8dc619527083"
+   "rule": "clues=i:magnifier —from— books=i:book ‹You collect clues from books and the internet›",
+   "svg": "509491b366cd"
   },
   "research 3": {
    "tuned": "detective=i:magnifier checks→ evidence=i:scroll ‹A detective checks the evidence before trusting it›",
@@ -541,9 +541,9 @@
    "svg": "2f0f52e2ec5a"
   },
   "habits 1": {
-   "tuned": "healthy body=i:heart + strong=i:muscle ‹Healthy habits keep your body strong›",
-   "rule": "healthy=i:heart + strong=i:muscle ‹Healthy habits keep your body strong›",
-   "svg": "96afafc76f10"
+   "tuned": "healthy body=i:heart · strong=i:muscle ‹Healthy habits keep your body strong›",
+   "rule": "healthy=i:heart · strong=i:muscle ‹Healthy habits keep your body strong›",
+   "svg": "f8d42b28b7ea"
   },
   "habits 2": {
    "tuned": "fruit=i:apple + vegetables=i:carrot give→ energy=i:bolt ‹Eating fruit and vegetables gives you energy›",
@@ -572,18 +572,18 @@
   },
   "immune 2": {
    "tuned": "white blood cells=i:cell attack→ virus=i:virus ‹When a virus enters the body, white blood cells attack it›",
-   "rule": "virus=i:virus + white blood cells=i:cell ‹When a virus enters the body, white blood cells attack it›",
-   "svg": "89fe5fb5b422"
+   "rule": "virus=i:virus · white blood cells=i:cell ‹When a virus enters the body, white blood cells attack it›",
+   "svg": "d2b97d11e3c2"
   },
   "immune 3": {
    "tuned": "vaccine=i:pill trains→ immune system=i:shield ‹A vaccine trains the immune system to recognize the virus early›",
-   "rule": "vaccine=m:💉 + immune=i:shield + virus=i:virus ‹A vaccine trains the immune system to recognize the virus early›",
-   "svg": "d65b74734969"
+   "rule": "vaccine=m:💉 · immune=i:shield · virus=i:virus ‹A vaccine trains the immune system to recognize the virus early›",
+   "svg": "560908322bb2"
   },
   "immune 4": {
    "tuned": "protection=i:shield keeps healthy→ you=i:person ‹That shield of protection keeps you healthy›",
-   "rule": "shield & protection=i:shield + healthy=i:heart ‹That shield of protection keeps you healthy›",
-   "svg": "2490aa1fe36c"
+   "rule": "shield & protection=i:shield · healthy=i:heart ‹That shield of protection keeps you healthy›",
+   "svg": "4df215f02a77"
   }
  },
  "lectures": {
@@ -639,18 +639,18 @@
   },
   "MS cells 11": {
    "text": "Write that in your notebook.",
-   "scene": "write=s:write + notebook=i:notebook ‹Write that in your notebook›",
-   "svg": "bca8e27ad77f"
+   "scene": "write=s:write · notebook=i:notebook ‹Write that in your notebook›",
+   "svg": "fcb00228739b"
   },
   "MS cells 12": {
    "text": "Unicellular organisms, like bacteria, are made of just one cell.",
-   "scene": "organisms & cell=i:cell + bacteria=i:virus ‹Unicellular organisms, like bacteria, are made of just one cell›",
-   "svg": "e1c6d47f1a0f"
+   "scene": "organisms & cell=i:cell —like— bacteria=i:virus ‹Unicellular organisms, like bacteria, are made of just one cell›",
+   "svg": "0f9a0e2f8ddb"
   },
   "MS cells 13": {
    "text": "Multicellular organisms have specialized cells that work together as tissues and organs.",
-   "scene": "organisms & cells=i:cell + organs=m:🫀 ‹Multicellular organisms have specialized cells that work together as tissues and organs›",
-   "svg": "eb61829a6b63"
+   "scene": "organisms & cells=i:cell · organs=m:🫀 ‹Multicellular organisms have specialized cells that work together as tissues and organs›",
+   "svg": "0f3bc47c16b0"
   },
   "HS photosynthesis 1": {
    "text": "Let's review the equation for photosynthesis.",
@@ -689,8 +689,8 @@
   },
   "HS photosynthesis 8": {
    "text": "That's why your legs burn when you sprint.",
-   "scene": "legs=m:🦵 ‹That's why your legs burn when you sprint›",
-   "svg": "08cfc3feea92"
+   "scene": "legs=m:🦵 (burn) ‹That's why your legs burn when you sprint›",
+   "svg": "4e8838681241"
   },
   "HS DNA 1": {
    "text": "DNA is a double helix made of two strands of nucleotides.",
@@ -769,8 +769,8 @@
   },
   "HS atoms 8": {
    "text": "Count the atoms of each element on both sides of the arrow.",
-   "scene": "count=i:numbers + atoms & element=i:atom + arrow=m:➡️ ‹Count the atoms of each element on both sides of the arrow›",
-   "svg": "a7efc1f302b3"
+   "scene": "atoms & element=i:atom · arrow=m:➡️ ‹Count the atoms of each element on both sides of the arrow›",
+   "svg": "3e2f0f734a3f"
   },
   "HS atoms 9": {
    "text": "A catalyst speeds up a reaction without being used up.",
@@ -784,8 +784,8 @@
   },
   "HS physics 2": {
    "text": "If you push a heavier cart with the same force, it accelerates less.",
-   "scene": "cart=i:wagon + force=i:muscle + accelerates=i:speedometer ‹If you push a heavier cart with the same force, it accelerates less›",
-   "svg": "4fe2f05b805f"
+   "scene": "cart=i:wagon —with— force=i:muscle ‹If you push a heavier cart with the same force, it accelerates less›",
+   "svg": "7982486b2341"
   },
   "HS physics 3": {
    "text": "When a rocket pushes gas down, the gas pushes the rocket up.",
@@ -794,8 +794,8 @@
   },
   "HS physics 4": {
    "text": "Momentum is mass times velocity, and it's conserved in collisions.",
-   "scene": "mass=i:scale + velocity=i:speedometer ‹Momentum is mass times velocity, and it's conserved in collisions›",
-   "svg": "a2c3c3205fb6"
+   "scene": "mass=i:scale · velocity=i:speedometer ‹Momentum is mass times velocity, and it's conserved in collisions›",
+   "svg": "8982e0b73597"
   },
   "HS physics 5": {
    "text": "Electric current is the flow of charge through a conductor.",
@@ -804,18 +804,18 @@
   },
   "HS physics 6": {
    "text": "In a parallel circuit, if one bulb burns out, the others stay lit.",
-   "scene": "parallel=i:lines + circuit=i:plug + bulb=m:💡 ‹In a parallel circuit, if one bulb burns out, the others stay lit›",
-   "svg": "0a3b511aff75"
+   "scene": "parallel=i:lines · circuit=i:plug · bulb=m:💡 ‹In a parallel circuit, if one bulb burns out, the others stay lit›",
+   "svg": "c2c9ca6dc913"
   },
   "HS physics 7": {
    "text": "A wave transfers energy without transferring matter.",
-   "scene": "wave=i:wave + energy=i:bolt + matter=i:atom ‹A wave transfers energy without transferring matter›",
-   "svg": "b486c7c0da88"
+   "scene": "wave=i:wave transfers→ energy=i:bolt →  matter=i:atom ‹A wave transfers energy without transferring matter›",
+   "svg": "2bec5bf5d779"
   },
   "HS physics 8": {
    "text": "Sound is a longitudinal wave, but light is a transverse wave.",
-   "scene": "sound=i:sound + wave=i:wave + light=i:bulb ‹Sound is a longitudinal wave, but light is a transverse wave›",
-   "svg": "2eb283391856"
+   "scene": "sound=i:sound —is— wave=i:wave ‹Sound is a longitudinal wave, but light is a transverse wave›",
+   "svg": "b90182bc8398"
   },
   "HS physics 9": {
    "text": "A prism splits white light into a rainbow of colors.",
@@ -829,8 +829,8 @@
   },
   "MS earth 2": {
    "text": "Earthquakes happen when plates slide past each other at a transform boundary.",
-   "scene": "earthquakes=i:earthquake ‹Earthquakes happen when plates slide past each other at a transform boundary›",
-   "svg": "7515ba001198"
+   "scene": "earthquakes=i:earthquake (happen) ‹Earthquakes happen when plates slide past each other at a transform boundary›",
+   "svg": "7ec25a75ccfa"
   },
   "MS earth 3": {
    "text": "Igneous rock forms when magma or lava cools.",
@@ -839,8 +839,8 @@
   },
   "MS earth 4": {
    "text": "Fossils are usually found in sedimentary rock.",
-   "scene": "fossils=i:fossil + sedimentary=m:🪨 + rock=i:rock ‹Fossils are usually found in sedimentary rock›",
-   "svg": "9ab1af24edbc"
+   "scene": "fossils=i:fossil · sedimentary=m:🪨 · rock=i:rock ‹Fossils are usually found in sedimentary rock›",
+   "svg": "f2b0a04c12ad"
   },
   "MS earth 5": {
    "text": "Weathering breaks rocks down, and erosion carries the pieces away.",
@@ -869,8 +869,8 @@
   },
   "Math 2": {
    "text": "To find a percent, write the part over the whole and multiply by one hundred.",
-   "scene": "percent=i:percent + whole=i:whole + multiply=i:times ‹To find a percent, write the part over the whole and multiply by one hundred›",
-   "svg": "181b22c503b3"
+   "scene": "percent=i:percent · whole=i:whole ‹To find a percent, write the part over the whole and multiply by one hundred›",
+   "svg": "566caa4c71b0"
   },
   "Math 3": {
    "text": "Negative times negative is always positive.",
@@ -894,8 +894,8 @@
   },
   "Math 7": {
    "text": "The angles in a triangle always add up to one hundred eighty degrees.",
-   "scene": "angles=i:angle + triangle=i:triangle ‹The angles in a triangle always add up to one hundred eighty degrees›",
-   "svg": "5d792cb2db13"
+   "scene": "angles=i:angle —in— triangle=i:triangle ‹The angles in a triangle always add up to one hundred eighty degrees›",
+   "svg": "41d8429a437a"
   },
   "Math 8": {
    "text": "An isosceles triangle has two congruent sides.",
@@ -904,8 +904,8 @@
   },
   "Math 9": {
    "text": "A parallelogram has two pairs of parallel sides.",
-   "scene": "parallelogram=s:parallelogram + parallel=i:lines ‹A parallelogram has two pairs of parallel sides›",
-   "svg": "542c764c9e0b"
+   "scene": "parallelogram=s:parallelogram · parallel=i:lines ‹A parallelogram has two pairs of parallel sides›",
+   "svg": "5e8d9a71d7bb"
   },
   "Math 10": {
    "text": "The mean is the average of the data, and the median is the middle value.",
@@ -919,8 +919,8 @@
   },
   "US history 2": {
    "text": "Virginia and Massachusetts were two of the first colonies.",
-   "scene": "virginia=s:state-virginia + massachusetts=s:state-massachusetts + colonies=i:map ‹Virginia and Massachusetts were two of the first colonies›",
-   "svg": "70ba1a503247"
+   "scene": "virginia=s:state-virginia · massachusetts=s:state-massachusetts · colonies=i:map ‹Virginia and Massachusetts were two of the first colonies›",
+   "svg": "74f28fd1adb0"
   },
   "US history 3": {
    "text": "In eighteen sixty, Abraham Lincoln was elected president.",
@@ -934,13 +934,13 @@
   },
   "US history 5": {
    "text": "Many families lost their farms and moved west to California.",
-   "scene": "families=i:group + farms=i:farm + west=i:compass ‹Many families lost their farms and moved west to California›",
-   "svg": "c9d9101e4aae"
+   "scene": "families=i:group lost→ farms=i:farm →  west=i:compass ‹Many families lost their farms and moved west to California›",
+   "svg": "bad3e7bd25ba"
   },
   "US history 6": {
    "text": "Rosa Parks refused to give up her seat on a bus in Montgomery, Alabama.",
-   "scene": "seat=i:chair + bus=i:bus + alabama=s:state-alabama ‹Rosa Parks refused to give up her seat on a bus in Montgomery, Alabama›",
-   "svg": "802dd5db0802"
+   "scene": "seat=i:chair on→ bus=i:bus ‹Rosa Parks refused to give up her seat on a bus in Montgomery, Alabama›",
+   "svg": "b82a0836f7aa"
   },
   "US history 7": {
    "text": "The March on Washington brought more than two hundred thousand people to the capital.",
@@ -974,8 +974,8 @@
   },
   "World history 5": {
    "text": "The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World.",
-   "scene": "great pyramid of giza=m: + world=i:globe ‹The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World›",
-   "svg": "edfc2fdeb719"
+   "scene": "great pyramid of giza=m: · world=i:globe ‹The Great Pyramid of Giza is one of the Seven Wonders of the Ancient World›",
+   "svg": "1c61372a5828"
   },
   "World history 6": {
    "text": "The Hanging Gardens of Babylon may never have existed.",
@@ -989,13 +989,13 @@
   },
   "World history 8": {
    "text": "Japan, China and South Korea are in East Asia.",
-   "scene": "japan=s:country-japan + china=s:country-china + south korea=s:country-south-korea ‹Japan, China and South Korea are in East Asia›",
-   "svg": "805088a33837"
+   "scene": "japan=s:country-japan · china=s:country-china · south korea=s:country-south-korea ‹Japan, China and South Korea are in East Asia›",
+   "svg": "b979734b3b72"
   },
   "World history 9": {
    "text": "New Zealand and Australia are in the Pacific.",
-   "scene": "new zealand=s:country-new-zealand + australia=m:🌏 ‹New Zealand and Australia are in the Pacific›",
-   "svg": "b65001560811"
+   "scene": "new zealand=s:country-new-zealand · australia=m:🌏 ‹New Zealand and Australia are in the Pacific›",
+   "svg": "fc7fbee493b8"
   },
   "Government and economics 1": {
    "text": "The Constitution is the supreme law of the land.",
@@ -1009,8 +1009,8 @@
   },
   "Government and economics 3": {
    "text": "Every citizen over eighteen can vote in an election.",
-   "scene": "citizen=i:group + vote & election=i:ballot ‹Every citizen over eighteen can vote in an election›",
-   "svg": "8ddccc2b8c89"
+   "scene": "citizen=i:group · vote & election=i:ballot ‹Every citizen over eighteen can vote in an election›",
+   "svg": "ad480a6cfa36"
   },
   "Government and economics 4": {
    "text": "Scarcity means there isn't enough to satisfy everyone's wants.",
@@ -1024,13 +1024,13 @@
   },
   "Government and economics 6": {
    "text": "The stock market crashed in nineteen twenty nine.",
-   "scene": "stock market=m:📈 ‹The stock market crashed in nineteen twenty nine›",
-   "svg": "1a180680d646"
+   "scene": "stock market=m:📈 (crashed) ‹The stock market crashed in nineteen twenty nine›",
+   "svg": "0f0cf77be16f"
   },
   "ELA 1": {
    "text": "In To Kill a Mockingbird, the story is told from Scout's point of view.",
-   "scene": "mockingbird=m:🐦 + story=i:book + point of view=m:👁️ ‹In To Kill a Mockingbird, the story is told from Scout's point of view›",
-   "svg": "6b12575980ea"
+   "scene": "mockingbird=m:🐦 · story=i:book · point of view=m:👁️ ‹In To Kill a Mockingbird, the story is told from Scout's point of view›",
+   "svg": "c5f08bcf3727"
   },
   "ELA 2": {
    "text": "The mockingbird is a symbol of innocence.",
@@ -1044,8 +1044,8 @@
   },
   "ELA 4": {
    "text": "Shakespeare uses metaphors to compare Juliet to the sun.",
-   "scene": "compare=i:scale + sun=i:sun ‹Shakespeare uses metaphors to compare Juliet to the sun›",
-   "svg": "257115d08c7a"
+   "scene": "[uses] compare=i:scale · sun=i:sun ‹Shakespeare uses metaphors to compare Juliet to the sun›",
+   "svg": "b032280fa731"
   },
   "ELA 5": {
    "text": "Always cite your sources using MLA format.",
@@ -1054,8 +1054,8 @@
   },
   "ELA 6": {
    "text": "Write a rough draft, then revise and edit it.",
-   "scene": "draft=i:notebook + revise & edit=i:eraser ‹Write a rough draft, then revise and edit it›",
-   "svg": "b6f82ec517dd"
+   "scene": "draft=i:notebook → revise & edit=i:eraser ‹Write a rough draft, then revise and edit it›",
+   "svg": "ea5b33ce4cf8"
   },
   "CS and health 1": {
    "text": "A loop repeats a block of code until a condition is met.",
@@ -1064,8 +1064,8 @@
   },
   "CS and health 2": {
    "text": "Open your laptops and log in to the coding website.",
-   "scene": "laptops & coding=i:computer + website=i:website ‹Open your laptops and log in to the coding website›",
-   "svg": "8c98ed8c4832"
+   "scene": "laptops & coding=i:computer · website=i:website ‹Open your laptops and log in to the coding website›",
+   "svg": "d8a60370127d"
   },
   "CS and health 3": {
    "text": "The nervous system sends signals between your brain and your body.",
@@ -1094,13 +1094,13 @@
   },
   "CS and health 8": {
    "text": "Wash your hands for twenty seconds so germs don't spread.",
-   "scene": "hands=i:hand + germs=i:virus ‹Wash your hands for twenty seconds so germs don't spread›",
-   "svg": "9413df97f6d5"
+   "scene": "hands=i:hand · germs=i:virus ‹Wash your hands for twenty seconds so germs don't spread›",
+   "svg": "013ac449a100"
   },
   "CS and health 9": {
    "text": "Cover your mouth when you sneeze.",
-   "scene": "mouth=i:mouth + sneeze=m:🤧 ‹Cover your mouth when you sneeze›",
-   "svg": "241dfcc443c6"
+   "scene": "mouth=i:mouth · sneeze=m:🤧 ‹Cover your mouth when you sneeze›",
+   "svg": "74b117c534e5"
   },
   "CS and health 10": {
    "text": "If you feel anxious, take a deep breath and count to ten.",
@@ -1109,8 +1109,8 @@
   },
   "Elementary 1": {
    "text": "Let's read the story together.",
-   "scene": "read=s:read + story=i:book ‹Let's read the story together›",
-   "svg": "81a4f2a99c66"
+   "scene": "read=s:read · story=i:book ‹Let's read the story together›",
+   "svg": "fc6b6c5f4fa4"
   },
   "Elementary 2": {
    "text": "Pour the water into the cup.",
@@ -1129,38 +1129,38 @@
   },
   "Elementary 5": {
    "text": "The farmer feeds the chickens every morning.",
-   "scene": "farmer=i:person + chickens=i:chicken ‹The farmer feeds the chickens every morning›",
-   "svg": "edeb1053f987"
+   "scene": "farmer=i:person feeds→ chickens=i:chicken ‹The farmer feeds the chickens every morning›",
+   "svg": "deaf95b2ab4b"
   },
   "Elementary 6": {
    "text": "Climb the ladder carefully.",
-   "scene": "climb=m:🧗‍♂ + ladder=i:ladder ‹Climb the ladder carefully›",
-   "svg": "e37f658e5289"
+   "scene": "climb=m:🧗‍♂ · ladder=i:ladder ‹Climb the ladder carefully›",
+   "svg": "d0c992028357"
   },
   "Elementary 7": {
    "text": "The ice cube will melt in the sun.",
-   "scene": "ice cube=m:🧊 + sun=i:sun ‹The ice cube will melt in the sun›",
-   "svg": "3434f810a86c"
+   "scene": "ice cube=m:🧊 · sun=i:sun ‹The ice cube will melt in the sun›",
+   "svg": "3176a2d5e35b"
   },
   "Elementary 8": {
    "text": "Clap your hands three times.",
-   "scene": "clap=m:👏 + hands=i:hand ‹Clap your hands three times›",
-   "svg": "8f8d62457e2d"
+   "scene": "clap=m:👏 · hands=i:hand ‹Clap your hands three times›",
+   "svg": "20fde3ec19b7"
   },
   "Elementary 9": {
    "text": "Are you excited for the field trip?",
-   "scene": "excited=s:excited-lady + trip=m:🧳 ‹Are you excited for the field trip›",
-   "svg": "dd1008161ea3"
+   "scene": "excited=s:excited-lady · trip=m:🧳 ‹Are you excited for the field trip›",
+   "svg": "45e9c28eb7ba"
   },
   "Elementary 10": {
    "text": "Please put on your coat and hat before recess.",
-   "scene": "coat=i:shirt + hat=i:hat + recess=i:playground ‹Please put on your coat and hat before recess›",
-   "svg": "d348bc1b760c"
+   "scene": "coat=i:shirt · hat=i:hat · recess=i:playground ‹Please put on your coat and hat before recess›",
+   "svg": "3f9cbd06b165"
   },
   "Elementary 11": {
    "text": "My grandparents live on a farm.",
-   "scene": "grandparents=s:grandparents + farm=i:farm ‹My grandparents live on a farm›",
-   "svg": "b7d87634c201"
+   "scene": "grandparents=s:grandparents live on→ farm=i:farm ‹My grandparents live on a farm›",
+   "svg": "e7edf84690bd"
   },
   "Elementary 12": {
    "text": "We use a ruler to measure the line.",
@@ -1169,8 +1169,8 @@
   },
   "Elementary 13": {
    "text": "The fire truck has a long ladder.",
-   "scene": "fire truck=m:🚒 + ladder=i:ladder ‹The fire truck has a long ladder›",
-   "svg": "cd5b29bf0cdc"
+   "scene": "fire truck=m:🚒 has→ ladder=i:ladder ‹The fire truck has a long ladder›",
+   "svg": "8d73e5e45ced"
   },
   "Elementary 14": {
    "text": "A kangaroo carries her baby in a pouch.",
@@ -1184,13 +1184,13 @@
   },
   "Science K-5 2": {
    "text": "Some materials are transparent, like glass, and some are opaque, like wood.",
-   "scene": "transparent=s:transparent + opaque=s:opaque + wood=i:tree ‹Some materials are transparent, like glass, and some are opaque, like wood›",
-   "svg": "a81933823712"
+   "scene": "transparent=s:transparent · opaque=s:opaque · wood=i:tree ‹Some materials are transparent, like glass, and some are opaque, like wood›",
+   "svg": "006b3bfdf4c8"
   },
   "Science K-5 3": {
    "text": "Waterproof boots keep your feet dry.",
-   "scene": "waterproof=s:waterproof + boots=i:shoe + feet=m:🦶 ‹Waterproof boots keep your feet dry›",
-   "svg": "ffe04415a318"
+   "scene": "waterproof=s:waterproof · boots=i:shoe · feet=m:🦶 ‹Waterproof boots keep your feet dry›",
+   "svg": "f34b18a1aaed"
   },
   "Science K-5 4": {
    "text": "Seeds need water, soil and sunlight to grow.",
@@ -1219,8 +1219,8 @@
   },
   "Science K-5 9": {
    "text": "Polar bears live on the sea ice in the Arctic.",
-   "scene": "polar bears=m:🐻‍❄️ + sea ice=m: + arctic=m:🧊 ‹Polar bears live on the sea ice in the Arctic›",
-   "svg": "72ab22bed80f"
+   "scene": "polar bears=m:🐻‍❄️ live on→ sea ice=m: ‹Polar bears live on the sea ice in the Arctic›",
+   "svg": "7f13206b5202"
   }
  },
  "ideas": {
@@ -1237,7 +1237,7 @@
    "card": "[Key idea] It's different from the main idea, which is what the STORY is mostly about"
   },
   "Ask yourself what the character learned.": {
-   "scene": "character=i:person ‹Ask yourself what the character learned›",
+   "scene": "character=i:person (learned) ‹Ask yourself what the character learned›",
    "card": "[To do] Ask yourself what the CHARACTER learned"
   },
   "Remember, a theme is usually a full sentence, not just one word.": {
@@ -1357,7 +1357,7 @@
    "card": "[Remember] Your ROUGH DRAFT is due on Friday"
   },
   "When inflation is high, your money buys less.": {
-   "scene": "inflation=m:📈 + money=i:coins ‹When inflation is high, your money buys less›",
+   "scene": "inflation=m:📈 · money=i:coins ‹When inflation is high, your money buys less›",
    "card": "[Key idea] When INFLATION is high, your MONEY BUYS less"
   },
   "Alleles are different versions of the same gene.": {
@@ -1493,10 +1493,10 @@
  },
  "live": {
   "today we are learning about american / football and the rules of the game": [
-   "today we are learning about american football and the rules of the game | american football=m:🏈 + rules=i:clipboard ‹Today we are learning about american football and the rules of the game›"
+   "today we are learning about american football and the rules of the game | american football=m:🏈 · rules=i:clipboard ‹Today we are learning about american football and the rules of the game›"
   ],
   "we are going to visit the power / plant to see how electricity is made": [
-   "we are going to visit the power plant to see how electricity is made | power plant=i:factory + electricity=i:bolt ‹We are going to visit the power plant to see how electricity is made›"
+   "we are going to visit the power plant to see how electricity is made | power plant=i:factory · electricity=i:bolt ‹We are going to visit the power plant to see how electricity is made›"
   ],
   "the bat flew out of the / cave at night to eat insects": [
    "the bat flew out of the cave at night to eat insects | bat=i:bat flew→ cave=i:cave + night=m:🌙 ‹The bat flew out of the cave at night to eat insects›"
@@ -1506,10 +1506,10 @@
    "it is lifting steel beams on the construction site | construction site=m:👷 ‹It is lifting steel beams on the construction site›"
   ],
   "the ruler / of egypt was called the pharaoh": [
-   "the ruler of egypt was called the pharaoh | ruler & pharaoh=i:crown + egypt=i:pyramid ‹The ruler of egypt was called the pharaoh›"
+   "the ruler of egypt was called the pharaoh | ruler & pharaoh=i:crown —of— egypt=i:pyramid ‹The ruler of egypt was called the pharaoh›"
   ],
   "every cell / phone has a battery inside": [
-   "every cell phone has a battery inside | cell phone=i:phone + battery=i:battery ‹Every cell phone has a battery inside›"
+   "every cell phone has a battery inside | cell phone=i:phone · battery=i:battery ‹Every cell phone has a battery inside›"
   ],
   "the cell membrane controls what goes in and out of the cell / inside the cell is a jelly-like fluid called cytoplasm": [
    "the cell membrane controls what goes in and out of the cell | cell & membrane=i:cell ‹The cell membrane controls what goes in and out of the cell›",

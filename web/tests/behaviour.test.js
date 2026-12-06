@@ -10,7 +10,7 @@ const CASES = [
   ["We're learning about American football today.", { has: "m:🏈", not: "🇺🇸" }],
   ["The goalkeeper stops the ball before it goes in the goal, and that's football.", { has: "⚽" }],
   ["We are going to visit the power plant.", { has: "i:factory", not: "sprout" }],
-  ["You can train your dog to sit.", { has: "dog", not: "train" }],
+  ["You can train your dog to sit.", { has: "dog", not: "train=" }],
   ["The ruler of the kingdom lived in a castle.", { has: "i:crown" }],
   ["A duck uses its bill to find food.", { not: "scroll" }],
   ["Bats sleep in caves during the day.", { has: "i:bat", not: "⚾" }],
@@ -135,7 +135,7 @@ test("live talk: every piece is a complete thought", () => {
   const { E } = loadEngine()
   // what a piece needs: "" when it stands alone
   for (const [t, need] of [["the dinosaurs died out", ""], ["wiggle your fingers", ""], ["When the car stops, your body keeps moving.", ""],
-    ["what makes a planet a planet", ""], ["Next, the fennec fox.", ""], ["after getting hit by an asteroid", "leads"], ["about 66 million years ago", "leads"],
+    ["what makes a planet a planet", ""], ["Next, the fennec fox.", ""], ["after getting hit by an asteroid", "leads"], ["about 66 million years ago", "time"],
     ["if I put the north pole of one magnet near the south pole of another magnet", "leads"], ["because thick clouds trap the heat", "trails"],
     ["which means cloth", "trails"], ["takes about 165 years", "trails"], ["released them when they got too big.", "trails"],
     ["a giant ball of hot glowing gas", "bare"], ["routes that connected China to Europe", "bare"], ["we're learning about the", "open"],
@@ -158,6 +158,60 @@ test("live talk: every piece is a complete thought", () => {
   // a caption keeps to a whole thought: the sentence, rather than "From escaping to the West"
   assert.equal(E.analyze("in 1961 the communist side built the Berlin Wall to stop people from escaping to the West", {}, { words: [], subject: null, recent: [], next: [] }).caption,
     "In 1961 the communist side built the Berlin Wall to stop people from escaping to the West")
+})
+
+// times: found as said, kept with what happened then, never a scene of their own (docs/plan-time-and-links.md, part 1)
+test("times in a lesson: found, kept with what happened, shown", () => {
+  const { E } = loadEngine()
+  const when = (t) => E.timePhrases(t).map((x) => x.kind + ":" + x.short)
+  for (const [t, want] of [["dinosaurs walked the earth 65 million years ago", ["ago:65 million years ago"]], ["In 1770, British soldiers fired", ["year:1770"]],
+    ["in the early 19 hundreds the big powers", ["year:early 1900s"]], ["in the 19 thirties to eat beetles", ["year:1930s"]], ["it lasted from 1939 to 1945", ["span:1939–1945"]],
+    ["on July fourth, 1776, the colonies signed", ["date:July 4, 1776"]], ["mammoths lived during the ice age", ["era:during the ice age"]],
+    ["millions of years later the earth got cold", ["ago:millions of years later"]], ["in 509 B C the Romans", ["year:509 BC"]], ["no insurance back then", ["then:back then"]],
+    // not a time in history: the classroom's, a habit, an amount
+    ["tomorrow we will", []], ["deserts are hot during the day", []], ["for four years", []], ["about 4000 miles", []], ["in 1000 years", []]]) assert.deepEqual(when(t), want, t)
+  // a time alone goes with a sentence: "how long ago" finishes the one before, a comma opens the next, a full stop closes one
+  for (const [t, want] of [["dinosaurs walk the earth 65 million years ago they were wiped out", ["dinosaurs walk the earth 65 million years ago", "they were wiped out"]],
+    ["65 million years ago they were wiped out", ["65 million years ago they were wiped out"]], ["it began in Britain around 1760 factories were built everywhere", ["it began in Britain around 1760", "factories were built everywhere"]],
+    ["Dinosaurs walked the earth. 65 million years ago.", ["Dinosaurs walked the earth. 65 million years ago."]]]) assert.deepEqual(E.splitSpoken(t), want, t)
+  assert.equal(E.incomplete("65 million years ago"), "time")
+  // "walk" is a verb after the plural a sentence starts with
+  assert.equal(E.incomplete("dinosaurs walk the earth"), "")
+  // never a card of its own; the scene keeps its time for the tag, in bold in the caption
+  assert.equal(E.wordScene("65 million years ago", { live: true }).show, false)
+  const sc = E.analyze("Dinosaurs walked the earth 65 million years ago", {}, { words: [], subject: null, recent: [], next: [] })
+  assert.equal(sc.when, "65 million years ago")
+  assert.deepEqual(sc.bold, ["65", "million", "years", "ago"])
+  // "the planet" in a lesson about Earth is Earth; in one about the solar system, a planet
+  assert.match(describe(E.analyze("an asteroid hit the planet and wiped out the dinosaurs", {}, { words: [], subject: null, recent: [], next: [] })), /planet=i:globe/)
+  assert.match(describe(E.analyze("the planet is covered in craters", {}, { words: ["mercury", "orbit"], subject: null, recent: [], next: [] })), /planet=i:planet/)
+})
+
+// how pictures are joined: as was said between them, never "+" for a link that was said (links.js)
+test("links between pictures: what was said, or side by side", () => {
+  const { E } = loadEngine()
+  const live = (t) => describe(E.analyze(t, {}, { words: [], subject: null, recent: [], next: [] })).replace(/ ‹[^›]*›$/, "")
+  for (const [t, want] of [
+    ["Dinosaurs walked the earth", "dinosaurs=i:dinosaur walked→ earth=i:globe"],
+    ["They were wiped out when an asteroid hit the planet and wiped out a lot of the dinosaurs", "asteroid=i:comet hit→ planet=i:globe + dinosaurs=i:dinosaur (wiped out)"],
+    ["The dinosaurs were wiped out by an asteroid", "asteroid=i:comet wiped out→ dinosaurs=i:dinosaur (wiped out)"],
+    ["This caused an ice age and many other animals also died during this time", "[caused] ice age=m:🧊 · animals=m:🐾 (died)"],
+    ["They listen to our heart with a stethoscope", "stethoscope=i:stethoscope listen→ heart=i:heart"],
+    ["First the egg then the caterpillar then the chrysalis", "egg=i:egg → caterpillar=i:caterpillar → chrysalis=i:cocoon"],
+    ["It has spines instead of leaves", "spines=i:bone —not— leaves=i:leaf"],
+    ["A mammoth was like an elephant with long shaggy fur", "mammoth=m:🦣 —like— elephant=i:elephant"],
+    ["That sudden release of energy is an earthquake", "energy=i:bolt —is— earthquake=i:earthquake"],
+    ["Living things need food and water", "[need] food=i:apple · water=i:drop"],
+    ["Polar bears live on the sea ice in the Arctic", "polar bears=m:🐻‍❄️ live on→ sea ice=m:"],
+    ["The fish swims in the ocean", "ocean=i:wave swims in→ fish=i:fish"],
+    ["The volcano erupts", "volcano=i:volcano (erupts)"],
+    ["South America and Africa fit together like puzzle pieces", "africa=m:🌍 —like— puzzle=i:puzzle"],
+  ]) assert.ok(live(t).startsWith(want), t + "\n  wanted " + want + "\n  got    " + live(t))
+  // no arrow where one would be wrong: an object of another verb, a place, a comma, a clause of its own
+  for (const t of ["I heard dog, I heard playground", "The ice cube will melt in the sun", "Some people believed their country was better",
+    "The Supreme Court ruled that bus segregation was illegal", "You earn ten percent on eleven hundred, so you get one hundred ten dollars"]) assert.ok(!/→/.test(live(t).replace(/^.*?\]/, "")), t + ": " + live(t))
+  // "+" only where things are put together
+  assert.ok(!/ \+ /.test(live("Living things need food and water")))
 })
 
 test("live talk: what a sentence shows", () => {
