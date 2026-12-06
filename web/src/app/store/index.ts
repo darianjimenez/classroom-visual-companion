@@ -24,7 +24,7 @@ import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, sig
 import { hideRecap, refreshFrames, setBoardHeading, toggleRecap, updatePace, viewFrame, viewSentence } from "./board.ts"
 import { initSample, planWithClaude, setUseAi } from "./claude.ts"
 import { BASE, E, LESSONS, bind } from "./core.ts"
-import { answerLeave, deleteLesson, leaving, newLesson as newLessonNow, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
+import { deleteLesson, leaving, newLesson as newLessonNow, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
 import { EXTRA_DEFAULTS, KEYS, load, loadPrefs, save } from "./persist.ts"
 import { addWord, closeWord, openWord, removeWord, resetWords, setPref, setWordPicture, showDiagram, startWithDiagram } from "./pictures.ts"
 import { nextSentence, pause, play, prevScene, restart, start, togglePlay } from "./playback.ts"
@@ -77,7 +77,6 @@ function initial(): AppData {
     account: ACCOUNT_START, history: load(KEYS.history, []),
     // panels and dialogs
     panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
-    leaveAsk: null,
     wordDialog: { open: false, word: "", now: null, overridden: false },
   }
 }
@@ -87,7 +86,6 @@ const actions: Actions = {
   // lessons
   lessonIcons, allLessons,
   selectLesson: (L) => { if (L.id !== useApp.getState().lessonId) leaving(() => selectLesson(L)) },
-  answerLeave,
   setFilter: (filter) => useApp.setState({ filter }),
   setQuery: (query) => useApp.setState({ query }),
   setSaveTitle: (saveTitle) => useApp.setState({ saveTitle }),
@@ -106,7 +104,7 @@ const actions: Actions = {
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, goHome: () => leaving(goHome, true), openGuide, closeGuide, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {

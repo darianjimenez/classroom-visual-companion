@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut,
 } from "@/components/ui/command"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Kbd } from "@/components/ui/kbd"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -94,26 +94,6 @@ function wordFilter(value: string, search: string) {
 
 // ---------- choose a picture for a word ----------
 const isEmoji = (s: string) => /\p{Extended_Pictographic}/u.test(s)
-
-export function LeaveDialog() {
-  const ask = useApp((s) => s.leaveAsk)
-  const a = useApp((s) => s.actions)
-  return (
-    <Dialog open={!!ask} onOpenChange={(o) => { if (!o) a.answerLeave(null) }}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Save “{ask?.title}” before you leave?</DialogTitle>
-          <DialogDescription>It's one of Plato's lessons. Save a copy to My lessons to keep your changes and come back to it. Leaving without saving doesn't change the original.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => a.answerLeave(null)}>Cancel</Button>
-          <Button variant="outline" onClick={() => a.answerLeave(false)}>Don't save</Button>
-          <Button autoFocus onClick={() => a.answerLeave(true)}>Save a copy</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
 
 export function WordDialog() {
   const d = useApp((s) => s.wordDialog)

@@ -113,7 +113,7 @@ export function speak(text, mode = "chrome", seed = hash(text)) {
  * whether it was changed later. store: { useApp, talk } (the store must already run in a stand-in browser) */
 export function playTalk(store, text, mode = "chrome") {
   const { useApp, talk } = store, S = () => useApp.getState()
-  S().actions.enterTalk(); if (S().leaveAsk) S().actions.answerLeave(false)
+  S().actions.enterTalk()
   const start = Date.now(), phrases = speak(text, mode)
   const events = []
   phrases.forEach((p, key) => {

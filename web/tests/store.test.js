@@ -13,9 +13,6 @@ const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
-// leaving a premade lesson asks about saving a copy; the tests answer "don't save" unless they are about that question
-let asking = false
-useApp.subscribe((s) => { if (s.leaveAsk && !asking) s.actions.answerLeave(false) })
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)) }
 
 // what a teacher would see: the board, its scenes, the progress dots, the spoken-word line, and the status line in Just talk
@@ -244,28 +241,24 @@ test("the logo goes home: the lessons, this lesson ready to start, nothing playi
   assert.deepEqual(home(), start)
 })
 
-test("leaving a premade lesson asks about saving a copy", () => {
-  asking = true
-  try {
-    if (S().talk) a().exitTalk(false)
-    a().selectLesson(a().allLessons()[0]); a().nextSentence()
-    const title = S().heading.title, mineBefore = S().mine.length
-    // Cancel: stays put
-    a().enterTalk()
-    assert.equal(S().leaveAsk?.title, title)
-    a().answerLeave(null)
-    assert.equal(S().talk, false); assert.equal(S().leaveAsk, null)
-    // Don't save: leaves, nothing is saved
-    a().enterTalk(); a().answerLeave(false)
-    assert.equal(S().talk, true); assert.equal(S().mine.length, mineBefore)
-    a().exitTalk(false); a().goHome()
-    // Save a copy: it is in My lessons, then leaves
-    a().nextSentence(); a().newLesson(); a().answerLeave(true)
-    assert.equal(S().mine.length, mineBefore + 1); assert.equal(S().mine[0].title, title)
-    // a premade lesson nobody played asks too; going home from one nobody touched doesn't
-    a().goHome(); assert.equal(S().leaveAsk, null)
-    a().newLesson(); assert.equal(S().leaveAsk !== null, true); a().answerLeave(null)
-  } finally { asking = false }
+test("leaving a lesson keeps the work: a played premade lesson is copied to My lessons, a lesson only looked at is not", () => {
+  if (S().talk) a().exitTalk(false)
+  const first = a().allLessons()[0], before = S().mine.length
+  // only looked at
+  a().selectLesson(first); a().newLesson()
+  assert.equal(S().mine.length, before)
+  // played: a copy, once, and the original is untouched
+  a().selectLesson(first); a().nextSentence(); a().enterTalk()
+  assert.equal(S().mine.length, before + 1); assert.equal(S().mine[0].title, first.title)
+  assert.equal(a().allLessons()[0].text, first.text)
+  a().exitTalk(false); a().selectLesson(first); a().nextSentence(); a().enterTalk()
+  assert.equal(S().mine.length, before + 1)
+  // writing that was never saved
+  a().exitTalk(false); a().newLesson(); a().setScript("Frogs start as tadpoles. They grow legs."); a().selectLesson(first)
+  assert.equal(S().mine.length, before + 2); assert.ok(S().mine[0].text.startsWith("Frogs start"))
+  // a lesson of the teacher's own, changed, is saved over itself
+  a().selectLesson(S().mine[0]); a().setScript("Frogs start as tadpoles. They grow legs and lungs."); a().selectLesson(first)
+  assert.equal(S().mine.length, before + 2); assert.ok(S().mine[0].text.endsWith("lungs."))
 })
 
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {

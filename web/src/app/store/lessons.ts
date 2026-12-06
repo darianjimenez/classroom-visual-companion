@@ -53,6 +53,7 @@ export function setScript(script: string) {
 }
 /** Saves the script, with the teacher's pictures and storyboard, as a new lesson under My lessons. update: save over the
  * teacher's own lesson that is open instead (the Lesson panel's "Save changes"). */
+const newId = () => { let t = Date.now(); while (get().mine.some((x) => x.id === "my-" + t)) t++; return "my-" + t }
 export function saveLesson(update = false) {
   const text = get().script.trim()
   if (!text) { toast("Write a script first."); return }
@@ -62,10 +63,10 @@ export function saveLesson(update = false) {
   const kept = Object.entries(cur && cur.text.trim() === text ? cur.plan ?? {} : {}).filter(([, it]) => !it.image && !it.chosen)
   const plan: Record<number, PlanItem> = { ...Object.fromEntries(kept), ...placement().plan }
   const visuals = get().visuals
-  const L: Lesson = { id: editing ? editing.id : "my-" + Date.now(), subject: "My lessons", grade: "", title, text, plan, ...(visuals.length ? { visuals } : {}) }
+  const L: Lesson = { id: editing ? editing.id : newId(), subject: "My lessons", grade: "", title, text, plan, ...(visuals.length ? { visuals } : {}) }
   const mine = editing ? get().mine.map((x) => (x.id === L.id ? L : x)) : [L].concat(get().mine)
   delete rt.icons[L.id]
-  set({ mine, lessonId: L.id, saveTitle: "", query: "", filter: "My lessons" })
+  set({ mine, lessonId: L.id, saveTitle: "", query: "" })
   save(KEYS.mine, mine)
   setBoardHeading(); updateSource()
   toast((editing ? "Saved your changes to “" : "Saved “") + title + "”", NEAR_LIST)
@@ -78,21 +79,20 @@ export function recapSave() {
   toast("Your talk is now a script", { ...NEAR_LIST, description: "Add a title and press Save." })
 }
 
-// ---------- leaving a premade lesson ----------
-/** Run `go`, which leaves the lesson on the board: if it's a premade one, ask first whether to keep a copy in My lessons.
- * onlyIfUsed: ask only when it has been played or changed (going home from a lesson nobody touched). */
-export function leaving(go: () => void, onlyIfUsed = false) {
-  const L = curLesson(), s = get()
-  const premade = !!L && LESSONS.some((x) => x.id === L.id) && !s.talk
-  if (premade && L && (!onlyIfUsed || s.frames.length > 0 || s.script.trim() !== L.text.trim())) set({ leaveAsk: { title: L.title, go } })
-  else go()
+// ---------- autosave ----------
+/** Keep the teacher's work before the screen changes: a script nobody saved, changes to one of their lessons, or a premade
+ * lesson that was played or changed (as a copy in My lessons; the original stays as it was). A premade lesson only looked at
+ * is not copied. */
+function autosave() {
+  const s = get(), text = s.script.trim(), L = curLesson()
+  if (!text || s.talk) return
+  const premade = !!L && LESSONS.some((x) => x.id === L.id), same = !!L && L.text.trim() === text
+  if (premade && same && !s.frames.length) return
+  if (L && !premade) { if (!same || (L.visuals?.length ?? 0) !== s.visuals.length) saveLesson(true); return }
+  const title = premade && L ? L.title : s.saveTitle.trim()
+  if (s.mine.some((x) => x.text.trim() === text && (!title || x.title === title))) return
+  set({ saveTitle: title })
+  saveLesson()
 }
-/** the answer to that question: save a copy first (or not), then carry on; null for Cancel */
-export function answerLeave(save: boolean | null) {
-  const ask = get().leaveAsk
-  if (!ask) return
-  set({ leaveAsk: null })
-  if (save === null) return
-  if (save) { set({ saveTitle: ask.title }); saveLesson() }
-  ask.go()
-}
+/** Run `go`, which leaves what is on the board, after keeping the work */
+export function leaving(go: () => void) { autosave(); go() }

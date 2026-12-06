@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils"
 import { E, SUBJECTS, splitSentences, plural, useApp, type Lesson } from "@/app/store"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-const FILTERS = [{ value: "All", label: "All subjects" }].concat(SUBJECTS.map((s) => ({ value: s, label: s })))
+const FILTERS = [{ value: "All", label: "All subjects" }].concat(SUBJECTS.filter((s) => s !== "My lessons").map((s) => ({ value: s, label: s })))
 
 function LessonRow({ L, active, showSubject }: { L: Lesson; active: boolean; showSubject: boolean }) {
   const a = useApp((s) => s.actions)
@@ -60,21 +61,27 @@ export function LessonList() {
   const lessonId = useApp((s) => s.lessonId)
   const mine = useApp((s) => s.mine)
   const a = useApp((s) => s.actions)
+  const mineTab = filter === "My lessons"
   const lessons = React.useMemo(() => {
     const q = query.trim().toLowerCase()
-    return a.allLessons().filter((L) => (filter === "All" || L.subject === filter) && (!q || (L.title + " " + L.subject + " " + L.text).toLowerCase().includes(q)))
+    return a.allLessons().filter((L) => (mineTab ? L.subject === "My lessons" : L.subject !== "My lessons" && (filter === "All" || L.subject === filter)) && (!q || (L.title + " " + L.subject + " " + L.text).toLowerCase().includes(q)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, query, mine])
+  }, [filter, query, mine, mineTab])
   const groups = React.useMemo(() => {
-    if (filter !== "All" || query.trim()) return [{ subject: "", items: lessons }]
-    return SUBJECTS.map((subject) => ({ subject, items: lessons.filter((L) => L.subject === subject) })).filter((g) => g.items.length)
-  }, [lessons, filter, query])
+    if (mineTab || filter !== "All" || query.trim()) return [{ subject: "", items: lessons }]
+    return SUBJECTS.filter((x) => x !== "My lessons").map((subject) => ({ subject, items: lessons.filter((L) => L.subject === subject) })).filter((g) => g.items.length)
+  }, [lessons, filter, query, mineTab])
 
   // a fixed height on wide screens, matching the board, so the list scrolls inside the card instead of spilling past it
   return (
     <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-6.25rem)] lg:min-h-[560px]" aria-label="Lessons">
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
-        <h2 className="text-sm font-semibold">Lessons</h2>
+        <Tabs value={mineTab ? "mine" : "premade"} onValueChange={(v) => a.setFilter(v === "mine" ? "My lessons" : "All")}>
+          <TabsList>
+            <TabsTrigger value="premade">Lessons</TabsTrigger>
+            <TabsTrigger value="mine">My lessons</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <Button size="sm" variant="outline" onClick={a.newLesson}><Plus />New lesson</Button>
       </div>
       <div className="flex gap-2 px-4 pb-4">
@@ -82,18 +89,18 @@ export function LessonList() {
           <InputGroupAddon><Search /></InputGroupAddon>
           <InputGroupInput id="lesson-search" placeholder="Search lessons" value={query} onChange={(e) => a.setQuery(e.target.value)} aria-label="Search lessons" />
         </InputGroup>
-        <Select value={filter} onValueChange={(v) => a.setFilter(v as string)} items={FILTERS}>
+        {!mineTab && <Select value={filter} onValueChange={(v) => a.setFilter(v as string)} items={FILTERS}>
           <SelectTrigger className="w-36" aria-label="Subject"><SelectValue /></SelectTrigger>
           <SelectContent>
             {FILTERS.map((f) => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
           </SelectContent>
-        </Select>
+        </Select>}
       </div>
       <ScrollArea className="min-h-0 flex-1 border-t">
         <div className="px-2 py-2">
           {!lessons.length && (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              {filter === "My lessons" ? "No saved lessons yet." : "No lessons match that search."}
+              {mineTab ? (query.trim() ? "No lessons match that search." : "Nothing here yet. Lessons you write or change are saved here as you go.") : "No lessons match that search."}
             </p>
           )}
           {groups.map((g) => (
