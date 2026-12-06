@@ -3,7 +3,7 @@
 import { toast } from "sonner"
 import { choicesOf } from "../visuals/storyboard.ts"
 import { setBoardHeading } from "./board.ts"
-import { NEAR_LIST, get, set } from "./core.ts"
+import { LESSONS, NEAR_LIST, get, set } from "./core.ts"
 import { setAi } from "./claude.ts"
 import { KEYS, save } from "./persist.ts"
 import { loadScript, pause, resetPlayback } from "./playback.ts"
@@ -76,4 +76,23 @@ export function recapSave() {
   set({ lessonId: null, script: sents.join(" "), panel: "script", visuals: [], chosen: {} })
   setBoardHeading(); updateSource(); renderUnsure()
   toast("Your talk is now a script", { ...NEAR_LIST, description: "Add a title and press Save." })
+}
+
+// ---------- leaving a premade lesson ----------
+/** Run `go`, which leaves the lesson on the board: if it's a premade one the teacher has played or changed, ask first whether to
+ * keep a copy in My lessons. */
+export function leaving(go: () => void) {
+  const L = curLesson(), s = get()
+  const worked = !!L && LESSONS.some((x) => x.id === L.id) && !s.talk && (s.frames.length > 0 || s.script.trim() !== L.text.trim())
+  if (worked && L) set({ leaveAsk: { title: L.title, go } })
+  else go()
+}
+/** the answer to that question: save a copy first (or not), then carry on; null for Cancel */
+export function answerLeave(save: boolean | null) {
+  const ask = get().leaveAsk
+  if (!ask) return
+  set({ leaveAsk: null })
+  if (save === null) return
+  if (save) { set({ saveTitle: ask.title }); saveLesson() }
+  ask.go()
 }

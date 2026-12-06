@@ -74,6 +74,8 @@ export interface AppData {
   account: AccountState; history: Entry[]
   // panels and dialogs
   panel: Panel; guideOpen: boolean; commandOpen: boolean
+  /** a premade lesson is being left: ask about saving a copy, then do `go` */
+  leaveAsk: { title: string; go: () => void } | null
   wordDialog: { open: boolean; word: string; now: WordNow | null; overridden: boolean }
 }
 
@@ -87,6 +89,7 @@ export interface Actions {
   setQuery(query: string): void
   deleteLesson(L: Lesson): void
   newLesson(): void
+  answerLeave(save: boolean | null): void
   setScript(script: string): void
   setSaveTitle(title: string): void
   /** a new lesson; update: save over the teacher's own lesson that is open */

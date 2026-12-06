@@ -13,6 +13,9 @@ const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
+// leaving a premade lesson asks about saving a copy; the tests answer "don't save" unless they are about that question
+let asking = false
+useApp.subscribe((s) => { if (s.leaveAsk && !asking) s.actions.answerLeave(false) })
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)) }
 
 // what a teacher would see: the board, its scenes, the progress dots, the spoken-word line, and the status line in Just talk
@@ -239,6 +242,30 @@ test("the logo goes home: the lessons, this lesson ready to start, nothing playi
   a().enterTalk(); a().sayTyped("Volcanoes erupt when hot magma rises.")
   a().goHome()
   assert.deepEqual(home(), start)
+})
+
+test("leaving a premade lesson you have played asks about saving a copy", () => {
+  asking = true
+  try {
+    if (S().talk) a().exitTalk(false)
+    a().selectLesson(a().allLessons()[0]); a().nextSentence()
+    const title = S().heading.title, mineBefore = S().mine.length
+    // Cancel: stays put
+    a().enterTalk()
+    assert.equal(S().leaveAsk?.title, title)
+    a().answerLeave(null)
+    assert.equal(S().talk, false); assert.equal(S().leaveAsk, null)
+    // Don't save: leaves, nothing is saved
+    a().enterTalk(); a().answerLeave(false)
+    assert.equal(S().talk, true); assert.equal(S().mine.length, mineBefore)
+    a().exitTalk(false); a().goHome()
+    // Save a copy: it is in My lessons, then leaves
+    a().nextSentence(); a().newLesson(); a().answerLeave(true)
+    assert.equal(S().mine.length, mineBefore + 1); assert.equal(S().mine[0].title, title)
+    // a lesson nobody played or changed asks nothing
+    a().goHome(); a().newLesson()
+    assert.equal(S().leaveAsk, null)
+  } finally { asking = false }
 })
 
 test("Just talk: words show as they're heard, before the sentence is drawn", () => {

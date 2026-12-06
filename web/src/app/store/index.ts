@@ -24,7 +24,7 @@ import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, sig
 import { hideRecap, refreshFrames, setBoardHeading, toggleRecap, updatePace, viewFrame, viewSentence } from "./board.ts"
 import { initSample, planWithClaude, setUseAi } from "./claude.ts"
 import { BASE, E, LESSONS, bind } from "./core.ts"
-import { deleteLesson, newLesson, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
+import { answerLeave, deleteLesson, leaving, newLesson as newLessonNow, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
 import { EXTRA_DEFAULTS, KEYS, load, loadPrefs, save } from "./persist.ts"
 import { addWord, closeWord, openWord, removeWord, resetWords, setPref, setWordPicture, showDiagram, startWithDiagram } from "./pictures.ts"
 import { nextSentence, pause, play, prevScene, restart, start, togglePlay } from "./playback.ts"
@@ -77,6 +77,7 @@ function initial(): AppData {
     account: ACCOUNT_START, history: load(KEYS.history, []),
     // panels and dialogs
     panel: null, guideOpen: !load(KEYS.help, null), commandOpen: false,
+    leaveAsk: null,
     wordDialog: { open: false, word: "", now: null, overridden: false },
   }
 }
@@ -85,26 +86,27 @@ const actions: Actions = {
   init,
   // lessons
   lessonIcons, allLessons,
-  selectLesson: (L) => selectLesson(L),
+  selectLesson: (L) => { if (L.id !== useApp.getState().lessonId) leaving(() => selectLesson(L)) },
+  answerLeave,
   setFilter: (filter) => useApp.setState({ filter }),
   setQuery: (query) => useApp.setState({ query }),
   setSaveTitle: (saveTitle) => useApp.setState({ saveTitle }),
-  deleteLesson, newLesson, setScript, saveLesson: (update) => saveLesson(update), importScript: (file) => { void importScript(file) },
+  deleteLesson, newLesson: () => leaving(newLessonNow), setScript, saveLesson: (update) => saveLesson(update), importScript: (file) => { void importScript(file) },
   // the teacher's own pictures and the storyboard
   addVisuals: (files) => { void addVisuals(files) }, renameVisual, removeVisual, chooseScene, storyboard,
   // playback and the board
   play, pause, togglePlay, start, restart, nextSentence, prevScene, viewFrame, viewSentence,
   toggleRecap, hideRecap, recapRestart, recapSave, toggleFullscreen,
   // Just talk and the microphone
-  enterTalk, exitTalk, micToggle, readAloud, voiceButton, talkOrb, sayTyped, sayExample, finishTalk,
+  enterTalk: () => leaving(enterTalk), exitTalk, micToggle, readAloud, voiceButton, talkOrb, sayTyped, sayExample, finishTalk,
   // settings and pictures
-  setPref, showDiagram, startWithDiagram, openWord, closeWord, setWordPicture, addWord, removeWord, resetWords,
+  setPref, showDiagram, startWithDiagram: (k, t) => leaving(() => startWithDiagram(k, t)), openWord, closeWord, setWordPicture, addWord, removeWord, resetWords,
   // the teacher's account
   signIn: (p) => { void signIn(p) }, signOut: () => { void signOut() }, deleteAccount: () => { void deleteAccount() }, openFromHistory,
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, goHome, openGuide, closeGuide, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {
