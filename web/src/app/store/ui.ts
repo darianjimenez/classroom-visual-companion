@@ -69,7 +69,7 @@ export function startIntro() {
   set({ intro: 0 })
 }
 export const setIntro = (intro: number) => set({ intro: Math.max(0, intro) })
-/** gone through to the end: it won't open by itself again, and neither will the guide */
+/** gone through to the end, or skipped: it won't open by itself again, and neither will the guide */
 export function finishIntro() {
   const first = !get().introDone
   set({ intro: null, introDone: true })

@@ -14,7 +14,7 @@ export const KEYS = {
   oldPrefs: "cvc-prefs-v1",
   /** the guide has been seen, so it doesn't open by itself again */
   help: "cvc-help-seen-v1",
-  /** the intro tour was gone through to the end; until then it opens on every visit */
+  /** the intro tour was gone through to the end or skipped; until then it opens on every visit */
   intro: "cvc-intro-done-v1",
   /** signed in: the classes taught (account/sync.ts Entry) */
   history: "cvc-history-v1",

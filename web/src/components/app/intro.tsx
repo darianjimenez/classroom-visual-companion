@@ -1,6 +1,6 @@
-// The intro tour. Until a teacher has gone through it to the end, it opens over the app on every visit and nothing else can be
-// used: each step lights up one part of the real screen and says what it does. There is no skip or close, only Back and Next;
-// the last step's button lets them in. The guide (the ? at the top) can start it again, and then it can be left early.
+// The intro tour. Until a teacher has gone through it to the end or skipped it, it opens over the app on every visit and nothing
+// else can be used: each step lights up one part of the real screen and says what it does. Back and Next go through it; the last
+// step's button lets them in, and "Skip tour" (or Escape) does at any step. The guide (the ? at the top) can start it again.
 import * as React from "react"
 import { createPortal } from "react-dom"
 import {
@@ -128,7 +128,7 @@ function Tour({ steps, i }: { steps: Step[]; i: number }) {
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); next() }
     else if (e.key === "ArrowLeft") { e.preventDefault(); back() }
-    else if (e.key === "Escape") { e.preventDefault(); if (done) a.finishIntro() }
+    else if (e.key === "Escape") { e.preventDefault(); a.finishIntro() }
   }
   const moving = calm ? "" : "transition-[top,left,width,height] duration-300 ease-out motion-reduce:transition-none"
   return (
@@ -146,13 +146,14 @@ function Tour({ steps, i }: { steps: Step[]; i: number }) {
         <div className="mt-4 flex gap-1" aria-hidden="true">
           {steps.map((_, k) => <span key={k} className={cn("h-1 flex-1 rounded-full", k <= i ? "bg-brand" : "bg-muted")} />)}
         </div>
-        <div className="mt-4 flex items-center justify-between gap-2">
+        {/* (on a narrow phone the main button goes onto a line of its own, still on the right) */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1">
-            <Button variant="ghost" onClick={back} disabled={i === 0}>Back</Button>
-            {/* only for a teacher who has been through it before and chose to take it again */}
-            {done && !last && <Button variant="ghost" className="text-muted-foreground" onClick={a.finishIntro}>Exit tour</Button>}
+            <Button variant="ghost" className="px-2.5" onClick={back} disabled={i === 0}>Back</Button>
+            {/* skipping counts as done: it won't open by itself again ("Exit" when it was taken again from the guide) */}
+            {!last && <Button variant="ghost" className="px-2.5 text-muted-foreground" onClick={a.finishIntro}>{done ? "Exit tour" : "Skip tour"}</Button>}
           </div>
-          <Button ref={nextRef} onClick={next} className="bg-brand px-5 font-semibold text-brand-foreground hover:bg-brand/90">
+          <Button ref={nextRef} onClick={next} className="ml-auto bg-brand px-5 font-semibold text-brand-foreground hover:bg-brand/90">
             {i === 0 ? "Show me" : last ? "Start using Plato" : "Next"}
           </Button>
         </div>

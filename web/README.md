@@ -68,7 +68,7 @@ engine/           a sentence in, its scene and SVG out
 | Path | What's in it |
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Where the page starts, and the page itself. |
-| `src/components/app/` | The screens: header, the home screen the app opens on ([home.tsx](src/components/app/home.tsx)), board (and the flow chart under Just talk's picture, [flow-chart.tsx](src/components/app/flow-chart.tsx)), lesson list, the Lesson panel, the other side panels, dialogs, the account panel, and the intro tour every teacher goes through before first use ([intro.tsx](src/components/app/intro.tsx)). |
+| `src/components/app/` | The screens: header, the home screen the app opens on ([home.tsx](src/components/app/home.tsx)), board (and the flow chart under Just talk's picture, [flow-chart.tsx](src/components/app/flow-chart.tsx)), lesson list, the Lesson panel, the other side panels, dialogs, the account panel, and the intro tour that opens on first use, which a teacher can go through or skip ([intro.tsx](src/components/app/intro.tsx)). |
 | `src/components/ui/` | shadcn/ui components on Base UI, as generated (`npx shadcn add …`). |
 | `src/app/store/` | The app's state and behaviour. |
 | `src/app/account/` | Teacher accounts: the Supabase service, and the sync bookkeeping. |

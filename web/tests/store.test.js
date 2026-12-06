@@ -454,7 +454,7 @@ test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" 
   writeFileSync(FILE, JSON.stringify(next, null, 1) + "\n")
 })
 
-test("the intro tour: it opens on a first visit, and only its last step lets the teacher in", () => {
+test("the intro tour: it opens on every visit until it is finished or skipped", () => {
   // a first visit: the tour was on its first step when the app opened, over the first lesson (it points at its parts)
   assert.equal(firstIntro, 0)
   a().setIntro(3); assert.equal(S().intro, 3)
@@ -462,6 +462,7 @@ test("the intro tour: it opens on a first visit, and only its last step lets the
   // not done yet: nothing remembered
   assert.equal(localStorage.getItem("cvc-intro-done-v1"), null)
   assert.equal(S().introDone, false)
+  // (its last step's button, or "Skip tour" at any step)
   a().finishIntro()
   assert.deepEqual([S().intro, S().introDone], [null, true])
   assert.ok(localStorage.getItem("cvc-intro-done-v1"))
@@ -472,7 +473,7 @@ test("the intro tour: it opens on a first visit, and only its last step lets the
   assert.deepEqual([S().intro, S().home, !!S().lessonId], [0, false, true])
   a().finishIntro()
   assert.deepEqual([S().home, S().lessonId], [true, null])
-  // the guide's "Take the tour again" from Just talk, with the guide open: the end stays on the lessons
+  // the guide's "Take the tour" from Just talk, with the guide open: the end stays on the lessons
   a().enterTalk(); a().openGuide(); a().startIntro()
   assert.deepEqual([S().intro, S().talk, S().guideOpen], [0, false, false])
   a().finishIntro()
