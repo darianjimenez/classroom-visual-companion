@@ -44,7 +44,7 @@ const STEPS: Step[] = [
   { target: ["guide"], icon: CircleHelp, title: "Help is always here",
     body: "The question mark opens the full guide, with tips for class and how Plato handles privacy. You can take this tour again from there." },
   { icon: Check, title: "You're ready",
-    body: "Plato never records or keeps what's said in class. Pick a lesson and press Start lesson, or try Just talk." },
+    body: "Plato never records or keeps what's said in class. Next, choose how to start: just talk, pick a lesson, or write your own." },
 ]
 
 /** the first of these on screen: not hidden, and with a size */

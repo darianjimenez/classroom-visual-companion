@@ -23,7 +23,7 @@ import { create } from "zustand"
 import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, signOut } from "./account.ts"
 import { hideRecap, refreshFrames, setBoardHeading, toggleRecap, updatePace, viewFrame, viewSentence } from "./board.ts"
 import { initSample, planWithClaude, setUseAi } from "./claude.ts"
-import { BASE, E, LESSONS, bind } from "./core.ts"
+import { BASE, E, LESSONS, bind, get, set } from "./core.ts"
 import { deleteLesson, leaving, newLesson as newLessonNow, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
 import { EXTRA_DEFAULTS, KEYS, load, loadPrefs, save } from "./persist.ts"
 import { addWord, closeWord, openWord, removeWord, resetWords, setPref, setWordPicture, showDiagram, startWithDiagram } from "./pictures.ts"
@@ -32,7 +32,7 @@ import { allLessons, lessonIcons, renderUnsure, updateSource } from "./scenes.ts
 import { canListen, voiceBlurb } from "./speech.ts"
 import { enterTalk, exitTalk, finishTalk, micToggle, recapRestart, sayExample, sayTyped, talkOrb } from "./talk.ts"
 import type { Actions, AppData, AppState, Extra, Lesson } from "./types.ts"
-import { closeGuide, closePanel, finishIntro, goHome, openGuide, openPanel, setCommandOpen, setIntro, showLessons, startIntro, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
+import { closeGuide, closePanel, enterApp, finishIntro, goHome, openGuide, openPanel, setCommandOpen, setIntro, showLessons, startIntro, syncFullscreen, toggleFullscreen, tryWay } from "./ui.ts"
 import { addVisuals, chooseScene, importScript, initVisuals, removeVisual, renameVisual, storyboard } from "./visuals.ts"
 import { readAloud, voiceButton } from "./voice.ts"
 
@@ -44,7 +44,8 @@ export { SCRIPT_TYPES } from "../visuals/script-file.ts"
 export type * from "./types.ts"
 
 function init() {
-  if (LESSONS[0]) selectLesson(LESSONS[0], true)
+  // a first visit opens on the tour, which points at a lesson on the board; after that the app opens on the home screen
+  if (get().intro != null) { set({ home: false }); if (LESSONS[0]) selectLesson(LESSONS[0], true) }
   setBoardHeading(); renderUnsure(); updateSource(); updatePace()
   initSample()
   initVisuals()
@@ -61,7 +62,7 @@ function initial(): AppData {
   return {
     // lessons and the script
     mine: load<Lesson[]>(KEYS.mine, []), extra: load<Extra>(KEYS.extra, { ...EXTRA_DEFAULTS }),
-    lessonId: null, filter: "All", query: "", script: "", saveTitle: "", visuals: [], chosen: {},
+    home: true, lessonId: null, filter: "All", query: "", script: "", saveTitle: "", visuals: [], chosen: {},
     // the board
     heading: { tag: "Lesson", color: "var(--sub-mine)", title: "" }, start: { mode: "ready", icons: [], title: "", meta: "", hasScript: false },
     stage: "empty", frames: [], viewing: null, activeN: null, revealAt: Infinity, heroMode: "",
@@ -104,7 +105,7 @@ const actions: Actions = {
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, startIntro, setIntro, finishIntro, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), enterApp, openGuide, closeGuide, startIntro, setIntro, finishIntro, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {

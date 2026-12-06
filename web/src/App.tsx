@@ -1,4 +1,4 @@
-// The whole page: the header, the board and the lesson list, the side panels and dialogs, and the keyboard shortcuts.
+// The whole page: the header, then the home screen or the board and the lesson list, the side panels and dialogs, and the keyboard shortcuts.
 // Everything it shows comes from the store (app/store/).
 import * as React from "react"
 import { useApp } from "@/app/store"
@@ -6,6 +6,7 @@ import { AccountPanel } from "@/components/app/account"
 import { Board } from "@/components/app/board"
 import { CommandMenu, GuideDialog, WordDialog } from "@/components/app/dialogs"
 import { IntroTour } from "@/components/app/intro"
+import { Home } from "@/components/app/home"
 import { Header } from "@/components/app/header"
 import { LessonList } from "@/components/app/lesson-list"
 import { LessonPanel } from "@/components/app/lesson-panel"
@@ -24,6 +25,8 @@ function useShortcuts() {
       if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || t?.isContentEditable) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (s.guideOpen || s.wordDialog.open || s.commandOpen || s.panel) return
+      // on the home screen there is nothing to play yet: only Just talk and the guide
+      if (s.home && e.key !== "t" && e.key !== "T" && e.key !== "?") return
       // let focused buttons handle Space and Enter themselves
       if ((e.key === " " || e.key === "Enter") && (tag === "BUTTON" || t?.getAttribute("role") === "button")) return
       if (s.talk && e.key === " ") { e.preventDefault(); a.micToggle(); return }
@@ -46,17 +49,18 @@ function useShortcuts() {
 
 export default function App() {
   const talk = useApp((s) => s.talk)
+  const home = useApp((s) => s.home)
   React.useEffect(() => { useApp.getState().actions.init() }, [])
   useShortcuts()
   return (
     <TooltipProvider delay={400}>
       <Header />
-      <main className={talk
+      {home ? <Home /> : <main className={talk
         ? "mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-5 px-3 py-4 sm:px-5 sm:py-5"
         : "mx-auto grid max-w-[1440px] items-start gap-5 px-3 py-4 sm:px-5 sm:py-5 lg:grid-cols-[minmax(0,1fr)_360px]"}>
         <Board />
         {!talk && <LessonList />}
-      </main>
+      </main>}
       <LessonPanel />
       <SettingsPanel />
       <PicturesPanel />

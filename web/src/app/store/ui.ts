@@ -1,7 +1,7 @@
 // Full screen, the side panels, the guide and the command menu.
 import { toast } from "sonner"
 import { LESSONS, get, set } from "./core.ts"
-import { selectLesson } from "./lessons.ts"
+import { clearLesson, newLesson, selectLesson } from "./lessons.ts"
 import { KEYS, save } from "./persist.ts"
 import { nextSentence, play, resetPlayback } from "./playback.ts"
 import { canListen } from "./speech.ts"
@@ -33,39 +33,56 @@ export function syncFullscreen() { const el = fsElement(); set({ fullscreen: !!e
 // ---------- panels and dialogs ----------
 export const openPanel = (panel: Exclude<Panel, null>) => set((s) => ({ panel: s.panel === panel ? null : panel }))
 export const closePanel = () => set({ panel: null })
-export function showLessons() { set({ panel: null }); if (get().talk) exitTalk(false) }
-/** the logo: back to where the app opens, the lessons with this lesson ready to start (the first one if none is chosen), and
- * nothing playing, listening or open over it */
+export function showLessons() { set({ panel: null, home: false }); if (get().talk) exitTalk(false) }
+/** the logo: back to the home screen, with nothing playing, listening, open or chosen. (index.ts saves the teacher's work
+ * before this runs: lessons.ts leaving.) */
 export function goHome() {
   set({ panel: null, guideOpen: false, commandOpen: false })
   if (get().talk) exitTalk(false)
   if (get().listening) stopListening()
   hideRecap()
-  if (!get().script.trim() && LESSONS[0]) selectLesson(LESSONS[0], true)
-  else resetPlayback()
+  clearLesson()
+  set({ home: true })
   window.scrollTo({ top: 0 })
+}
+/** a way in from the home screen */
+export function enterApp(how: "talk" | "lessons" | "mine" | "write") {
+  if (how === "talk") { enterTalk(); return }
+  if (how === "write") { newLesson(); return }
+  set({ home: false, filter: how === "mine" ? "My lessons" : "All", query: "" })
+  // side by side on a wide screen; on a narrow one the list is under the board, so bring it up
+  if (!window.matchMedia("(min-width: 1024px)").matches)
+    setTimeout(() => document.getElementById("lessons")?.scrollIntoView({ block: "start" }), 50)
 }
 export const openGuide = () => set({ guideOpen: true })
 // ---------- the intro tour ----------
-/** from the first step, on the lessons screen (the tour points at its parts), with nothing open over it */
+// taken again from the home screen: it goes back there at the end
+let introFromHome = false
+/** from the first step, on the lessons screen (the tour points at its parts, so a lesson goes on the board as the example if
+ * none is chosen), with nothing open over it */
 export function startIntro() {
-  set({ panel: null, guideOpen: false, commandOpen: false })
+  introFromHome = get().home
+  set({ panel: null, guideOpen: false, commandOpen: false, home: false })
   if (get().talk) exitTalk(false)
   hideRecap()
+  if (!get().script.trim() && LESSONS[0]) selectLesson(LESSONS[0], true)
   set({ intro: 0 })
 }
 export const setIntro = (intro: number) => set({ intro: Math.max(0, intro) })
 /** gone through to the end: it won't open by itself again, and neither will the guide */
 export function finishIntro() {
+  const first = !get().introDone
   set({ intro: null, introDone: true })
   save(KEYS.intro, { done: true }); save(KEYS.help, { seen: true })
-  window.scrollTo({ top: 0 })
+  // the first time, and when it was taken from there: on to the home screen, to choose where to start
+  if (first || introFromHome) { introFromHome = false; goHome() }
+  else window.scrollTo({ top: 0 })
 }
 export function closeGuide() { set({ guideOpen: false }); save(KEYS.help, { seen: true }) }
 export const setCommandOpen = (commandOpen: boolean) => set({ commandOpen })
 /** the guide's "Try it" buttons */
 export function tryWay(how: Way) {
-  set({ guideOpen: false }); save(KEYS.help, { seen: true })
+  set({ guideOpen: false, home: false }); save(KEYS.help, { seen: true })
   if (how === "talk") { enterTalk(); return }
   if (get().talk) exitTalk(false)
   if (!get().script.trim() && LESSONS[0]) selectLesson(LESSONS[0], true)

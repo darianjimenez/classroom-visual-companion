@@ -423,7 +423,7 @@ export function enterTalk() {
   pause(); hideRecap()
   if (get().listening) stopListening()
   rt.loaded = false; rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [], diagram: null }
-  set({ talk: true, boardIsTalk: true, ticker: [], dots: [], count: null, panel: null })
+  set({ home: false, talk: true, boardIsTalk: true, ticker: [], dots: [], count: null, panel: null })
   clearBoard()
   talkHeading()
   set({ talkBig: canListen ? "Start talking" : "Type to begin" })

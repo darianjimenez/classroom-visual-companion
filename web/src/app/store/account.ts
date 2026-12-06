@@ -16,7 +16,7 @@ import { adopt, changes, enqueue, HISTORY_SHOWN, merge, visualsOf, type Entry, t
 import { clearVisuals, fromBase64, getVisual, putVisual, toBase64, visualArrived, visualIds } from "../visuals/files.ts"
 import { refreshFrames, setBoardHeading } from "./board.ts"
 import { LESSONS, NEAR_LIST, get, set, subscribe } from "./core.ts"
-import { selectLesson } from "./lessons.ts"
+import { clearLesson, selectLesson } from "./lessons.ts"
 import { EXTRA_DEFAULTS, KEYS, drop, load, save } from "./persist.ts"
 import { rt } from "./runtime.ts"
 import { allLessons, curLesson, renderUnsure } from "./scenes.ts"
@@ -256,7 +256,9 @@ function forget() {
     save(KEYS.mine, []); save(KEYS.extra, { ...EXTRA_DEFAULTS }); save(KEYS.history, [])
     void clearVisuals().catch(() => {})
     if (get().talk) exitTalk(false)
-    if (LESSONS[0]) selectLesson(LESSONS[0], true)
+    // on the home screen nothing is chosen; elsewhere the first lesson takes the board
+    if (get().home) clearLesson()
+    else if (LESSONS[0]) selectLesson(LESSONS[0], true)
     refreshFrames(); renderUnsure()
   } finally { applying = false }
 }

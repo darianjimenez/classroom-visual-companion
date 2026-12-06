@@ -52,6 +52,9 @@ export interface AppData {
   lessonId: string | null; filter: string; query: string; script: string; saveTitle: string
   /** the teacher's own pictures for the lesson being written, and what they chose for some sentences (store/visuals.ts) */
   visuals: Visual[]; chosen: Record<number, Choice>
+  /** the home screen is showing: three ways to start and the teacher's own lessons, nothing on the board yet. The app opens on it
+   * (after the first visit's tour), and the logo goes back to it */
+  home: boolean
   // the board
   heading: Heading; start: StartCard
   stage: "empty" | "hero" | "recap"
@@ -149,8 +152,10 @@ export interface Actions {
   openPanel(panel: Exclude<Panel, null>): void
   closePanel(): void
   showLessons(): void
-  /** the logo: the lessons, with this lesson ready to start and nothing playing or open */
+  /** the logo: the home screen, with nothing playing, open or chosen (what was being worked on is saved first) */
   goHome(): void
+  /** a way in from the home screen: Just talk, the lesson list (or My lessons), or a new script */
+  enterApp(how: "talk" | "lessons" | "mine" | "write"): void
   openGuide(): void
   closeGuide(): void
   /** the intro tour: from the start (the guide's "Take the tour again"), to a step, and finished (its last step's button) */

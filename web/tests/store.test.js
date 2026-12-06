@@ -40,9 +40,10 @@ function check(key, value) {
   if (was !== now) assert.fail(key + "\n  saved: " + String(was).slice(0, 400) + "\n  now:   " + now.slice(0, 400))
 }
 
-test("opening the app: the first lesson is ready", async () => {
+test("opening the app: the first visit's tour, over the first lesson", async () => {
   a().init()
   firstIntro = S().intro
+  assert.equal(S().home, false)
   await settle()
   check("open", board())
 })
@@ -229,18 +230,29 @@ test("Just talk: a time said on its own goes with what happened then, by the pau
   a().finishTalk(); a().showLessons()
 })
 
-test("the logo goes home: the lessons, this lesson ready to start, nothing playing or open", () => {
-  const home = () => ({ talk: S().talk, playing: S().playing, panel: S().panel, recap: S().recapOpen, frames: S().frames.length, stage: S().stage, title: S().start.title })
-  // the lesson's start card, as the app opens with it
-  const start = { talk: false, playing: false, panel: null, recap: false, frames: 0, stage: "empty", title: S().start.title }
+test("the logo goes to the home screen: nothing playing, open or chosen; each way in from there", () => {
+  const view = () => ({ home: S().home, talk: S().talk, playing: S().playing, panel: S().panel, recap: S().recapOpen, frames: S().frames.length, lesson: S().lessonId, script: S().script })
+  const home = { home: true, talk: false, playing: false, panel: null, recap: false, frames: 0, lesson: null, script: "" }
   // from part way through a lesson, with a panel open
   a().nextSentence(); a().nextSentence(); a().openPanel("settings")
   a().goHome()
-  assert.deepEqual(home(), start)
+  assert.deepEqual(view(), home)
+  // Pick a lesson: the list, with nothing on the board until one is chosen
+  a().enterApp("lessons")
+  assert.deepEqual([S().home, S().lessonId, S().start.hasScript, S().filter], [false, null, false, "All"])
   // from Just talk, with something on the board
   a().enterTalk(); a().sayTyped("Volcanoes erupt when hot magma rises.")
   a().goHome()
-  assert.deepEqual(home(), start)
+  assert.deepEqual(view(), home)
+  // Just talk, and the T key's way in
+  a().enterApp("talk"); assert.deepEqual([S().home, S().talk], [false, true])
+  a().goHome()
+  // Write your own: a blank script in the Lesson panel
+  a().enterApp("write"); assert.deepEqual([S().home, S().panel, S().script], [false, "script", ""])
+  a().goHome()
+  // the header's Lessons tab, and a lesson chosen from the home screen's own list
+  a().showLessons(); assert.equal(S().home, false)
+  a().goHome(); a().selectLesson(a().allLessons()[0]); assert.deepEqual([S().home, S().lessonId], [false, a().allLessons()[0].id])
 })
 
 test("leaving a lesson keeps the work: a played premade lesson is copied to My lessons, a lesson only looked at is not", () => {
@@ -383,7 +395,7 @@ test("snapshot file", { skip: !UPDATE && "only written with UPDATE_SNAPSHOTS=1" 
 })
 
 test("the intro tour: it opens on a first visit, and only its last step lets the teacher in", () => {
-  // a first visit: the tour was on its first step when the app opened
+  // a first visit: the tour was on its first step when the app opened, over the first lesson (it points at its parts)
   assert.equal(firstIntro, 0)
   a().setIntro(3); assert.equal(S().intro, 3)
   a().setIntro(-1); assert.equal(S().intro, 0)
@@ -393,8 +405,16 @@ test("the intro tour: it opens on a first visit, and only its last step lets the
   a().finishIntro()
   assert.deepEqual([S().intro, S().introDone], [null, true])
   assert.ok(localStorage.getItem("cvc-intro-done-v1"))
-  // the guide's "Take the tour again", even from Just talk with the guide open
+  // done the first time: on to the home screen, with nothing chosen
+  assert.deepEqual([S().home, S().lessonId], [true, null])
+  // taken again from the home screen: a lesson goes up as the example, and the end goes back home
+  a().startIntro()
+  assert.deepEqual([S().intro, S().home, !!S().lessonId], [0, false, true])
+  a().finishIntro()
+  assert.deepEqual([S().home, S().lessonId], [true, null])
+  // the guide's "Take the tour again" from Just talk, with the guide open: the end stays on the lessons
   a().enterTalk(); a().openGuide(); a().startIntro()
   assert.deepEqual([S().intro, S().talk, S().guideOpen], [0, false, false])
   a().finishIntro()
+  assert.equal(S().home, false)
 })

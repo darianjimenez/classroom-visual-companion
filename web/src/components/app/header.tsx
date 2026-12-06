@@ -1,4 +1,4 @@
-// The bar along the top: the logo (back home), Lessons / Just talk, search (⌘K), and the buttons for the side panels, the guide and the
+// The bar along the top: the logo (back to the home screen), Lessons / Just talk, search (⌘K), and the buttons for the side panels, the guide and the
 // teacher's account.
 import type * as React from "react"
 import { BookOpen, CircleHelp, Images, Mic, Search, SlidersHorizontal } from "lucide-react"
@@ -33,6 +33,7 @@ function IconButton({ label, onClick, children, className, tour }: { label: stri
 
 export function Header() {
   const talk = useApp((s) => s.talk)
+  const home = useApp((s) => s.home)
   const a = useApp((s) => s.actions)
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
@@ -42,7 +43,7 @@ export function Header() {
           <Logo className="size-7 shrink-0" />
           <span className="hidden text-xl leading-none font-bold tracking-tight text-brand sm:inline">plato</span>
         </button>
-        <Tabs value={talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
+        <Tabs value={home ? null : talk ? "talk" : "lessons"} onValueChange={(v) => (v === "talk" ? a.enterTalk() : a.showLessons())} className="mx-auto">
           <TabsList>
             <TabsTrigger value="lessons" className="px-2 sm:px-3"><BookOpen />Lessons</TabsTrigger>
             <TabsTrigger value="talk" className="px-2 sm:px-3" data-tour="talk-tab"><Mic />Just talk</TabsTrigger>
