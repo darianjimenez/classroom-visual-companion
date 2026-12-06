@@ -126,6 +126,7 @@ export interface Actions {
   // settings and pictures
   setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void
   showDiagram(key: string, title: string): void
+  startWithDiagram(key: string, title: string): void
   openWord(raw: string): void
   closeWord(): void
   setWordPicture(word: string, value: string | null): void

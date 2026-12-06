@@ -8,6 +8,7 @@ import { E, NATIVE, ON_DEVICE, PACES, useApp, usesWhisper, type Toggle } from "@
 import { Panel } from "@/components/app/panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Kbd } from "@/components/ui/kbd"
@@ -136,18 +137,19 @@ export function SettingsPanel() {
 function DiagramGrid() {
   const a = useApp((s) => s.actions)
   const [q, setQ] = React.useState("")
+  const [pick, setPick] = React.useState<{ key: string; title: string; svg: string } | null>(null)
   const all = React.useMemo(() => E.diagramGallery() as { key: string; title: string; say: string[]; svg: string }[], [])
   const shown = all.filter((g) => !q || (g.title + " " + g.say.join(" ")).toLowerCase().includes(q.toLowerCase()))
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">Name a topic while you teach and its diagram appears, with the part you mention highlighted. Tap one to show it now.</p>
+      <p className="text-xs text-muted-foreground">Name a topic while you teach and its diagram appears, with the part you mention highlighted. Tap one to start a new lesson with it.</p>
       <InputGroup>
         <InputGroupAddon><Search /></InputGroupAddon>
         <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search diagrams, like cell or fractions" aria-label="Search diagrams" />
       </InputGroup>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {shown.map((g) => (
-          <button key={g.key} type="button" onClick={() => a.showDiagram(g.key, g.title)} aria-label={"Show " + g.title + " on the board"}
+          <button key={g.key} type="button" onClick={() => setPick(g)} aria-label={"Start a new lesson with " + g.title}
             className="press group rounded-lg border bg-card p-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
             <div className="overflow-hidden rounded-sm" dangerouslySetInnerHTML={{ __html: g.svg }} />
             <p className="mt-2 px-1 text-xs font-medium">{g.title}</p>
@@ -155,6 +157,19 @@ function DiagramGrid() {
           </button>
         ))}
       </div>
+      <Dialog open={!!pick} onOpenChange={(o) => { if (!o) setPick(null) }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Start a new lesson with “{pick?.title}”?</DialogTitle>
+            <DialogDescription>The diagram goes up on the board and you can start teaching from it. Say a part of it and that part is highlighted. A lesson you haven't saved stays in the Lesson panel.</DialogDescription>
+          </DialogHeader>
+          {pick && <div className="overflow-hidden rounded-md border" dangerouslySetInnerHTML={{ __html: pick.svg }} />}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPick(null)}>Cancel</Button>
+            <Button autoFocus onClick={() => { if (pick) a.startWithDiagram(pick.key, pick.title); setPick(null) }}>Start new lesson</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

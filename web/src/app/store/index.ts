@@ -26,7 +26,7 @@ import { initSample, planWithClaude, setUseAi } from "./claude.ts"
 import { BASE, E, LESSONS, bind } from "./core.ts"
 import { deleteLesson, newLesson, recapSave, saveLesson, selectLesson, setScript } from "./lessons.ts"
 import { EXTRA_DEFAULTS, KEYS, load, loadPrefs, save } from "./persist.ts"
-import { addWord, closeWord, openWord, removeWord, resetWords, setPref, setWordPicture, showDiagram } from "./pictures.ts"
+import { addWord, closeWord, openWord, removeWord, resetWords, setPref, setWordPicture, showDiagram, startWithDiagram } from "./pictures.ts"
 import { nextSentence, pause, play, prevScene, restart, start, togglePlay } from "./playback.ts"
 import { allLessons, lessonIcons, renderUnsure, updateSource } from "./scenes.ts"
 import { canListen, voiceBlurb } from "./speech.ts"
@@ -98,7 +98,7 @@ const actions: Actions = {
   // Just talk and the microphone
   enterTalk, exitTalk, micToggle, readAloud, voiceButton, talkOrb, sayTyped, sayExample, finishTalk,
   // settings and pictures
-  setPref, showDiagram, openWord, closeWord, setWordPicture, addWord, removeWord, resetWords,
+  setPref, showDiagram, startWithDiagram, openWord, closeWord, setWordPicture, addWord, removeWord, resetWords,
   // the teacher's account
   signIn: (p) => { void signIn(p) }, signOut: () => { void signOut() }, deleteAccount: () => { void deleteAccount() }, openFromHistory,
   // Claude
