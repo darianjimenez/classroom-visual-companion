@@ -4,7 +4,7 @@
 import * as React from "react"
 import NumberFlow from "@number-flow/react"
 import {
-  CalendarDays, LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward,
+  CalendarDays, ChevronDown, ChevronUp, LayoutGrid, Maximize, Mic, MicOff, Minimize, Pause, Pencil, Play, RotateCcw, SkipBack, SkipForward, StepForward,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { E, PACES, useApp } from "@/app/store"
@@ -307,25 +307,40 @@ function TalkBar() {
   )
 }
 
+// The spoken-word line. Its arrow folds it away to give the pictures the room (the same setting as Settings → Spoken words
+// under the board), leaving only the arrow to bring it back.
 function Ticker() {
   const ticker = useApp((s) => s.ticker)
   const hearing = useApp((s) => s.hearing)
+  const on = useApp((s) => s.prefs.tickerOn)
   const a = useApp((s) => s.actions)
+  const label = on ? "Hide the spoken words" : "Show the spoken words"
   return (
-    <div data-tour="ticker" className="ticker mt-2 shrink-0 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted" aria-hidden="true">
-      <div className="flex h-[2lh] flex-col justify-end overflow-hidden">
-        <p>
-          {ticker.length === 0 && !hearing && <span className="italic opacity-70">Words show up here as you go. Tap one to change its picture.</span>}
-          {ticker.map((w) => (
-            <span key={w.id} onClick={() => a.openWord(w.t)} title="Choose a picture for this word"
-              className={cn("cursor-pointer hover:underline hover:decoration-dotted hover:underline-offset-4", w.hit && "hit font-medium", w.unsure && "unsure")}>
-              {w.t}{" "}
-            </span>
-          ))}
-          {/* heard but not drawn yet */}
-          {hearing && <span className="hearing">{hearing}</span>}
-        </p>
-      </div>
+    <div data-tour="ticker" className="ticker mt-2 flex shrink-0 items-end gap-2 border-t border-board-line px-1 pt-2 text-sm leading-relaxed text-board-muted">
+      {on ? (
+        <div className="flex h-[2lh] min-w-0 flex-1 flex-col justify-end overflow-hidden" aria-hidden="true">
+          <p>
+            {ticker.length === 0 && !hearing && <span className="italic opacity-70">Words show up here as you go. Tap one to change its picture.</span>}
+            {ticker.map((w) => (
+              <span key={w.id} onClick={() => a.openWord(w.t)} title="Choose a picture for this word"
+                className={cn("cursor-pointer hover:underline hover:decoration-dotted hover:underline-offset-4", w.hit && "hit font-medium", w.unsure && "unsure")}>
+                {w.t}{" "}
+              </span>
+            ))}
+            {/* heard but not drawn yet */}
+            {hearing && <span className="hearing">{hearing}</span>}
+          </p>
+        </div>
+      ) : <div className="flex-1" />}
+      <Tooltip>
+        <TooltipTrigger render={
+          <Button variant="ghost" size="icon-sm" aria-label={label} aria-expanded={on} onClick={() => a.setPref("tickerOn", !on)}
+            className={cn(onBoard, "shrink-0 text-board-muted")} />
+        }>
+          {on ? <ChevronDown /> : <ChevronUp />}
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
     </div>
   )
 }
@@ -383,7 +398,7 @@ export function Board() {
     <section id="board" aria-label="Storyboard" data-tour="board"
       className={cn("board relative flex h-[calc(100svh-6.25rem)] min-h-[560px] flex-col rounded-xl border border-board-line bg-board px-4 pt-4 pb-4 text-board-foreground shadow-[var(--shadow-board)] sm:px-5",
         talk && "talking", listening && "mic-on", fullscreen && "is-fullscreen", !prefs.labels && "no-labels", prefs.calm && "calm",
-        prefs.unsure && "show-unsure", !prefs.tickerOn && "no-ticker")}>
+        prefs.unsure && "show-unsure")}>
       <BoardHeader />
       <Dots />
       {/* everything else has a fixed height; this middle area gets what is left and scrolls if a screen is very short */}

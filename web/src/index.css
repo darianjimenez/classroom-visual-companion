@@ -197,7 +197,6 @@
 .board .ticker .hit { color: var(--board-foreground); }
 .board .ticker .hearing { color: var(--board-foreground); opacity: 0.55; }
 .board.show-unsure .ticker .unsure { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.board.no-ticker .ticker { visibility: hidden; }
 .live-dot { background: var(--board-muted); }
 .board.mic-on .live-dot { background: var(--live); animation: live-pulse 1.6s ease-in-out infinite; }
 @keyframes live-pulse { 50% { opacity: 0.35; } }

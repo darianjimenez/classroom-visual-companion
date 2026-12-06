@@ -97,7 +97,7 @@ export function SettingsPanel() {
         <Separator />
         <Section title="On the board">
           <ToggleRow id="labels" label="Word labels on pictures" hint="Turn off to let students name things themselves." checked={p.labels} onChange={set("labels")} />
-          <ToggleRow id="ticker" label="Spoken words under the board" hint="Tap any of them to change its picture." checked={p.tickerOn} onChange={set("tickerOn")} />
+          <ToggleRow id="ticker" label="Spoken words under the board" hint="Tap any of them to change its picture. The arrow beside them hides or shows them too." checked={p.tickerOn} onChange={set("tickerOn")} />
           <ToggleRow id="unsure" label="Underline words that need your help" hint="Words with no picture because they could mean different things." checked={p.unsure} onChange={set("unsure")} />
           <ToggleRow id="recap" label="Show every scene when a lesson ends" checked={p.autoRecap} onChange={set("autoRecap")} />
         </Section>
