@@ -177,7 +177,8 @@ export function CommandMenu() {
           <CommandGroup heading="Lessons">
             {lessons.map((L) => (
               <CommandItem key={L.id} value={"lesson " + L.title + " " + L.subject} onSelect={run(() => a.selectLesson(L))}>
-                <BookOpen />{L.title}<span className="ml-auto text-xs text-muted-foreground">{L.subject}</span>
+                {/* the subject in the shortcut slot: right-aligned, and the row's hidden check mark doesn't take half the space */}
+                <BookOpen /><span className="min-w-0 truncate">{L.title}</span><CommandShortcut className="shrink-0 pl-3 tracking-normal">{L.subject}</CommandShortcut>
               </CommandItem>
             ))}
           </CommandGroup>
