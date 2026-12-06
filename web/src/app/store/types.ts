@@ -52,6 +52,8 @@ export interface AppData {
   lessonId: string | null; filter: string; query: string; script: string; saveTitle: string
   /** the teacher's own pictures for the lesson being written, and what they chose for some sentences (store/visuals.ts) */
   visuals: Visual[]; chosen: Record<number, Choice>
+  /** the page the app opens on, before any lesson is chosen */
+  landing: boolean
   // the board
   heading: Heading; start: StartCard
   stage: "empty" | "hero" | "recap"
@@ -147,6 +149,8 @@ export interface Actions {
   showLessons(): void
   /** the logo: the lessons, with this lesson ready to start and nothing playing or open */
   goHome(): void
+  /** leave the landing page: to the lessons, Just talk, a blank script, or the water cycle playing as a sample */
+  enterApp(how: "lessons" | "talk" | "write" | "sample"): void
   openGuide(): void
   closeGuide(): void
   setCommandOpen(open: boolean): void

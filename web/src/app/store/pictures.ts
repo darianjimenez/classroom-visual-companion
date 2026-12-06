@@ -29,7 +29,7 @@ export function showDiagram(key: string, title: string) {
   startFrame("d" + ++rt.voiceSeq, sc, -1)
   revealTo(Infinity); finishActive()
   if (get().talk) talkHeading()
-  set({ panel: null, commandOpen: false })
+  set({ landing: false, panel: null, commandOpen: false })
   scrollToBoard()
 }
 
