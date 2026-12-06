@@ -79,12 +79,12 @@ export function recapSave() {
 }
 
 // ---------- leaving a premade lesson ----------
-/** Run `go`, which leaves the lesson on the board: if it's a premade one the teacher has played or changed, ask first whether to
- * keep a copy in My lessons. */
-export function leaving(go: () => void) {
+/** Run `go`, which leaves the lesson on the board: if it's a premade one, ask first whether to keep a copy in My lessons.
+ * onlyIfUsed: ask only when it has been played or changed (going home from a lesson nobody touched). */
+export function leaving(go: () => void, onlyIfUsed = false) {
   const L = curLesson(), s = get()
-  const worked = !!L && LESSONS.some((x) => x.id === L.id) && !s.talk && (s.frames.length > 0 || s.script.trim() !== L.text.trim())
-  if (worked && L) set({ leaveAsk: { title: L.title, go } })
+  const premade = !!L && LESSONS.some((x) => x.id === L.id) && !s.talk
+  if (premade && L && (!onlyIfUsed || s.frames.length > 0 || s.script.trim() !== L.text.trim())) set({ leaveAsk: { title: L.title, go } })
   else go()
 }
 /** the answer to that question: save a copy first (or not), then carry on; null for Cancel */

@@ -244,7 +244,7 @@ test("the logo goes home: the lessons, this lesson ready to start, nothing playi
   assert.deepEqual(home(), start)
 })
 
-test("leaving a premade lesson you have played asks about saving a copy", () => {
+test("leaving a premade lesson asks about saving a copy", () => {
   asking = true
   try {
     if (S().talk) a().exitTalk(false)
@@ -262,9 +262,9 @@ test("leaving a premade lesson you have played asks about saving a copy", () => 
     // Save a copy: it is in My lessons, then leaves
     a().nextSentence(); a().newLesson(); a().answerLeave(true)
     assert.equal(S().mine.length, mineBefore + 1); assert.equal(S().mine[0].title, title)
-    // a lesson nobody played or changed asks nothing
-    a().goHome(); a().newLesson()
-    assert.equal(S().leaveAsk, null)
+    // a premade lesson nobody played asks too; going home from one nobody touched doesn't
+    a().goHome(); assert.equal(S().leaveAsk, null)
+    a().newLesson(); assert.equal(S().leaveAsk !== null, true); a().answerLeave(null)
   } finally { asking = false }
 })
 

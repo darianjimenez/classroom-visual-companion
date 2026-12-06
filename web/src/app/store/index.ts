@@ -106,7 +106,7 @@ const actions: Actions = {
   // Claude
   setUseAi, planWithClaude,
   // panels and dialogs
-  openPanel, closePanel, showLessons, goHome: () => leaving(goHome), openGuide, closeGuide, setCommandOpen, tryWay,
+  openPanel, closePanel, showLessons, goHome: () => leaving(goHome, true), openGuide, closeGuide, setCommandOpen, tryWay,
 }
 
 export const useApp = create<AppState>()((_set, _get, api) => {
