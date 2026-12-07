@@ -29,7 +29,8 @@ function teacherPrefs(p: Partial<Prefs>): Partial<Prefs> {
   for (const k of DEVICE_PREFS) delete o[k]
   return o
 }
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+/** the same contents (lessons, settings and history entries are plain data, so their JSON says it) */
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const time = (iso: string) => Date.parse(iso) || 0
 const newestFirst = <T>(at: (x: T) => string) => (a: T, b: T) => time(at(b)) - time(at(a))
 

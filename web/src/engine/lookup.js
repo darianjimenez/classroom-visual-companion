@@ -3,6 +3,7 @@ import { I } from "./drawings.js"
 import { RELATION } from "./relations.js"
 import { EMOJI_LIB, ICON_SETTING, SETTING_ORDER, SYM_WORDS, WORD_TO_ICON } from "./vocabulary.js"
 import RULES from "./words/rules.json" with { type: "json" }
+import { toSet } from "./sets.js"
 
 function normalize(raw){ return String(raw).toLowerCase().replace(/[^a-z']/g, "").replace(/'s$/, "").replace(/'/g, ""); }
 // plurals that don't end in -s
@@ -18,8 +19,7 @@ function forms(w){
 }
 // Words that only loosely match a picture ("home" -> house, "day" -> calendar). Better to show nothing than a wrong or off-topic picture;
 // a teacher can still give one a picture of their own.
-var LOOSE = {};
-RULES.loose.forEach(function(w){ LOOSE[w] = 1; });
+var LOOSE = toSet(RULES.loose);
 function looseWord(w){ var fs = forms(w); for (var i = 0; i < fs.length; i++) if (LOOSE[fs[i]]) return true; return false; }
 // the loose matches that are still a fair picture when a sentence has nothing better ("every day", "your favorite season");
 // "talk", "words", "class" or "a piece" never are
@@ -76,9 +76,8 @@ function autoSetting(items){
   for (var i = 0; i < SETTING_ORDER.length; i++) if (present[SETTING_ORDER[i]]) return SETTING_ORDER[i];
   return "plain";
 }
-function joinL(items, sep){ return items.map(function(i){ return i.label; }).join(sep || " & "); }
 /** a phrase without the punctuation around it: "“Metals lose electrons." → "Metals lose electrons" */
 function trimPunct(t){ return String(t).replace(/^[^A-Za-z0-9]+/, "").replace(/[.!?;:,\u2014-]+$/, ""); }
 function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 // LOOSE is also read by the picture build (web/tools/pictures)
-export { LOOSE, allItems, autoSetting, cap, trimPunct, conceptFor, extraConcept, forms, joinL, labelOf, looseWord, normalize, uniq };
+export { LOOSE, allItems, autoSetting, cap, trimPunct, conceptFor, extraConcept, forms, labelOf, looseWord, normalize, uniq };

@@ -12,7 +12,7 @@ import { chooseLink, markEndings } from "./links.js"
 import { clauseStarts, incomplete, isVerb, splitSpoken } from "./speech.js"
 import { keyPoint, tidySentence } from "./word-cards.js"
 import SPEECH from "./words/speech.json" with { type: "json" }
-function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
+import { toSet } from "./sets.js"
 
 // The caption is what was said: the sentence itself up to 16 words (as in the tuned lessons), without "okay so" or "please".
 // A longer one keeps the clauses that hold its pictures ("…the laws that affected them" with a picture of laws keeps its

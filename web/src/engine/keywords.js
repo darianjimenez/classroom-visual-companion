@@ -6,9 +6,9 @@ import { allItems, conceptFor, looseWord, normalize } from "./lookup.js"
 import { isVerb, timePhrases } from "./speech.js"
 import EVERYDAY from "./words/everyday.json" with { type: "json" }
 import CARDS from "./words/word-cards.json" with { type: "json" }
+import { toSet } from "./sets.js"
 
-var COMMON = {};
-EVERYDAY.verbs.concat(EVERYDAY.forms, EVERYDAY.nouns, EVERYDAY.describing, EVERYDAY.linking).forEach(function(w){ COMMON[w] = 1; });
+var COMMON = toSet(EVERYDAY.verbs.concat(EVERYDAY.forms, EVERYDAY.nouns, EVERYDAY.describing, EVERYDAY.linking));
 // after these a word is a doing word ("to learn", "can see"); after these, a thing ("the reaction", "their rights")
 var BEFORE_VERB = { to: 1, can: 1, could: 1, will: 1, would: 1, should: 1, must: 1, may: 1, might: 1, did: 1, does: 1, do: 1, dont: 1, doesnt: 1, didnt: 1, wont: 1, cant: 1, lets: 1 };
 var BEFORE_THING = { the: 1, a: 1, an: 1, this: 1, that: 1, these: 1, those: 1, its: 1, their: 1, his: 1, her: 1, our: 1, your: 1, my: 1, each: 1, every: 1, of: 1 };
@@ -167,8 +167,7 @@ function keyMarks(kp, lesson){
     x.tk.b = true; picked++;
   }
 }
-var STOP = {};
-CARDS.stop.concat(CARDS.light).forEach(function(w){ STOP[w] = 1; });
+var STOP = toSet(CARDS.stop.concat(CARDS.light));
 /** A picture's caption, with the lesson's key word in it that the pictures don't show: "That's a PHYSICAL CHANGE when ice
  * melts into water" shows ice and water, and the term the lesson is about is in the words. Only a word the lesson defines,
  * keeps coming back to, or that looks like a term counts, with the word after it if it belongs to it. Returns the words to
@@ -219,4 +218,4 @@ function timeBold(text){
 function boldWord(w){ return /\d/.test(w) ? String(w).toLowerCase().replace(/[^a-z0-9]/g, "") : normalize(w); }
 /** said side by side more than twice in the lesson: one term ("physical change") */
 function together(lesson, a, b){ return !!lesson && !!lesson.pairs && (lesson.pairs[stem(normalize(a)) + " " + stem(normalize(b))] || 0) >= 3; }
-export { boldWord, captionKeys, everyday, keyMarks, makeContext, nameRuns, sceneWhen, stem as keyStem, timeBold };
+export { boldWord, captionKeys, keyMarks, makeContext, nameRuns, sceneWhen, timeBold };

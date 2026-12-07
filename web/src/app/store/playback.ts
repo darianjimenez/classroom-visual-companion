@@ -17,7 +17,7 @@ export function loadScript() {
   rt.sentences = splitSentences(text).map((t) => ({ text: t, tokens: t.split(" ") }))
   rt.words = []; rt.wordMap = []
   rt.sentences.forEach((s, si) => s.tokens.forEach((tok, k) => { rt.words.push(tok); rt.wordMap.push({ s: si, k, last: k === s.tokens.length - 1 }) }))
-  rt.idx = 0; rt.resting = 0; rt.cache = {}; rt.loaded = true
+  rt.idx = 0; rt.cache = {}; rt.loaded = true
   set({ boardIsTalk: false, ticker: [] })
   clearBoard()
   updateDots(); updateProgress(); setBoardHeading(); renderUnsure()
@@ -62,15 +62,13 @@ export function finished() {
 const thisLesson = () => { const L = curLesson(); return L && L.text.trim() === rt.scriptText ? L : null }
 /** words a minute: the reading pace, or the lesson's own if that's slower */
 export const wordsAMinute = () => Math.min(get().prefs.speed, thisLesson()?.pace ?? Infinity)
-/** beats of that pace to wait after each sentence */
-const restBeats = () => Math.round(((thisLesson()?.rest ?? 0) * wordsAMinute()) / 60)
+/** one beat of the playback timer: the next word, and a stop at the end of each sentence if "Pause after each" is on */
 export function onTimer() {
-  if (rt.resting > 0) { rt.resting--; return }
   if (rt.idx >= rt.words.length) { finished(); return }
   const m = stepCore()
   updateDots(); updateProgress()
   if (rt.idx >= rt.words.length) { finished(); return }
-  if (m.last) { if (get().prefs.pauseEach) pause(); else rt.resting = restBeats() }
+  if (m.last && get().prefs.pauseEach) pause()
 }
 export function play() {
   if (get().talk) exitTalk(false)
@@ -98,7 +96,7 @@ export function nextSentence() {
   if (needsReload()) loadScript()
   if (!rt.words.length) { toast("Pick a lesson or write a script first."); return }
   if (rt.idx >= rt.words.length) { toast("That's the end of the lesson. Press R to see every scene."); return }
-  hideRecap(); rt.resting = 0
+  hideRecap()
   const s = rt.wordMap[rt.idx].s
   while (rt.idx < rt.words.length && rt.wordMap[rt.idx].s === s) stepCore()
   updateDots(); updateProgress()

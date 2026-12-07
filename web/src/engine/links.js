@@ -13,6 +13,7 @@
 // A wrong arrow is worse than none, so an arrow needs a pictured doer and a pictured thing it's done to in the same clause;
 // otherwise the pictures stand side by side. Endings ("died", "wiped out", "extinct") grey the picture they happened to.
 import { actions, describing, isVerb, said, timePhrases } from "./speech.js"
+import { toSet } from "./sets.js"
 
 // the words between two pictures that say how they're connected
 var PLACE = {
@@ -20,7 +21,7 @@ var PLACE = {
   around: "around", near: "near", beside: "near", between: "near", in: "contains", inside: "contains", into: "contains", within: "contains"
 };
 // "in" is a place only for somewhere things can be inside of ("in the ocean", not "in waves" or "in 1770")
-var CONTAINER = toSet("ocean oceans sea seas lake lakes river rivers pond water box boxes jar bag bags cup bowl house home building room classroom school city town country forest forests desert jungle cave cell cells body stomach blood air atmosphere sky space soil ground earth nest egg shell tube pipe cage tank bottle basket pocket mouth ear eye brain heart lungs".split(" "));
+var CONTAINER = toSet("ocean oceans sea seas lake lakes river rivers pond water box boxes jar bag bags cup bowl house home building room classroom school city town country forest forests desert jungle cave cell cells body stomach blood air atmosphere sky space soil ground earth nest egg shell tube pipe cage tank bottle basket pocket mouth ear eye brain heart lungs");
 var COMBINE = /\b(mix|mixes|mixed|mixing|combine|combines|combined|join|joins|joined|plus|put together)\b/;
 // words that end a clause: a picture past one isn't the doer or the done-to of an action on the other side
 var CLAUSE = /^(that|which|who|whom|whose|when|whenever|if|because|so|but|while|unless|until|whether|although|though|since|where|after|before|then)$/;
@@ -34,7 +35,6 @@ var CAUSE = /^(help|helps|helped|make|makes|made|let|lets)$/;
 var SMALL = /^(the|a|an|my|your|our|their|his|her|its|this|that|these|those|some|many|all|both|each|every|no|two|three|four|five|six|seven|eight|nine|ten|several|few|other|own|big|small|little|new|old|different|same|whole|giant|tiny|huge|young|great)$/;
 // actions that are done with something: "listen to our heart with a stethoscope" (the stethoscope does the listening)
 var WITH_TOOL = /^(listen|listens|listened|look|looks|looked|see|sees|saw|measure|measures|measured|cut|cuts|write|writes|wrote|draw|draws|drew|dig|digs|dug|hit|hits|catch|catches|caught|paint|paints|painted|clean|cleans|cleaned|brush|brushes|brushed|wash|washes|washed|fight|fights|fought|hunt|hunts|hunted|build|builds|built|fix|fixes|fixed|open|opens|opened|stir|stirs|stirred|check|checks|checked|weigh|weighs|weighed|hear|hears|heard|study|studies|studied|cook|cooks|cooked)$/;
-function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
 function byAt(a, b){ return a.at - b.at; }
 
 /** Choose how the pictures of a sentence are joined, when no known action already links them. items: the pictures, in the

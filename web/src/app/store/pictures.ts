@@ -3,9 +3,10 @@ import { toast } from "sonner"
 import { finishActive, hideRecap, refreshFrames, revealTo, startFrame, talkHeading } from "./board.ts"
 import { E, get, set } from "./core.ts"
 import { EXTRA_DEFAULTS, KEYS, save } from "./persist.ts"
-import { onTimer, pause, resetPlayback, wordsAMinute } from "./playback.ts"
+import { clearForNew } from "./lessons.ts"
+import { onTimer, pause, wordsAMinute } from "./playback.ts"
 import { rt } from "./runtime.ts"
-import { curLesson, renderUnsure, updateSource } from "./scenes.ts"
+import { renderUnsure } from "./scenes.ts"
 import { voiceBlurb } from "./speech.ts"
 import { scrollToBoard } from "./text.ts"
 import type { Extra, Prefs, WordNow } from "./types.ts"
@@ -36,13 +37,9 @@ export function showDiagram(key: string, title: string) {
 /** The Pictures panel's "Start a new lesson": a blank lesson with this diagram on its board. A library or saved lesson is
  * cleared; writing that isn't saved stays in the Lesson panel, and the diagram goes up beside it. */
 export function startWithDiagram(key: string, title: string) {
-  const txt = get().script.trim(), L = curLesson()
   if (get().talk) exitTalk(false)
   if (get().listening) stopListening()
-  if (!txt || (L && L.text.trim() === txt)) {
-    set({ lessonId: null, script: "", saveTitle: "", visuals: [], chosen: {} })
-    resetPlayback(); updateSource(); renderUnsure()
-  }
+  clearForNew()
   showDiagram(key, title)
   set({ heading: { tag: "New lesson", color: "var(--sub-mine)", title } })
   toast("New lesson started with “" + title + "”")

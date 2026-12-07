@@ -7,15 +7,13 @@ import type { SceneItem } from "../../engine/index.js"
 type Timer = ReturnType<typeof setTimeout>
 
 /** a live picture, with what was said around it: read again as more is said */
-export type LiveRecent = { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; diagram: Scene | null; after: string[]; found: string; sc: Scene }
+type LiveRecent = { text: string; words: string[]; subject: SceneItem | null; recent: Scene[]; diagram: Scene | null; after: string[]; found: string; sc: Scene }
 export const rt = {
   // the loaded script, word by word, and where playback is
   sentences: [] as { text: string; tokens: string[] }[],
   words: [] as string[],
   wordMap: [] as { s: number; k: number; last: boolean }[],
   idx: 0, timer: undefined as Timer | undefined, scriptText: "", loaded: false,
-  /** beats of the reading pace still to wait before the next sentence (a lesson's rest after each one) */
-  resting: 0,
   // scenes worked out so far (by sentence and where they came from), and lesson-card icons
   cache: {} as Record<string, Scene>, icons: {} as Record<string, string[]>,
   // what has been on the board, so repeats can be left out

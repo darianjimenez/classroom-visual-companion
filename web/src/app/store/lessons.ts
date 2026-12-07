@@ -24,7 +24,8 @@ export function selectLesson(L: Lesson, quiet?: boolean) {
   scrollToBoard()
 }
 /** one of the teacher's saved lessons (not a built-in one) */
-export const isMine = (L: Lesson) => get().mine.some((x) => x.id === L.id)
+const isMine = (L: Lesson) => get().mine.some((x) => x.id === L.id)
+/** one of the teacher's saved lessons, deleted (its pictures' files go too, if no other lesson uses them) */
 export function deleteLesson(L: Lesson) {
   const mine = get().mine.filter((x) => x.id !== L.id)
   set({ mine })
@@ -39,10 +40,16 @@ export function clearLesson() {
   set({ lessonId: null, script: "", saveTitle: "", visuals: [], chosen: {} })
   resetPlayback(); setBoardHeading(); updateSource(); renderUnsure()
 }
-export function newLesson() {
+/** Starting something new: a lesson from the list (built-in or saved) is cleared away, but writing nobody has saved stays,
+ * to come back to */
+export function clearForNew() {
   const txt = get().script.trim(), L = curLesson()
   // a library or saved lesson is safe to clear; unsaved writing is kept
   if (!txt || (L && L.text.trim() === txt)) clearLesson()
+}
+/** the Lesson panel, open on a new script */
+export function newLesson() {
+  clearForNew()
   if (get().talk) exitTalk(false)
   set({ home: false, panel: "script" })
 }
@@ -54,9 +61,10 @@ export function setScript(script: string) {
   setBoardHeading(); updateSource(); renderUnsure()
   if (rt.aiPlan && rt.aiPlan.script !== script.trim()) setAi({ status: "The script changed since Claude's plan. Plan again to use it." })
 }
+/** a saved lesson's id: "my-" and the moment it was saved (account/sync.ts reads that back as its date) */
+const newId = () => { let t = Date.now(); while (get().mine.some((x) => x.id === "my-" + t)) t++; return "my-" + t }
 /** Saves the script, with the teacher's pictures and storyboard, as a new lesson under My lessons. update: save over the
  * teacher's own lesson that is open instead (the Lesson panel's "Save changes"). */
-const newId = () => { let t = Date.now(); while (get().mine.some((x) => x.id === "my-" + t)) t++; return "my-" + t }
 export function saveLesson(update = false) {
   const text = get().script.trim()
   if (!text) { toast("Write a script first."); return }

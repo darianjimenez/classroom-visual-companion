@@ -12,7 +12,7 @@
 // stays on the device, as before.
 import { toast } from "sonner"
 import { accountsOn, connect, type AccountService, type Provider, type Teacher, type VisualFile } from "../account/supabase.ts"
-import { adopt, changes, enqueue, HISTORY_SHOWN, merge, visualsOf, type Entry, type Mine, type Op } from "../account/sync.ts"
+import { adopt, changes, enqueue, HISTORY_SHOWN, merge, same, visualsOf, type Entry, type Mine, type Op } from "../account/sync.ts"
 import { clearVisuals, fromBase64, getVisual, putVisual, toBase64, visualArrived, visualIds } from "../visuals/files.ts"
 import { refreshFrames, setBoardHeading } from "./board.ts"
 import { LESSONS, NEAR_LIST, get, set, subscribe } from "./core.ts"
@@ -21,7 +21,7 @@ import { EXTRA_DEFAULTS, KEYS, drop, load, save } from "./persist.ts"
 import { rt } from "./runtime.ts"
 import { allLessons, curLesson, renderUnsure } from "./scenes.ts"
 import { exitTalk } from "./talk.ts"
-import { plural } from "./text.ts"
+import { plural, randomId } from "./text.ts"
 import type { AppState } from "./types.ts"
 
 export type { Entry, Provider, Teacher }
@@ -56,7 +56,6 @@ const setAccount = (patch: Partial<AccountState>) => set((s) => ({ account: { ..
 const signedIn = () => get().account.status === "in" && !!get().account.teacher
 const mineOf = (s: AppState): Mine => ({ mine: s.mine, extra: s.extra, prefs: s.prefs, history: s.history })
 const now = () => new Date().toISOString()
-const newId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
 
 /** start: called once by the store's init. svcFor is for the tests. */
 export function initAccount(svcFor: () => Promise<AccountService> = connect, on = accountsOn) {
@@ -139,7 +138,6 @@ async function fetchVisuals(inAccount: string[]) {
 /** put the account's copy on the device, without sending it back */
 function show(m: Mine) {
   const s = get(), patch: Partial<AppState> = {}
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   if (!same(s.mine, m.mine)) patch.mine = m.mine
   if (!same(s.extra, m.extra)) patch.extra = m.extra
   if (!same(s.prefs, m.prefs)) patch.prefs = m.prefs
@@ -273,7 +271,7 @@ export function noteFrame(si: number) {
   const s = get()
   if (s.talk) {
     const n = s.frames.length + 1
-    if (!s.frames.length || !talkEntry) { talkEntry = newId(); addEntry({ id: talkEntry, at: now(), kind: "talk", lessonId: null, title: "Just talk", scenes: n }) }
+    if (!s.frames.length || !talkEntry) { talkEntry = randomId(); addEntry({ id: talkEntry, at: now(), kind: "talk", lessonId: null, title: "Just talk", scenes: n }) }
     else countTalk(n)
     return
   }
@@ -284,7 +282,7 @@ export function noteFrame(si: number) {
   // played again soon after (or restarted): the same class
   const last = s.history[0]
   if (last && last.kind === "lesson" && last.lessonId === (lesson?.id ?? null) && last.title === title && Date.now() - Date.parse(last.at) < SAME_CLASS_MS) return
-  addEntry({ id: newId(), at: now(), kind: "lesson", lessonId: lesson?.id ?? null, title, scenes: rt.sentences.length })
+  addEntry({ id: randomId(), at: now(), kind: "lesson", lessonId: lesson?.id ?? null, title, scenes: rt.sentences.length })
 }
 function countTalk(n: number) {
   const h = get().history.find((x) => x.id === talkEntry)

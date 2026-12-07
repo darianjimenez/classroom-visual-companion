@@ -2,7 +2,7 @@
 // the words these find.
 import { RELATION } from "./relations.js"
 import NAMES from "./words/names.json" with { type: "json" }
-function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
+import { toSet } from "./sets.js"
 
 // In written text, a run of capitalised words is a name.
 var NAME_SKIP = toSet(NAMES.notNames);
@@ -20,9 +20,7 @@ function isName(raw, norm, i){
 }
 // Speech-to-text often loses capitals ("rosa parks"), so also treat a known first name, or a title like "mr",
 // and the one or two words after it as a name. A middle name or initial carries on ("martin luther king", "susan b anthony").
-var FIRST_NAMES = {}, NAME_TITLES = toSet(NAMES.titles), NAME_STOP = {};
-NAMES.firstNames.forEach(function(w){ FIRST_NAMES[w] = 1; });
-NAMES.stopAfterName.forEach(function(w){ NAME_STOP[w] = 1; });
+var FIRST_NAMES = toSet(NAMES.firstNames), NAME_TITLES = toSet(NAMES.titles), NAME_STOP = toSet(NAMES.stopAfterName);
 function spokenNames(raw, norm){
   var n = norm.length, mask = [], i, j, took;
   for (i = 0; i < n; i++){

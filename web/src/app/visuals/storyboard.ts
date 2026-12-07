@@ -75,14 +75,15 @@ export function choicesOf(plan: Record<number, PlanItem> | undefined): Record<nu
   return out
 }
 
-const same = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
+/** a sentence as compared: lower case, single spaces */
+const plain = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
 /** The script changed: each choice moves with its sentence (found by its words), and goes if the sentence did. */
 export function carryChoices(before: string[], chosen: Record<number, Choice>, after: string[]): Record<number, Choice> {
   const out: Record<number, Choice> = {}, taken = new Set<number>()
   for (const [key, c] of Object.entries(chosen)) {
     const text = before[Number(key) - 1]
     if (text === undefined) continue
-    const i = after.findIndex((t, k) => !taken.has(k) && same(t) === same(text))
+    const i = after.findIndex((t, k) => !taken.has(k) && plain(t) === plain(text))
     if (i < 0) continue
     taken.add(i)
     out[i + 1] = c

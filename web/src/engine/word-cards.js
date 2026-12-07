@@ -6,7 +6,8 @@ import { keyMarks, makeContext } from "./keywords.js"
 import { clauseStarts, incomplete, onlyAmount, praiseAt, said as said1 } from "./speech.js"
 import { INK, circ, esc, f, pth, rct, sub } from "./primitives.js"
 import { el, iconArt } from "./render.js"
-import { contextual, cueSet, senseOf } from "./senses.js"
+import { contextual, senseOf } from "./senses.js"
+import { toSet } from "./sets.js"
 import CARDS from "./words/word-cards.json" with { type: "json" }
 
 // ---------- word cards ----------
@@ -15,29 +16,29 @@ import CARDS from "./words/word-cards.json" with { type: "json" }
 // (a question, something to do, something to remember, a key word, the topic). So the lesson has no gaps.
 function cw(t){ return String(t).toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9'-]/g, "").replace(/^['-]+|['-]+$/g, ""); }
 // words that carry no idea of their own: shown lighter, and a card needs at least one word that isn't one of these
-var WC_STOP = cueSet(CARDS.stop);
+var WC_STOP = toSet(CARDS.stop);
 // praise and classroom management: a sentence made only of these needs no card ("Great job, that's exactly right")
-var WC_LIGHT = cueSet(CARDS.light);
+var WC_LIGHT = toSet(CARDS.light);
 // said at the start of a sentence just to keep talking; dropped from the card
-var WC_LEAD = cueSet(CARDS.lead);
+var WC_LEAD = toSet(CARDS.lead);
 var CARD_SIGNPOST = new RegExp("^(" + CARDS.signposts.join("|") + ")$");
 // dropped at the start only when a comma follows ("Everyone, look up here"), since "Everyone makes mistakes" means it
-var WC_LEAD_COMMA = cueSet(CARDS.leadComma);
+var WC_LEAD_COMMA = toSet(CARDS.leadComma);
 var WC_STEP = CARDS.step;
-var WC_TAIL = cueSet(CARDS.tail);
-var WC_TAIL_COMMA = cueSet(CARDS.tailComma);
-var WC_TOPIC_VERB = cueSet(CARDS.topicVerb);
-var WC_IMP = cueSet(CARDS.imp);
+var WC_TAIL = toSet(CARDS.tail);
+var WC_TAIL_COMMA = toSet(CARDS.tailComma);
+var WC_TOPIC_VERB = toSet(CARDS.topicVerb);
+var WC_IMP = toSet(CARDS.imp);
 // "Research shows…", "Practice makes…": a word that could be an instruction, followed by a verb, starts a statement instead
-var WC_STATE_NEXT = cueSet(CARDS.stateNext);
-var WC_NOT_IMP_NEXT = cueSet(CARDS.notImpNext);
-var WC_WH = cueSet(CARDS.wh);
-var WC_AUX = cueSet(CARDS.aux);
-var WC_AUX_SUBJ = cueSet(CARDS.auxSubj);
-var WC_NOT_TERM = cueSet(CARDS.notTerm);
-var WC_DET = cueSet(CARDS.det);
-var WC_HEDGE = cueSet(CARDS.hedge);
-var WC_ADJ_ONLY = cueSet(CARDS.adjOnly);
+var WC_STATE_NEXT = toSet(CARDS.stateNext);
+var WC_NOT_IMP_NEXT = toSet(CARDS.notImpNext);
+var WC_WH = toSet(CARDS.wh);
+var WC_AUX = toSet(CARDS.aux);
+var WC_AUX_SUBJ = toSet(CARDS.auxSubj);
+var WC_NOT_TERM = toSet(CARDS.notTerm);
+var WC_DET = toSet(CARDS.det);
+var WC_HEDGE = toSet(CARDS.hedge);
+var WC_ADJ_ONLY = toSet(CARDS.adjOnly);
 var WC_KINDS = {
   question: { label: "Question", color: "#2F6E9E" },
   todo: { label: "To do", color: "#2F7553" },

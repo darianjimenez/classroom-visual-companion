@@ -7,8 +7,8 @@ import RELATIONS from "./words/relations.json" with { type: "json" }
 import CARDS from "./words/word-cards.json" with { type: "json" }
 import SPEECH from "./words/speech.json" with { type: "json" }
 import { SYM_MINOR } from "./vocabulary.js"
+import { toSet } from "./sets.js"
 
-function toSet(list){ var o = {}; list.forEach(function(w){ o[w] = 1; }); return o; }
 var SPLIT_AT = toSet(SPEECH.splitAt);
 var CLAUSE_START = toSet(SPEECH.clauseStart);
 // a word that can't end a sentence: "the", "of", "is", "very", "called"…
@@ -801,4 +801,4 @@ function continues(text){
   if (ws.some(function(w){ return SUBJECT[w] || AUX[w] || CONTRACTED[w]; })) return false;
   return /^(and|or|nor)$/.test(ws[0]) || ws.length >= 3 && /^(and|or)$/.test(ws[ws.length - 2]);
 }
-export { actions, clauseStarts, closing, continues, describing, incomplete, isVerb, leadsIn, onlyAmount, onlyTime, opening, praiseAt, said, sentenceStarts, splitSpoken, talkSubject, timePhrases };
+export { actions, clauseStarts, closing, continues, describing, incomplete, isVerb, leadsIn, onlyAmount, onlyTime, opening, praiseAt, said, splitSpoken, talkSubject, timePhrases };

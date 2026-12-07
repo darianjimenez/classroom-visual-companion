@@ -13,6 +13,8 @@ export function splitSentences(text: string): string[] {
 /** a short sentence can be its own caption */
 export function sentenceCaption(t: string) { return t.split(/\s+/).length <= 16 ? t.replace(/[.!?;:,]+$/, "") : null }
 export function plural(n: number, one: string, many: string) { return n + " " + (n === 1 ? one : many) }
+/** an id no other picture or history entry has (the browser's own random id where it has one) */
+export function randomId() { return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) }
 function isNarrow() { return window.matchMedia("(max-width: 960px)").matches }
 /** on a narrow screen the board is above the lesson list: bring it up, just under the header. A jump, not a glide: the board
  * redrawing for the new lesson cancels a smooth scroll for some lessons, which left the teacher looking at the list */

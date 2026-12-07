@@ -3,7 +3,7 @@
 import { LogitsProcessor, LogitsProcessorList, type AutomaticSpeechRecognitionPipeline, type Tensor } from "@huggingface/transformers"
 
 export type HeardWord = { w: string; p: number }
-export type Heard = { text: string; words: HeardWord[] }
+type Heard = { text: string; words: HeardWord[] }
 
 /** Whisper reads at most 223 tokens of earlier text; a short hint helps most and costs least */
 const HINT_TOKENS = 120

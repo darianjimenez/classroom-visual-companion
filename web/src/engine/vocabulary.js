@@ -4,6 +4,7 @@ import { I } from "./drawings.js"
 import DRAWINGS from "./words/drawings.json" with { type: "json" }
 import EMOJI from "./words/emoji.json" with { type: "json" }
 import RULES from "./words/rules.json" with { type: "json" }
+import { toSet } from "./sets.js"
 
 var VOCAB = DRAWINGS.vocab;
 Object.keys(DRAWINGS.more).forEach(function(k){ VOCAB[k] = DRAWINGS.more[k]; });
@@ -72,8 +73,7 @@ var ASSET_BASE = "";
 function symArt(name){ return '<image href="' + ASSET_BASE + 'symbols/' + String(name).replace(/[^a-z0-9-]/g, "") + '.svg" x="3" y="3" width="94" height="94"/>'; }
 
 // Generic words ("people", "a good question", "great idea", "I'd love to") can join a picture of something else, but never make one alone.
-var WEAK = {};
-RULES.weak.forEach(function(w){ WEAK[w] = 1; });
+var WEAK = toSet(RULES.weak);
 
 // the backdrop a drawing brings with it (a rocket: space); when a scene has several, the first in SETTING_ORDER wins
 var ICON_SETTING = {};

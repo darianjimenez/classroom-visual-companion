@@ -11,10 +11,10 @@ import { E, NEAR_LIST, get, set } from "./core.ts"
 import { setScript } from "./lessons.ts"
 import { rt } from "./runtime.ts"
 import { itemFor, placement, sceneForText, updateSource } from "./scenes.ts"
-import { plural, splitSentences } from "./text.ts"
+import { plural, randomId, splitSentences } from "./text.ts"
 import type { AppState, OwnCard, Scene, StoryboardRow, Visual } from "./types.ts"
 
-const newId = () => "v-" + (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
+const newId = () => "v-" + randomId()
 const isPicture = (f: File) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg|avif|bmp|heic|heif)$/i.test(f.name)
 
 /** start: pictures draw themselves once their files load, and files no lesson uses any more are let go */
@@ -133,7 +133,7 @@ export async function importScript(file: File) {
 
 // ---------- files no lesson uses ----------
 /** the pictures in use: those of the teacher's saved lessons and of the lesson being written */
-export function visualsInUse(): Set<string> {
+function visualsInUse(): Set<string> {
   const s = get()
   return new Set(s.mine.flatMap((L) => L.visuals ?? []).concat(s.visuals).map((v: Visual) => v.id))
 }

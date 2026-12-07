@@ -2,33 +2,34 @@
 import { normalize } from "./lookup.js"
 import { PHRASE_START } from "./phrases.js"
 import SENSES from "./words/senses.json" with { type: "json" }
+import { toSet } from "./sets.js"
 
 // A word whose picture depends on the rest of the lesson: "brush your teeth", "spring" the season or the coil, "3 times 4".
-function cueSet(s){ var o = {}; (Array.isArray(s) ? s : s.split(" ")).forEach(function(w){ o[w] = 1; }); return o; }
-var TEETH = cueSet(SENSES.teeth),
-    PHYS = cueSet(SENSES.phys),
-    CHEM = cueSet(SENSES.chem),
-    LOUD = cueSet(SENSES.loud),
-    SKY = cueSet(SENSES.sky),
-    LIGHT_ENERGY = cueSet(SENSES.lightEnergy),
-    MUSIC = cueSet(SENSES.music),
+var TEETH = toSet(SENSES.teeth),
+    PHYS = toSet(SENSES.phys),
+    CHEM = toSet(SENSES.chem),
+    LOUD = toSet(SENSES.loud),
+    SKY = toSet(SENSES.sky),
+    LIGHT_ENERGY = toSet(SENSES.lightEnergy),
+    MUSIC = toSet(SENSES.music),
     // speech recognizers sometimes write the wrong homophone; where it sits in the sentence usually gives it away
-    MODAL = cueSet(SENSES.modal),
-    WHO = cueSet(SENSES.who),
-    PREP = cueSet(SENSES.prep), BE = cueSet(SENSES.be),
-    BONDS = cueSet(SENSES.bonds),
-    HOMO_NEXT = cueSet(SENSES.homoNext),
-    BRAIN = cueSet(SENSES.brain),
-    STORY = cueSet(SENSES.story),
-    NUM_WORD = cueSet(SENSES.numWord);
-var MONEY = cueSet(SENSES.money), SOUND_LIKE = cueSet(SENSES.soundLike), DIE_BEFORE = cueSet(SENSES.dieBefore);
-var EARTH_TALK = cueSet(SENSES.earthTalk), SOLAR_TALK = cueSet(SENSES.solarTalk);
-var MAIL = cueSet(SENSES.mailCues), FOOD_CHAIN = cueSet(SENSES.foodChainCues), BODY = cueSet(SENSES.bodyCues);
+    MODAL = toSet(SENSES.modal),
+    WHO = toSet(SENSES.who),
+    PREP = toSet(SENSES.prep), BE = toSet(SENSES.be),
+    BONDS = toSet(SENSES.bonds),
+    HOMO_NEXT = toSet(SENSES.homoNext),
+    BRAIN = toSet(SENSES.brain),
+    STORY = toSet(SENSES.story),
+    NUM_WORD = toSet(SENSES.numWord);
+var MONEY = toSet(SENSES.money), SOUND_LIKE = toSet(SENSES.soundLike), DIE_BEFORE = toSet(SENSES.dieBefore);
+var EARTH_TALK = toSet(SENSES.earthTalk), SOLAR_TALK = toSet(SENSES.solarTalk);
+var MAIL = toSet(SENSES.mailCues), FOOD_CHAIN = toSet(SENSES.foodChainCues), BODY = toSet(SENSES.bodyCues);
+// the picture a meaning gets: an emoji, or one of the hand-drawn pictures
+function em(e){ return { emoji: e, key: "m:" + e }; }
+function ic(k){ return { icon: k, key: "i:" + k }; }
 function isNum(t){ return t != null && (/^\d/.test(t) || !!NUM_WORD[normalize(t)]); }
 function contextual(w, i, raw, cues){
   var pv = normalize(raw[i - 1] || ""), nx = normalize(raw[i + 1] || "");
-  function em(e){ return { emoji: e, key: "m:" + e }; }
-  function ic(k){ return { icon: k, key: "i:" + k }; }
   switch (w){
     case "brush": case "brushing": return hasCue(cues, TEETH) ? em("🪥") : undefined;
     case "spring": case "springs": return hasCue(cues, PHYS) ? undefined : em("🌸");
@@ -72,73 +73,71 @@ function contextual(w, i, raw, cues){
     // consumers in a food chain eat; they don't shop
     case "consumer": case "consumers": return hasCue(cues, FOOD_CHAIN) ? null : undefined;
     // "the arrow shows where the energy goes": a drawn arrow, not a bow and arrow
-    case "arrow": case "arrows": return /^(bow|bows|archer|archery|target)$/.test(pv) || hasCue(raw.map(normalize), cueSet("bow archer archery shoot shoots target")) ? undefined : em("➡️");
+    case "arrow": case "arrows": return /^(bow|bows|archer|archery|target)$/.test(pv) || hasCue(raw.map(normalize), toSet("bow archer archery shoot shoots target")) ? undefined : em("➡️");
     // "go back to your table", "each table has a bag", "your table group": the furniture, not a data table
     case "table": case "tables": return /^(your|our|my|their|each|every)$/.test(pv) || nx === "group" || nx === "groups" ? ic("table") : undefined;
     // learning stations at centre time aren't train stations
-    case "station": case "stations": return hasCue(raw.map(normalize), cueSet("train trains railway subway bus police fire")) ? undefined : null;
+    case "station": case "stations": return hasCue(raw.map(normalize), toSet("train trains railway subway bus police fire")) ? undefined : null;
     // "the layers press down": pressing, not a printing press
     case "press": case "presses": case "pressed": return /^(down|on|together|the|it|them|against|into|hard)$/.test(nx) ? null : undefined;
     // a cactus's spines, not spinning; otherwise a backbone
-    case "spine": case "spines": return hasCue(cues, cueSet("cactus cacti porcupine hedgehog plant plants")) ? ic("cactus") : ic("bone");
+    case "spine": case "spines": return hasCue(cues, toSet("cactus cacti porcupine hedgehog plant plants")) ? ic("cactus") : ic("bone");
     case "element": case "elements": return hasCue(cues, STORY) ? null : undefined;
     // "a strong brick house", "the cell wall is stiff and strong": a muscle only for a body
     case "strong": case "stronger": return hasCue(raw.map(normalize), BODY) ? undefined : null;
     // "a mother butterfly lays eggs": the butterfly's mother, not a woman
     case "mother": case "father": case "mom": case "dad": return nx && !/^(of|and|is|was|said|says|told|tells|has|had|will|would|can|who|to|in|at|on)$/.test(nx) && !/s$/.test(pv) ? null : undefined;
     // the New Deal's programs, not computer programs
-    case "program": case "programs": return hasCue(cues, cueSet("code coding computer computers python app apps loop loops programmer programmers software")) ? undefined : null;
+    case "program": case "programs": return hasCue(cues, toSet("code coding computer computers python app apps loop loops programmer programmers software")) ? undefined : null;
     case "motion": case "motions": return pv === "hand" ? null : undefined;
     // "switch the numbers around": swapping, not a light switch
     case "switch": return /^(the|it|them|places|sides|to|around|seats)$/.test(nx) ? null : undefined;
-    case "code": return hasCue(cues, cueSet("computer computers coding coder program programs python app loop loops")) ? undefined : null;
+    case "code": return hasCue(cues, toSet("computer computers coding coder program programs python app loop loops")) ? undefined : null;
     case "crater": case "craters": return null;
     // gas for a car, or in prices, is fuel; in science it's the state of matter
-    case "gas": return hasCue(raw.map(normalize), cueSet("car cars truck trucks drive driving gasoline fuel tank pump rent prices needs")) ? em("⛽") : undefined;
+    case "gas": return hasCue(raw.map(normalize), toSet("car cars truck trucks drive driving gasoline fuel tank pump rent prices needs")) ? em("⛽") : undefined;
     // the moon's phases are its shapes; "four phases" of mitosis aren't
-    case "phase": case "phases": return hasCue(cues, cueSet("moon moons crescent waxing waning lunar")) ? undefined : null;
+    case "phase": case "phases": return hasCue(cues, toSet("moon moons crescent waxing waning lunar")) ? undefined : null;
     // "it drops its sediment", "wind drops sand": dropping, not drops of water
     case "drops": return nx && !/^(of|on|are|were|fall|fell|form|formed|and|in)$/.test(nx) && pv !== "water" && pv !== "rain" ? null : undefined;
     // "the mouth of a river"
-    case "mouth": return nx === "of" && /^(river|rivers|the|a)$/.test(normalize(raw[i + 2] || "")) && hasCue(raw.map(normalize), cueSet("river rivers delta deltas")) ? ic("river") : undefined;
+    case "mouth": return nx === "of" && /^(river|rivers|the|a)$/.test(normalize(raw[i + 2] || "")) && hasCue(raw.map(normalize), toSet("river rivers delta deltas")) ? ic("river") : undefined;
     // "the whole side", "the whole thing": all of it, not a whole in fractions
     case "whole": return nx && !/^(is|and|or|into|in|divided|cut|pizza|number|numbers)$/.test(nx) ? null : undefined;
     // the programming language
-    case "python": return hasCue(cues, cueSet("code coding computer computers program programs loop loops print variable")) ? ic("computer") : undefined;
+    case "python": return hasCue(cues, toSet("code coding computer computers program programs loop loops print variable")) ? ic("computer") : undefined;
     // the planet, in a talk about space
     case "mercury": return hasCue(cues, SKY) ? ic("planet") : undefined;
     // "no matter what", "why it matters": not matter in physics
     case "matter": return /^(no|doesn't|doesnt|what|that|really)$/.test(pv) ? null : undefined;
     case "matters": return null;
     // producers in an economy make and sell things; in a food chain they're plants
-    case "producer": case "producers": return hasCue(cues, cueSet("price prices sell sells sold buy buys money market markets supply demand consumers profit goods")) && !hasCue(cues, cueSet("chain chains herbivore herbivores carnivore decomposers")) ? ic("factory") : undefined;
+    case "producer": case "producers": return hasCue(cues, toSet("price prices sell sells sold buy buys money market markets supply demand consumers profit goods")) && !hasCue(cues, toSet("chain chains herbivore herbivores carnivore decomposers")) ? ic("factory") : undefined;
     // "for safety", "stay safe": a fire extinguisher only when it's about fire
-    case "safety": return hasCue(cues, cueSet("fire fires firefighter firefighters smoke flame flames")) ? undefined : null;
+    case "safety": return hasCue(cues, toSet("fire fires firefighter firefighters smoke flame flames")) ? undefined : null;
     // a bag of marbles in a probability lesson; marble the stone in a rock lesson
-    case "marbles": return hasCue(cues, cueSet("rock rocks stone statue statues limestone metamorphic")) ? undefined : null;
+    case "marbles": return hasCue(cues, toSet("rock rocks stone statue statues limestone metamorphic")) ? undefined : null;
     // "the speaker might say": a person talking, not a loudspeaker
-    case "speaker": case "speakers": return hasCue(raw.map(normalize), cueSet("music song songs volume loud sound sounds audio bluetooth phone radio")) ? undefined : ic("speech");
+    case "speaker": case "speakers": return hasCue(raw.map(normalize), toSet("music song songs volume loud sound sounds audio bluetooth phone radio")) ? undefined : ic("speech");
     // "the colors across from each other on the wheel": the colour wheel
-    case "wheel": return hasCue(cues, cueSet("color colors colour colours primary secondary complementary paint")) ? ic("palette")
-      : hasCue(raw.map(normalize), cueSet("pulley pulleys machine machines axle gear gears lever")) ? ic("gear") : undefined;
+    case "wheel": return hasCue(cues, toSet("color colors colour colours primary secondary complementary paint")) ? ic("palette")
+      : hasCue(raw.map(normalize), toSet("pulley pulleys machine machines axle gear gears lever")) ? ic("gear") : undefined;
     // "the area might get red": a place on the body, not area in maths
-    case "area": case "areas": return hasMathCue(raw.map(normalize)) || hasCue(cues, cueSet("perimeter square squares length width rectangle shape shapes units")) ? undefined : null;
+    case "area": case "areas": return hasMathCue(raw.map(normalize)) || hasCue(cues, toSet("perimeter square squares length width rectangle shape shapes units")) ? undefined : null;
     // "twelve bronze tablets": written laws, not a tablet computer
-    case "tablet": case "tablets": return hasCue(raw.map(normalize), cueSet("bronze stone clay laws law carved written")) ? ic("scroll") : undefined;
+    case "tablet": case "tablets": return hasCue(raw.map(normalize), toSet("bronze stone clay laws law carved written")) ? ic("scroll") : undefined;
   }
   return undefined;
 }
 
 // Words with more than one meaning: the rest of the talk decides (the sentence, what came before and, live, what comes next).
 var CUE = {};
-Object.keys(SENSES.cues).forEach(function(k){ CUE[k] = cueSet(SENSES.cues[k]); });
-var BIO = cueSet(SENSES.bio);
-var COMPUTER_CUES = cueSet(SENSES.computerCues);
+Object.keys(SENSES.cues).forEach(function(k){ CUE[k] = toSet(SENSES.cues[k]); });
+var BIO = toSet(SENSES.bio);
+var COMPUTER_CUES = toSet(SENSES.computerCues);
 
 function senseOf(w, i, norm, cues){
   var pv = norm[i - 1] || "", nx = norm[i + 1] || "";
-  function em(e){ return { emoji: e, key: "m:" + e }; }
-  function ic(k){ return { icon: k, key: "i:" + k }; }
   function L(set){ return hasCue(norm, set); }
   function W(set){ return hasCue(cues, set); }
   // which of two meanings the talk points to: this sentence first, then what was said around it (1, 2, or 0 for no telling)
@@ -212,11 +211,11 @@ function senseOf(w, i, norm, cues){
 }
 // Words that are nouns with a picture but also everyday verbs: right after "to", "can", "you", "we"... they're the verb ("train your dog",
 // "likes to bark", "let's face it"), and the noun's picture would only confuse.
-var NOUN_VERB = cueSet(SENSES.nounVerb);
-var VERB_BEFORE = cueSet(SENSES.verbBefore);
+var NOUN_VERB = toSet(SENSES.nounVerb);
+var VERB_BEFORE = toSet(SENSES.verbBefore);
 // Does a phrase stop mid-idea? Then live talk joins it to the next one instead of drawing it alone
 // ("we're learning about American" … "football", "the power" … "plant", "put it in the" … "fridge").
-var DANGLE = cueSet(SENSES.dangle);
+var DANGLE = toSet(SENSES.dangle);
 function dangling(text){
   var ws = String(text).split(/\s+/).filter(Boolean).map(normalize).filter(Boolean);
   // two words wait for more ("the power" … "plant"), unless they're a whole answer: "a fox", "the sun"
@@ -226,11 +225,11 @@ function dangling(text){
   if (/^(is|are|was|were)$/.test(last) && /^(it|they|we|you|he|she|that|this|what|where|who|how|which)$/.test(prev)) return false;
   return !!DANGLE[last] || (!!PHRASE_START[last] && !VERB_BEFORE[last] && ws.length <= 7);
 }
-var NEEDS_DET = cueSet(SENSES.needsDet);
-var NOUN_DET = cueSet(SENSES.nounDet);
-var NOUN_ADJ = cueSet(SENSES.nounAdj);
+var NEEDS_DET = toSet(SENSES.needsDet);
+var NOUN_DET = toSet(SENSES.nounDet);
+var NOUN_ADJ = toSet(SENSES.nounAdj);
 // after "the rings", "the trains": still the things themselves
-var NOUN_AFTER = cueSet(["are", "were", "is", "was", "have", "had", "can", "will", "and", "or", "of", "in", "on"]);
+var NOUN_AFTER = toSet(["are", "were", "is", "was", "have", "had", "can", "will", "and", "or", "of", "in", "on"]);
 function usedAsVerb(w, i, norm){
   if (NEEDS_DET[w] && !NOUN_DET[norm[i - 1]] && !(NOUN_ADJ[norm[i - 1]] && NOUN_DET[norm[i - 2]])) return true;
   if (!NOUN_VERB[w]) return false;
@@ -241,9 +240,9 @@ function usedAsVerb(w, i, norm){
 }
 
 // Fraction pictures (pizza, halves...) only make sense in a maths sentence; "the whole cycle" must not show a pizza.
-var MATH_ONLY = cueSet(SENSES.mathOnly);
-var MATH_CUES = cueSet(SENSES.mathCues);
+var MATH_ONLY = toSet(SENSES.mathOnly);
+var MATH_CUES = toSet(SENSES.mathCues);
 function hasMathCue(norm){ for (var k = 0; k < norm.length; k++) if (MATH_CUES[norm[k]] || MATH_CUES[norm[k].replace(/s$/, "")]) return true; return false; }
-var FRACTION_TALK = cueSet(SENSES.fractionTalk);
+var FRACTION_TALK = toSet(SENSES.fractionTalk);
 function hasCue(norm, cues){ for (var k = 0; k < norm.length; k++) if (cues[norm[k]]) return true; return false; }
-export { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, cueSet, dangling, hasCue, hasMathCue, senseOf, usedAsVerb };
+export { COMPUTER_CUES, CUE, FRACTION_TALK, MATH_ONLY, contextual, dangling, hasCue, hasMathCue, senseOf, usedAsVerb };

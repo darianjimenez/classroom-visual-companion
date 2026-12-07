@@ -33,7 +33,7 @@ export const modelKey = (m: WhisperModel) => m.id + "|" + m.device
 
 /** the models worth trying on this computer, most accurate first: small needs a graphics card that does 16-bit sums, base
  * runs on any graphics card or (more slowly) on the processor, and tiny keeps up anywhere */
-export function ladder(d: Device): WhisperModel[] {
+function ladder(d: Device): WhisperModel[] {
   return d.gpu ? (d.f16 ? [MODELS.mostAccurate, MODELS.accurateGpu, MODELS.quick] : [MODELS.accurateGpu, MODELS.quick]) : [MODELS.accurate, MODELS.quick]
 }
 
