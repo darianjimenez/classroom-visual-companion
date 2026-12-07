@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-const FILTERS = [{ value: "All", label: "All subjects" }].concat(SUBJECTS.filter((s) => s !== "My lessons").map((s) => ({ value: s, label: s })))
+const FILTERS = [{ value: "All", label: "All subjects" }].concat(SUBJECTS.filter((s) => s !== "My lessons" && s !== "Getting started").map((s) => ({ value: s, label: s })))
 
 function LessonRow({ L, active, showSubject }: { L: Lesson; active: boolean; showSubject: boolean }) {
   const a = useApp((s) => s.actions)

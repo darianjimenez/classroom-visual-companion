@@ -11,9 +11,10 @@ export const E = SceneEngine
 E.setAssetBase(BASE)
 export const LESSONS = BUILT_IN
 
-export const SUBJECTS = ["Science", "History", "Math", "Reading", "Health", "My lessons"]
+// "Getting started" holds the lesson about Plato itself, at the top of the list; it isn't a school subject to filter by
+export const SUBJECTS = ["Getting started", "Science", "History", "Math", "Reading", "Health", "My lessons"]
 export const SUBJECT_COLORS: Record<string, string> = {
-  Science: "var(--sub-science)", History: "var(--sub-history)", Math: "var(--sub-math)",
+  "Getting started": "var(--brand)", Science: "var(--sub-science)", History: "var(--sub-history)", Math: "var(--sub-math)",
   Reading: "var(--sub-reading)", Health: "var(--sub-health)", "My lessons": "var(--sub-mine)",
 }
 export const PACES = [{ wpm: 100, label: "Slow" }, { wpm: 130, label: "Normal" }, { wpm: 170, label: "Fast" }]

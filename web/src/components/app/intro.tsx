@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   { icon: Sparkles, title: "Welcome to Plato",
     body: "Plato puts a simple picture of each idea on the board as you teach, so students can see what they hear. This short tour shows you everything it does, one part at a time." },
   { target: ["lesson-list"], icon: BookOpen, title: "Ready-made lessons",
-    body: LESSONS.length + " lessons in science, history, math, reading and health. Search them or filter by subject. Lessons you write or change are kept under My lessons." },
+    body: LESSONS.filter((L) => L.subject !== "Getting started").length + " lessons in science, history, math, reading and health, and a short one about Plato itself. Search them or filter by subject. Lessons you write or change are kept under My lessons." },
   { target: ["start", "board"], icon: Play, title: "Start a lesson",
     body: "Start lesson reads it at your pace and draws each idea. One sentence at a time waits for you to move on. Read it aloud follows your voice as you read the script to the class." },
   { target: ["controls"], icon: SkipForward, title: "The controls",

@@ -58,7 +58,13 @@ export const LESSONS = [
   { id: "habits", subject: "Health", grade: "Grades K–4", title: "Healthy habits", text:
     "Healthy habits keep your body strong. Eating fruit and vegetables gives you energy. Sleep helps your brain remember what you learned. Washing your hands with soap stops germs from spreading. Exercise makes your heart and muscles stronger." },
   { id: "immune", subject: "Health", grade: "Grades 4–7", title: "Your immune system", text:
-    "Your immune system protects you from germs. When a virus enters the body, white blood cells attack it. A vaccine trains the immune system to recognize the virus early. That shield of protection keeps you healthy." }
+    "Your immune system protects you from germs. When a virus enters the body, white blood cells attack it. A vaccine trains the immune system to recognize the virus early. That shield of protection keeps you healthy." },
+
+  // ---------------- Getting started ----------------
+  // Plato telling a class (or a room of teachers) what it is, in its own pictures. Last here, so the water cycle stays the
+  // first lesson (the one the tour shows as its example); the lesson list puts it at the top, under Getting started.
+  { id: "welcome", subject: "Getting started", grade: "About a minute", title: "Welcome to Plato", text:
+    "Welcome to Plato, an app that draws pictures while you teach. Each idea goes up on the board the moment you say it. Students see what they hear, so new ideas are easier to follow and remember. Pick a ready-made lesson, and Plato reads it at your pace. Or read it aloud yourself, and the microphone follows your voice. In Just talk there's no script at all: you just teach, and the pictures follow. They build into a flow chart that shows how the ideas connect. Say the water cycle, and its labelled diagram appears. If a picture is wrong, tap the word and choose a better one. You can write your own lessons and add your own photos and slides. Plato never records or keeps what is said in class. Now it's your turn: just talk, pick a lesson, or write your own." }
 ];
 
 // Hand-tuned scenes for the library lessons (same shape as Claude's plan).
@@ -72,6 +78,19 @@ export const LESSONS = [
     return p;
   }
   var PLANS = {
+    "welcome": {
+      1: P(["speech"], "becomes", "draws", ["picture"], { speech: "you teach", picture: "pictures" }, { set: "class" }),
+      2: P(["idea2"], "leads", "goes up on", ["chalkboard"], { idea2: "each idea", chalkboard: "the board" }, { set: "class" }),
+      3: P(["ear", "eye"], "leads", "hear & see", ["brain"], { ear: "hear", eye: "see", brain: "remember" }),
+      4: P(["book"], "becomes", "at your pace", ["picture"], { book: "ready-made lesson", picture: "pictures" }),
+      5: P(["speech"], "leads", "heard by", ["microphone"], { speech: "your voice" }, { then: ["leads", "keeps your place", ["book"]] }),
+      6: P(["microphone"], "becomes", "just teach", ["picture"], { microphone: "Just talk", picture: "pictures" }),
+      7: P(["picture"], "becomes", "build into", ["sorting"], { picture: "pictures", sorting: "flow chart" }),
+      9: P(["hand"], "leads", "tap to change", ["picture"], { hand: "tap the word", picture: "a better picture" }),
+      10: P(["pencil", "camera"], "and", "", [], { pencil: "your lessons", camera: "your photos" }, { set: "class" }),
+      11: P(["speech", "microphone"], "not", "not recorded", [], { speech: "what's said", microphone: "recording" }),
+      12: P(["microphone", "book", "pencil"], "and", "", [], { microphone: "just talk", book: "a lesson", pencil: "your own" })
+    },
     "photosynthesis": {
       1: P(["sprout"], "becomes", "make their own", ["apple"], { sprout: "plants", apple: "food" }),
       3: P(["sprout"], "pulls", "pull up", ["drop"], { sprout: "roots", drop: "water" }, { set: "land" }),
