@@ -591,44 +591,39 @@
    "svg": "5d43379d5fe0"
   },
   "welcome 2": {
-   "tuned": "see what they hear=i:eye → remember=i:brain ‹Students see what they hear, so new ideas are easier to remember›",
-   "rule": "students=i:person · ideas=i:bulb ‹Students see what they hear, so new ideas are easier to remember›",
-   "svg": "550339b700f2"
+   "tuned": "see what they hear=i:eye → ideas stick=i:brain ‹Students see what they hear, so ideas stick›",
+   "rule": "students=i:person · ideas=i:bulb ‹Students see what they hear, so ideas stick›",
+   "svg": "1b9732a975b8"
   },
   "welcome 3": {
-   "tuned": "ready-made lesson=i:book plays at→ your pace=i:speedometer ‹Pick a ready-made lesson, and Plato plays it at your pace›",
-   "rule": "[To do] Pick a READY-MADE LESSON, and PLATO plays it at your PACE",
-   "svg": "8f45cc244a86"
+   "tuned": "ready-made lesson=i:book → your pace=i:speedometer ‹Play a ready-made lesson at your pace›",
+   "rule": "[Key idea] Play a READY-MADE lesson at your PACE",
+   "svg": "2f1a87cba016"
   },
   "welcome 4": {
-   "tuned": "just talk=i:speech —no— script=i:notebook ‹Or just talk, with no script at all: teach the way you always do›",
-   "rule": "[Key idea] Or just talk, with no SCRIPT at all: teach the way you always do",
-   "svg": "688bb50d7fdf"
+   "tuned": "just talk=i:speech —no— script=i:notebook ‹Or just talk, with no script at all›",
+   "rule": "—",
+   "svg": "df611bdba0e4"
   },
   "welcome 5": {
-   "tuned": "each idea=i:idea2 links into→ flow chart=i:sorting ‹Each idea links to the one before, building a flow chart of the whole talk›",
-   "rule": "idea=i:bulb · chart=i:chart ‹Each idea links to the one before, building a flow chart of the whole talk›",
-   "svg": "6328dd3cc171"
+   "tuned": null,
+   "rule": "DIAGRAM watercycle ‹Name a big topic, like the water cycle, and its diagram appears›",
+   "svg": "47625a87bb2c"
   },
   "welcome 6": {
-   "tuned": null,
-   "rule": "DIAGRAM watercycle ‹Name a big topic, like the water cycle, and its labelled diagram appears›",
-   "svg": "c4d52f71b9af"
+   "tuned": "tap its word=i:hand choose another→ a better one=i:thumbsup ‹If a drawing misses, tap its word and choose another›",
+   "rule": "drawing=i:pencil (misses) ‹If a drawing misses, tap its word and choose another›",
+   "svg": "f372bb3fa437"
   },
   "welcome 7": {
-   "tuned": "tap its word=i:hand choose another→ a better one=i:thumbsup ‹If a drawing misses the mark, tap its word and choose another›",
-   "rule": "drawing=i:pencil ‹If a drawing misses the mark, tap its word and choose another›",
-   "svg": "2281ea9e9b10"
+   "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is ever recorded›",
+   "rule": "[Key idea] Nothing said in class is ever RECORDED",
+   "svg": "78fe5b60bbc3"
   },
   "welcome 8": {
-   "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is ever recorded or kept›",
-   "rule": "[Key idea] Nothing said in class is ever RECORDED or kept",
-   "svg": "d1ba84ce32d7"
-  },
-  "welcome 9": {
-   "tuned": "your turn=i:choice ‹It's your turn: start talking, open a lesson, or write one›",
-   "rule": "write=s:write ‹It's your turn: start talking, open a lesson, or write one›",
-   "svg": "1be1508f089b"
+   "tuned": "your turn=i:choice ‹It's your turn: start talking, or pick a lesson›",
+   "rule": "[Key idea] It's your TURN: start talking, or pick a lesson",
+   "svg": "8dcb8b2b1b13"
   }
  },
  "lectures": {

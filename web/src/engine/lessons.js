@@ -63,8 +63,8 @@ export const LESSONS = [
   // ---------------- Getting started ----------------
   // Plato telling a class (or a room of teachers) what it is, in its own pictures. Last here, so the water cycle stays the
   // first lesson (the one the tour shows as its example); the lesson list puts it at the top, under Getting started.
-  { id: "welcome", subject: "Getting started", grade: "About a minute", title: "Welcome to Plato", pace: 120, rest: 2, text:
-    "Welcome to Plato: as you teach, it draws your ideas on the board. Students see what they hear, so new ideas are easier to remember. Pick a ready-made lesson, and Plato plays it at your pace. Or just talk, with no script at all: teach the way you always do. Each idea links to the one before, building a flow chart of the whole talk. Name a big topic, like the water cycle, and its labelled diagram appears. If a drawing misses the mark, tap its word and choose another. Nothing said in class is ever recorded or kept. Now it's your turn: start talking, open a lesson, or write one." }
+  { id: "welcome", subject: "Getting started", grade: "Under a minute", title: "Welcome to Plato", pace: 130, rest: 1, text:
+    "Welcome to Plato: as you teach, it draws your ideas on the board. Students see what they hear, so ideas stick. Play a ready-made lesson at your pace. Or just talk, with no script at all. Name a big topic, like the water cycle, and its diagram appears. If a drawing misses, tap its word and choose another. Nothing said in class is ever recorded. Now it's your turn: start talking, or pick a lesson." }
 ];
 
 // Hand-tuned scenes for the library lessons (same shape as Claude's plan).
@@ -79,17 +79,16 @@ export const LESSONS = [
   }
   var PLANS = {
     "welcome": {
-      // one storyboard on lined paper, two pictures at most, and no picture twice: each sentence shows something the others
-      // don't (6 is the water cycle's own diagram, which naming the topic brings up). pace and rest, above: nobody reads
-      // along to this one, so it goes no faster than 120 words a minute and each finished scene stays up a moment
+      // about 40 seconds, on lined paper, two pictures at most, and no picture twice: each sentence shows something the others
+      // don't (5 is the water cycle's own diagram, which naming the topic brings up). pace and rest, above: it goes no faster
+      // than a normal reading pace, and each finished scene stays up a moment before the next
       1: P(["person"], "leads", "draws", ["chalkboard"], { person: "you teach", chalkboard: "the board" }, { set: "class" }),
-      2: P(["eye"], "leads", "", ["brain"], { eye: "see what they hear", brain: "remember" }, { set: "class" }),
-      3: P(["book"], "leads", "plays at", ["speedometer"], { book: "ready-made lesson", speedometer: "your pace" }, { set: "class" }),
+      2: P(["eye"], "leads", "", ["brain"], { eye: "see what they hear", brain: "ideas stick" }, { set: "class" }),
+      3: P(["book"], "leads", "", ["speedometer"], { book: "ready-made lesson", speedometer: "your pace" }, { set: "class" }),
       4: P(["speech", "notebook"], "not", "no", [], { speech: "just talk", notebook: "script" }, { set: "class" }),
-      5: P(["idea2"], "becomes", "links into", ["sorting"], { idea2: "each idea", sorting: "flow chart" }, { set: "class" }),
-      7: P(["hand"], "leads", "choose another", ["thumbsup"], { hand: "tap its word", thumbsup: "a better one" }, { set: "class" }),
-      8: P(["group", "video"], "not", "never", [], { group: "class", video: "recorded" }, { set: "class" }),
-      9: P(["choice"], null, "", [], { choice: "your turn" }, { set: "class" })
+      6: P(["hand"], "leads", "choose another", ["thumbsup"], { hand: "tap its word", thumbsup: "a better one" }, { set: "class" }),
+      7: P(["group", "video"], "not", "never", [], { group: "class", video: "recorded" }, { set: "class" }),
+      8: P(["choice"], null, "", [], { choice: "your turn" }, { set: "class" })
     },
     "photosynthesis": {
       1: P(["sprout"], "becomes", "make their own", ["apple"], { sprout: "plants", apple: "food" }),
