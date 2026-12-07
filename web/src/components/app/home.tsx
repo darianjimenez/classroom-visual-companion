@@ -1,5 +1,5 @@
 // The home screen: where the app opens (after the first visit's tour) and where the logo goes. The question and what Plato
-// does on one side, a picture of it in a class on the other, with the 40-second welcome for someone new. Under them the three
+// does on one side, a picture of it in a class on the other, with the 35-second welcome for someone new. Under them the three
 // ways in, each showing a piece of what it opens (Plato's own pictures and lessons, not icons standing for them), then the
 // teacher's own lessons to pick up again. Nothing goes on the board until they choose.
 import * as React from "react"
@@ -35,7 +35,7 @@ export function Home() {
               <Play className="ml-0.5 size-5 fill-current" aria-hidden="true" />
             </span>
             <span>
-              <span className="block font-semibold underline-offset-4 group-hover:underline">Watch the 40-second welcome</span>
+              <span className="block font-semibold underline-offset-4 group-hover:underline">Watch the 35-second welcome</span>
               <span className="block text-sm text-muted-foreground">New here? Plato shows what it does, in its own pictures.</span>
             </span>
           </button>

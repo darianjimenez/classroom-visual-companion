@@ -586,9 +586,9 @@
    "svg": "4df215f02a77"
   },
   "welcome 1": {
-   "tuned": "you teach=i:person draws→ the board=i:chalkboard ‹Welcome to Plato: as you teach, it draws your ideas on the board›",
-   "rule": "draws=s:draw · ideas=i:bulb ‹Welcome to Plato: as you teach, it draws your ideas on the board›",
-   "svg": "5d43379d5fe0"
+   "tuned": "you teach=i:person draws→ the board=i:chalkboard ‹As you teach, Plato draws your ideas on the board›",
+   "rule": "draws=s:draw · ideas=i:bulb ‹As you teach, Plato draws your ideas on the board›",
+   "svg": "01a269f3f4bc"
   },
   "welcome 2": {
    "tuned": "see what they hear=i:eye → ideas stick=i:brain ‹Students see what they hear, so ideas stick›",
@@ -601,29 +601,29 @@
    "svg": "2f1a87cba016"
   },
   "welcome 4": {
-   "tuned": "just talk=i:speech —no— script=i:notebook ‹Or just talk, with no script at all›",
+   "tuned": "just talk=i:speech —no— script=i:notebook ‹Or just talk, with no script›",
    "rule": "—",
    "svg": "df611bdba0e4"
   },
   "welcome 5": {
    "tuned": null,
-   "rule": "DIAGRAM watercycle ‹Name a big topic, like the water cycle, and its diagram appears›",
-   "svg": "47625a87bb2c"
+   "rule": "DIAGRAM watercycle ‹Name a topic, like the water cycle: its diagram appears›",
+   "svg": "70d0a462f925"
   },
   "welcome 6": {
-   "tuned": "tap its word=i:hand choose another→ a better one=i:thumbsup ‹If a drawing misses, tap its word and choose another›",
-   "rule": "drawing=i:pencil (misses) ‹If a drawing misses, tap its word and choose another›",
-   "svg": "f372bb3fa437"
+   "tuned": "tap a word=i:hand change→ a better one=i:thumbsup ‹Tap a word to change its picture›",
+   "rule": "[Key idea] TAP a word to change its PICTURE",
+   "svg": "cc49c14e9b02"
   },
   "welcome 7": {
-   "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is ever recorded›",
-   "rule": "[Key idea] Nothing said in class is ever RECORDED",
-   "svg": "78fe5b60bbc3"
+   "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is recorded›",
+   "rule": "[Key idea] Nothing said in class is RECORDED",
+   "svg": "e9d5efb2a9fd"
   },
   "welcome 8": {
-   "tuned": "your turn=i:choice ‹It's your turn: start talking, or pick a lesson›",
-   "rule": "[Key idea] It's your TURN: start talking, or pick a lesson",
-   "svg": "8dcb8b2b1b13"
+   "tuned": "your turn=i:choice ‹Your turn: start talking, or pick a lesson›",
+   "rule": "[Key idea] Your TURN: start talking, or pick a lesson",
+   "svg": "410b5946a1c7"
   }
  },
  "lectures": {

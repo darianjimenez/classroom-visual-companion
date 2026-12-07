@@ -64,7 +64,7 @@ export const LESSONS = [
   // Plato telling a class (or a room of teachers) what it is, in its own pictures. Last here, so the water cycle stays the
   // first lesson (the one the tour shows as its example); the lesson list puts it at the top, under Getting started.
   { id: "welcome", subject: "Getting started", grade: "Under a minute", title: "Welcome to Plato", pace: 130, rest: 1, text:
-    "Welcome to Plato: as you teach, it draws your ideas on the board. Students see what they hear, so ideas stick. Play a ready-made lesson at your pace. Or just talk, with no script at all. Name a big topic, like the water cycle, and its diagram appears. If a drawing misses, tap its word and choose another. Nothing said in class is ever recorded. Now it's your turn: start talking, or pick a lesson." }
+    "As you teach, Plato draws your ideas on the board. Students see what they hear, so ideas stick. Play a ready-made lesson at your pace. Or just talk, with no script. Name a topic, like the water cycle: its diagram appears. Tap a word to change its picture. Nothing said in class is recorded. Your turn: start talking, or pick a lesson." }
 ];
 
 // Hand-tuned scenes for the library lessons (same shape as Claude's plan).
@@ -79,14 +79,14 @@ export const LESSONS = [
   }
   var PLANS = {
     "welcome": {
-      // about 40 seconds, on lined paper, two pictures at most, and no picture twice: each sentence shows something the others
+      // about 35 seconds, on lined paper, two pictures at most, and no picture twice: each sentence shows something the others
       // don't (5 is the water cycle's own diagram, which naming the topic brings up). pace and rest, above: it goes no faster
       // than a normal reading pace, and each finished scene stays up a moment before the next
       1: P(["person"], "leads", "draws", ["chalkboard"], { person: "you teach", chalkboard: "the board" }, { set: "class" }),
       2: P(["eye"], "leads", "", ["brain"], { eye: "see what they hear", brain: "ideas stick" }, { set: "class" }),
       3: P(["book"], "leads", "", ["speedometer"], { book: "ready-made lesson", speedometer: "your pace" }, { set: "class" }),
       4: P(["speech", "notebook"], "not", "no", [], { speech: "just talk", notebook: "script" }, { set: "class" }),
-      6: P(["hand"], "leads", "choose another", ["thumbsup"], { hand: "tap its word", thumbsup: "a better one" }, { set: "class" }),
+      6: P(["hand"], "leads", "change", ["thumbsup"], { hand: "tap a word", thumbsup: "a better one" }, { set: "class" }),
       7: P(["group", "video"], "not", "never", [], { group: "class", video: "recorded" }, { set: "class" }),
       8: P(["choice"], null, "", [], { choice: "your turn" }, { set: "class" })
     },
