@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { cleanText, FRAME, RATE, Resampler, Segmenter } from "../src/app/whisper/segmenter.ts"
 import { scriptHint, talkHint } from "../src/app/whisper/hint.ts"
 import { repeatBans } from "../src/app/whisper/transcribe.ts"
+import { MODELS, modelKey, modelPlan } from "../src/app/whisper/protocol.ts"
 import { loadEngine } from "./engine.js"
 
 // a stand-in for a voice: a tone loud enough to count as talking, and a quiet hiss for the room
@@ -108,4 +109,21 @@ test("Whisper can't get stuck repeating itself", () => {
   // words can come back, just not a whole run of five again ("the Egyptians, the Egyptians build them")
   assert.deepEqual(repeatBans([5, 6, 7, 5, 6]), [])
   assert.deepEqual(repeatBans([1, 2, 3]), [])
+})
+
+test("each computer listens with the most accurate model it keeps up with, starting small while that one downloads", () => {
+  const f16 = { gpu: true, f16: true }, gpu = { gpu: true, f16: false }, cpu = { gpu: false, f16: false }
+  const none = { quick: false, ready: [], tooSlow: [] }
+  // the first time: tiny listens straight away, and the better model takes over once it has arrived
+  assert.deepEqual(modelPlan(f16, none), { start: MODELS.quick, then: MODELS.mostAccurate })
+  assert.deepEqual(modelPlan(gpu, none), { start: MODELS.quick, then: MODELS.accurateGpu })
+  assert.deepEqual(modelPlan(cpu, none), { start: MODELS.quick, then: MODELS.accurate })
+  // after that it's in the browser's cache, so it listens from the start
+  assert.deepEqual(modelPlan(f16, { ...none, ready: [modelKey(MODELS.mostAccurate)] }), { start: MODELS.mostAccurate, then: null })
+  // a computer that fell behind with small gets base, and one that fell behind with base too keeps to tiny
+  const slowSmall = { ...none, ready: [modelKey(MODELS.accurateGpu)], tooSlow: [modelKey(MODELS.mostAccurate)] }
+  assert.deepEqual(modelPlan(f16, slowSmall), { start: MODELS.accurateGpu, then: null })
+  assert.deepEqual(modelPlan(cpu, { ...none, tooSlow: [modelKey(MODELS.accurate)] }), { start: MODELS.quick, then: null })
+  // "Smaller voice download"
+  assert.deepEqual(modelPlan(f16, { ...none, quick: true }), { start: MODELS.quick, then: null })
 })

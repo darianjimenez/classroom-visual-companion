@@ -61,11 +61,52 @@ function hint(): string {
   return talkHint(rt.transcript.slice(-6), (w) => !!rt.doubt[E.normalize(w)])
 }
 
+// ---------- what Chrome's recogniser should expect ----------
+// Recent Chrome can be told phrases to listen for. Whisper gets the script or the talk so far as a hint (above); Chrome gets
+// the words in it that are names or terms, which an everyday guess gets wrong ("Punnett" heard as "upon it", "mitosis" as "my
+// toes is"). Common words are left out: boosting them only makes them turn up where they weren't said.
+type PhraseClass = new (phrase: string, boost?: number) => object
+const Phrase = (window as Window & { SpeechRecognitionPhrase?: PhraseClass }).SpeechRecognitionPhrase
+const OPENERS = new Set(["The", "A", "An", "In", "On", "At", "So", "And", "But", "When", "Then", "This", "That", "These", "Those", "After", "Before", "During", "Today", "Now", "Our", "My", "Your", "His", "Her", "Their", "Its"])
+/** the names and terms in some text: capitalised words inside a sentence ("Gregor Mendel", "Nile") and long words */
+export function termsIn(sentences: string[]): string[] {
+  const out = new Set<string>()
+  for (const s of sentences) {
+    const ws = s.split(/\s+/).map((w) => w.replace(/^[^A-Za-z]+|[^A-Za-z']+$/g, ""))
+    for (let i = 0; i < ws.length; i++) {
+      const w = ws[i]
+      if (!w) continue
+      // a run of capitalised words is one name: after the first word, or from it when the next is capitalised too ("Gregor
+      // Mendel crossed…", but not "The Nile…")
+      if (/^[A-Z][a-z]/.test(w) && (i > 0 || (/^[A-Z][a-z]/.test(ws[1] || "") && !OPENERS.has(w)))) {
+        let j = i
+        while (j + 1 < ws.length && /^[A-Z][a-z]/.test(ws[j + 1])) j++
+        out.add(ws.slice(i, j + 1).join(" ")); i = j; continue
+      }
+      if (w.length >= 8) out.add(w.toLowerCase())
+    }
+  }
+  return [...out]
+}
+function expected(): string[] {
+  // reading aloud: the script from a sentence back onwards; Just talk: what was said so far, without the words Whisper doubted
+  if (rt.follow.on && rt.sentences.length) {
+    const cur = rt.idx < rt.words.length ? rt.wordMap[rt.idx].s : 0
+    return termsIn(rt.sentences.slice(Math.max(0, cur - 1)).map((s) => s.text)).slice(0, 60)
+  }
+  return termsIn(rt.transcript).filter((w) => !rt.doubt[E.normalize(w)]).slice(-40)
+}
+
 // ---------- the recogniser ----------
 function makeRecognizer(Rec: RecognizerClass) {
   const r = new Rec()
   r.continuous = true; r.interimResults = true; r.lang = "en-US"
-  if (r instanceof WhisperRecognizer) { r.accurate = get().prefs.accurateVoice; r.hint = hint; r.onlog = logVoice }
+  if (r instanceof WhisperRecognizer) { r.quick = get().prefs.quickVoice; r.hint = hint; r.onlog = logVoice }
+  else if (Phrase && !rt.phrasesOff && "phrases" in r) {
+    const ps = expected()
+    try { if (ps.length) { r.phrases = ps.map((p) => new Phrase(p, 3)); logVoice("expecting: " + ps.slice(0, 12).join(", ") + (ps.length > 12 ? "…" : "")) } }
+    catch { rt.phrasesOff = true }
+  }
   r.onstatus = (msg) => {
     // download progress arrives many times a second: the log keeps only news
     if (msg === get().voice.status) return
@@ -106,6 +147,9 @@ function makeRecognizer(Rec: RecognizerClass) {
     logVoice("error: " + e.error + (e.message ? " (" + e.message + ")" : ""))
     if (e.error === "no-speech" || e.error === "aborted") return
     const native = !(r instanceof WhisperRecognizer)
+    // the phrases to expect are new: if anything goes wrong with them given, listen without them (the restart below), rather
+    // than stop. Chrome's online service may only take them on the device ("phrases-not-supported")
+    if (native && r.phrases?.length && !rt.phrasesOff) { rt.phrasesOff = true; logVoice("listening without the phrases to expect"); return }
     // The browser has a speech recogniser, but the service behind it won't work here: Brave and Opera have no Google service
     // ("network"), Arc and other Chromium browsers refuse it, and Safari does when Dictation is off ("not-allowed",
     // "service-not-allowed", with the microphone already allowed). Whisper on the device needs only the microphone.

@@ -23,8 +23,8 @@ export type Prefs = {
   flow: boolean
   /** recognise speech on this device with Whisper, even where Chrome's online service is available */
   onDevice: boolean
-  /** the larger Whisper model: more accurate, a bigger first download, slower on old computers */
-  accurateVoice: boolean
+  /** on-device voice keeps to Whisper's small model (41 MB), instead of the most accurate one this computer keeps up with */
+  quickVoice: boolean
 }
 /** the settings that are on or off */
 export type Toggle = { [K in keyof Prefs]: Prefs[K] extends boolean ? K : never }[keyof Prefs]

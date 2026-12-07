@@ -34,10 +34,11 @@ export function load<T>(key: string, fallback: T): T {
 export function save(key: string, val: unknown) { try { localStorage.setItem(key, JSON.stringify(val)) } catch { /* storage full or blocked */ } }
 export function drop(key: string) { try { localStorage.removeItem(key) } catch { /* blocked */ } }
 
-const DEFAULT_PREFS: Prefs = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, accurateVoice: false }
+const DEFAULT_PREFS: Prefs = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, quickVoice: false }
 export function loadPrefs(): Prefs {
   const p = load<Partial<Prefs> | null>(KEYS.prefs, null)
-  if (p) return { ...DEFAULT_PREFS, ...p }
+  // "More accurate voice" (off unless turned on) became the default: the setting it left behind is dropped
+  if (p) { const m = { ...DEFAULT_PREFS, ...p } as Prefs & { accurateVoice?: boolean }; delete m.accurateVoice; return m }
   // settings saved by the previous version of the app
   const o = load<Record<string, unknown>>(KEYS.oldPrefs, {})
   const m = { ...DEFAULT_PREFS }

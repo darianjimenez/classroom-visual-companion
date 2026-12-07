@@ -14,7 +14,7 @@ import { stopListening } from "./voice.ts"
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   set((s) => ({ prefs: { ...s.prefs, [key]: value } }))
-  if (key === "onDevice" || key === "accurateVoice") {
+  if (key === "onDevice" || key === "quickVoice") {
     if (get().listening) stopListening()
     set((s) => ({ voice: { ...s.voice, status: voiceBlurb(s.prefs, s.voice.onDevice) } }))
   }

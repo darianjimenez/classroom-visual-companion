@@ -18,7 +18,7 @@ const a = () => S().actions
 const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)) }
 const wait = async (ms) => { mock.timers.tick(ms); await settle() }
 
-const PREFS = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, accurateVoice: false }
+const PREFS = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, quickVoice: false }
 const lesson = (id, title = id) => ({ id, subject: "My lessons", grade: "", title, text: title + " is a lesson.", plan: {} })
 const mine = (o = {}) => ({ mine: [], extra: {}, prefs: PREFS, history: [], ...o })
 
@@ -28,13 +28,13 @@ test("a change on the device becomes a change to send", () => {
   const was = mine({ mine: [A] })
   assert.deepEqual(sync.changes(was, mine({ mine: [B, A] }), "now"), [{ t: "lesson", lesson: B, at: "2025-12-03T08:21:40.000Z" }], "a saved lesson goes up, dated when it was saved")
   assert.deepEqual(sync.changes(was, mine({ mine: [] }), "now"), [{ t: "unlesson", id: A.id }], "a deleted one is deleted")
-  assert.deepEqual(sync.changes(was, { ...was, prefs: { ...PREFS, accurateVoice: true } }, "now"), [], "the computer's own voice settings stay on the computer")
+  assert.deepEqual(sync.changes(was, { ...was, prefs: { ...PREFS, quickVoice: true } }, "now"), [], "the computer's own voice settings stay on the computer")
   const ops = sync.changes(was, { ...was, prefs: { ...PREFS, speed: 170 }, extra: { owl: "🦉" } }, "now")
   assert.equal(ops.length, 1)
   assert.equal(ops[0].t, "settings")
   assert.deepEqual(ops[0].settings.words, { owl: "🦉" })
   assert.equal(ops[0].settings.prefs.speed, 170)
-  assert.ok(!("accurateVoice" in ops[0].settings.prefs) && !("onDevice" in ops[0].settings.prefs))
+  assert.ok(!("quickVoice" in ops[0].settings.prefs) && !("onDevice" in ops[0].settings.prefs))
 })
 
 test("the outbox keeps only the newest change to each thing", () => {
@@ -47,7 +47,7 @@ test("the outbox keeps only the newest change to each thing", () => {
 test("the account's copy shows, with changes still on their way laid over it", () => {
   const snap = {
     lessons: [{ lesson: lesson("old"), at: "2026-11-01T10:00:00+00:00" }, { lesson: lesson("gone"), at: "2026-11-02T10:00:00.5+00:00" }],
-    settings: { prefs: { speed: 100, accurateVoice: true }, words: { owl: "🦉" } },
+    settings: { prefs: { speed: 100, quickVoice: true }, words: { owl: "🦉" } },
     history: [{ id: "h1", at: "2026-12-01T10:00:00Z", kind: "lesson", lessonId: "old", title: "old", scenes: 3 }],
   }
   const pending = [{ t: "lesson", lesson: lesson("new"), at: "2026-12-03T09:00:00.000Z" }, { t: "unlesson", id: "gone" }]
@@ -55,7 +55,7 @@ test("the account's copy shows, with changes still on their way laid over it", (
   assert.deepEqual(m.mine.map((L) => L.id), ["new", "old"], "newest first, the deletion still on its way already gone")
   assert.equal(m.prefs.speed, 100, "the teacher's settings come from the account")
   assert.equal(m.prefs.onDevice, true, "this computer's voice settings stay")
-  assert.equal(m.prefs.accurateVoice, false)
+  assert.equal(m.prefs.quickVoice, false)
   assert.deepEqual(m.extra, { owl: "🦉" })
   assert.equal(m.history.length, 1)
 })
@@ -159,10 +159,10 @@ test("a teacher signs in, teaches, loses the connection, signs out, and comes ba
   assert.deepEqual(Object.keys(stored).sort(), ["at", "id", "kind", "lessonId", "scenes", "title"], "nothing said in class goes up")
 
   // settings follow the teacher, except the computer's own voice settings
-  a().setPref("speed", 170); a().setPref("accurateVoice", true)
+  a().setPref("speed", 170); a().setPref("quickVoice", true)
   await wait(2000)
   assert.equal(svc.rows("teacher-a").settings.prefs.speed, 170)
-  assert.ok(!("accurateVoice" in svc.rows("teacher-a").settings.prefs))
+  assert.ok(!("quickVoice" in svc.rows("teacher-a").settings.prefs))
 
   // the connection drops: changes wait on the computer, and signing out waits for them
   svc.online = false
@@ -195,7 +195,7 @@ test("a teacher signs in, teaches, loses the connection, signs out, and comes ba
   assert.equal(S().account.status, "out")
   assert.deepEqual([S().mine.length, S().history.length, localStorage.getItem("cvc-owner-v1")], [0, 0, null])
   assert.equal(JSON.parse(localStorage.getItem("cvc-my-lessons-v1")).length, 0)
-  assert.equal(S().prefs.accurateVoice, true, "the computer's own setting stays")
+  assert.equal(S().prefs.quickVoice, true, "the computer's own setting stays")
   assert.equal(svc.rows("teacher-a").lessons.size, 3)
 
   // another teacher on the same computer sees none of it

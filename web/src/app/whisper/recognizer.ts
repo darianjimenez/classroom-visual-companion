@@ -1,7 +1,7 @@
 // Speech recognition on the device, with Whisper, for browsers without Chrome's speech service (Safari, Firefox, Brave) or
 // for teachers who'd rather the audio stayed in the room. It looks like the browser's own recogniser to the rest of the app.
 import type { Recognizer, SpeechResults } from "../store/speech.ts"
-import { LIVE_MODEL, MODELS, type FromVad, type FromWorker, type ToVad, type WhisperModel } from "./protocol.ts"
+import { LIVE_MODEL, MODELS, modelKey, modelPlan, type Device, type FromVad, type FromWorker, type ToVad, type WhisperModel } from "./protocol.ts"
 import { cleanText, Resampler, type SegmentEvent } from "./segmenter.ts"
 import type { HeardWord } from "./transcribe.ts"
 
@@ -12,37 +12,61 @@ export const whisperSupported = () =>
   typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof AudioWorkletNode !== "undefined" &&
   typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia
 
-// "More accurate voice": Whisper small on a graphics card that does 16-bit sums, base on any other graphics card, and base on
-// the processor without one (small would fall far behind there)
-async function chooseModel(accurate: boolean): Promise<WhisperModel> {
-  if (!accurate) return MODELS.quick
+/** a graphics card (WebGPU), and whether it does 16-bit sums: what decides the models this computer can run */
+async function device(): Promise<Device> {
   try {
     const g = (navigator as Nav).gpu, a = g ? await g.requestAdapter() : null
-    if (a) return a.features.has("shader-f16") ? MODELS.mostAccurate : MODELS.accurateGpu
+    if (a) return { gpu: true, f16: a.features.has("shader-f16") }
   } catch { /* no WebGPU */ }
-  return MODELS.accurate
+  return { gpu: false, f16: false }
 }
 
+// What this browser remembers about the models between visits: which it has loaded (so its cache has them, and they load in
+// seconds), and which this computer couldn't keep up with (tried again after a week: it may only have been busy that day)
+const READY = "plato.voice.ready", SLOW = "plato.voice.slow", WEEK = 7 * 864e5
+function remembered<T>(k: string, empty: T): T { try { return JSON.parse(localStorage.getItem(k) || "null") ?? empty } catch { return empty } }
+function remember(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode: not kept */ } }
+const readyModels = () => remembered<string[]>(READY, [])
+function markReady(m: WhisperModel) { const r = readyModels(); if (!r.includes(modelKey(m))) remember(READY, r.concat(modelKey(m))) }
+function slowModels(): string[] {
+  const s = remembered<Record<string, number>>(SLOW, {})
+  return Object.keys(s).filter((k) => Date.now() - s[k] < WEEK)
+}
+function markSlow(m: WhisperModel) { remember(SLOW, { ...remembered<Record<string, number>>(SLOW, {}), [modelKey(m)]: Date.now() }) }
+
 // ---------- the workers, kept between listening sessions so the models load once ----------
-// W: Whisper, for finished sentences (and first guesses until L is ready). L: Moonshine, for fast first guesses.
-type Slot = { worker: Worker | null; model: WhisperModel | null; ready: boolean; busy: number; to: ((m: FromWorker) => void) | null; failed: boolean }
-const slot = (): Slot => ({ worker: null, model: null, ready: false, busy: 0, to: null, failed: false })
-const W = slot(), L = slot()
+// W: Whisper, for finished sentences (and first guesses until L is ready). U: the Whisper model that takes over from W once it
+// has loaded: a more accurate one arriving, or a quicker one when this computer fell behind. L: Moonshine, for first guesses.
+type Slot = { worker: Worker | null; model: WhisperModel | null; ready: boolean; busy: number; to: ((m: FromWorker) => void) | null; failed: boolean; retired: boolean }
+const slot = (): Slot => ({ worker: null, model: null, ready: false, busy: 0, to: null, failed: false, retired: false })
+let W = slot(), U = slot()
+const L = slot()
+const has = (S: Slot, model: WhisperModel) => !!S.worker && !!S.model && modelKey(S.model) === modelKey(model)
 function ensureWorker(S: Slot, model: WhisperModel) {
-  if (S.worker && S.model && S.model.id === model.id && S.model.device === model.device) return
+  if (has(S, model)) return
   S.worker?.terminate()
   S.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })
   S.model = model; S.ready = false; S.busy = 0
   S.worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data
-    if (m.type === "ready") S.ready = true
+    if (m.type === "ready") { S.ready = true; if (!model.live) markReady(model) }
     if (m.type === "result") S.busy = Math.max(0, S.busy - 1)
     // the model didn't load (a dropped download): start afresh next time rather than keep a worker with no model
     if (m.type === "error" && !S.ready) { S.worker?.terminate(); S.worker = null; S.model = null }
     S.to?.(m)
+    // a model that has been replaced goes once it has answered everything it was given
+    if (S.retired && S.busy === 0) { S.worker?.terminate(); S.worker = null }
   }
   S.worker.onerror = (e) => { S.to?.({ type: "error", message: e.message || "the speech worker stopped" }); S.worker?.terminate(); S.worker = null; S.model = null }
   S.worker.postMessage({ type: "load", model })
+}
+/** U takes over finished sentences from W; W still answers what it was given (to the same listener), then goes */
+function promote() {
+  const old = W
+  W = U; U = slot()
+  W.to = old.to
+  old.retired = true
+  if (old.busy === 0) { old.worker?.terminate(); old.worker = null }
 }
 function run(S: Slot, id: number, audio: Float32Array, final: boolean, hint: string) {
   S.busy++
@@ -72,11 +96,13 @@ const TAP = `class Tap extends AudioWorkletProcessor {
 registerProcessor("plato-tap", Tap)`
 
 const mb = (n: number) => Math.round(n / 1e6)
+/** a model as Voice diagnostics names it: "whisper-small.en on the graphics card" */
+const name = (m: WhisperModel | null) => (m ? m.id.split("/").pop() + (m.device === "webgpu" ? " on the graphics card" : "") : "no model")
 
 export class WhisperRecognizer implements Recognizer {
   continuous = true; interimResults = true; lang = "en-US"
-  /** the larger, slower, more accurate model */
-  accurate = false
+  /** only the small model (41 MB), never a larger one: for a slow connection or an old computer */
+  quick = false
   onstart: (() => void) | null = null
   onaudiostart: (() => void) | null = null
   onspeechstart: (() => void) | null = null
@@ -96,6 +122,13 @@ export class WhisperRecognizer implements Recognizer {
   private seq = 0
   private results: { isFinal: boolean; 0: { transcript: string; words: HeardWord[] } }[] = []
   private speechMs: Record<number, number> = {}
+  private dev: Device | null = null
+  /** the more accurate model to fetch once the first one is listening */
+  private pending: WhisperModel | null = null
+  /** what U is loading: a more accurate model, or a quicker one */
+  private switching: "up" | "down" = "up"
+  /** finished sentences sent in a row while two were still waiting */
+  private behind = 0
 
   start() {
     this.on = true
@@ -110,6 +143,8 @@ export class WhisperRecognizer implements Recognizer {
     if (!this.on) return
     this.on = false
     if (W.to === this.hear) W.to = null
+    // a model on its way keeps downloading, so it's ready next time
+    if (U.to === this.arrived) U.to = null
     if (L.to === this.guessed) L.to = null
     if (V.to === this.detected) { V.to = null; toVad({ type: "reset" }) }
     this.stream?.getTracks().forEach((t) => t.stop())
@@ -121,9 +156,12 @@ export class WhisperRecognizer implements Recognizer {
   private fail(error: string, message?: string) { this.onerror?.({ error, message }); this.abort() }
 
   private async begin() {
-    const model = await chooseModel(this.accurate)
-    W.to = this.hear
-    ensureWorker(W, model)
+    const d = this.dev = await device()
+    const plan = modelPlan(d, { quick: this.quick, ready: readyModels(), tooSlow: slowModels() })
+    const model = plan.start
+    this.use(model)
+    this.pending = plan.then
+    if (W.ready) this.fetchPending()
     if (!L.failed) { L.to = this.guessed; ensureWorker(L, LIVE_MODEL) }
     V.to = this.detected
     toVad({ type: "reset" })
@@ -160,8 +198,45 @@ export class WhisperRecognizer implements Recognizer {
         if (L.ready && !L.failed) { if (L.busy === 0) run(L, this.seq, e.audio, false, "") }
         else if (W.busy === 0) run(W, this.seq, e.audio, false, this.hint())
       }
-      else { this.speechMs[this.seq] = e.speechMs; run(W, this.seq++, e.audio, true, this.hint()) }
+      else { this.keepUp(); this.speechMs[this.seq] = e.speechMs; run(W, this.seq++, e.audio, true, this.hint()) }
     }
+  }
+
+  /** W listens with this model: already there, waiting in U (it loaded after the last session ended), or loaded now */
+  private use(model: WhisperModel) {
+    W.to = this.hear
+    if (has(W, model)) return
+    if (has(U, model)) { promote(); W.to = this.hear; return }
+    ensureWorker(W, model)
+  }
+  /** once the first model is listening, the more accurate one downloads in U and takes over when it's ready */
+  private fetchPending() {
+    const m = this.pending
+    this.pending = null
+    if (!m || has(W, m)) return
+    this.switch(m, "up")
+    this.onlog?.("listening with " + name(W.model) + " for now; " + name(m) + " is downloading and takes over when it's ready")
+  }
+  private switch(m: WhisperModel, way: "up" | "down") {
+    this.switching = way
+    if (U.worker && !has(U, m)) { U.worker.terminate(); U = slot() }
+    U.to = this.arrived
+    if (!has(U, m)) ensureWorker(U, m)
+    else if (U.ready) this.arrived({ type: "ready", model: m, ms: 0 })
+  }
+  // Falling behind: two finished sentences still waiting when the next one comes, twice in a row. This computer is too slow
+  // for the model (an older graphics card, or a busy one), so the next quicker one takes over, and is used from the start
+  // next time. Meanwhile the slow one keeps going, so nothing said is lost.
+  private keepUp() {
+    if (W.busy < 2) { this.behind = 0; return }
+    if (++this.behind < 2 || !W.model || !this.dev || modelKey(W.model) === modelKey(MODELS.quick) || (U.worker && this.switching === "down")) return
+    markSlow(W.model)
+    const plan = modelPlan(this.dev, { quick: this.quick, ready: readyModels(), tooSlow: slowModels() })
+    const next = plan.then ?? plan.start
+    if (has(W, next)) return
+    this.behind = 0; this.pending = null
+    this.onlog?.("this computer fell behind with " + name(W.model) + "; switching to " + name(next))
+    this.switch(next, "down")
   }
 
   // arrow functions: they are handed to the workers as their listeners
@@ -177,10 +252,26 @@ export class WhisperRecognizer implements Recognizer {
     else if (m.type === "error") { L.failed = true; this.onlog?.("Moonshine couldn't run (" + m.message + "); first guesses come from Whisper") }
     else if (m.type === "result") this.hear(m)
   }
+  // the model in U: its download, then taking over from W
+  private arrived = (m: FromWorker) => {
+    if (!this.on) return
+    const up = this.switching === "up"
+    if (m.type === "progress") {
+      if (m.total) this.onstatus?.("Listening on this device. A " + (up ? "more accurate" : "quicker") + " speech model is downloading in the background (" + mb(m.loaded) + " of " + mb(m.total) + " MB, once) and takes over when it's ready.")
+    } else if (m.type === "ready") {
+      const from = W.model
+      promote(); W.to = this.hear
+      this.onlog?.(name(W.model) + " takes over from " + name(from))
+      this.onstatus?.(up ? "Listening on this device, with the more accurate speech model." : "Listening on this device, with a quicker speech model this computer keeps up with.")
+    } else if (m.type === "error") {
+      this.onlog?.(name(U.model) + " couldn't load (" + m.message + "); still listening with " + name(W.model))
+      U.worker?.terminate(); U = slot()
+    }
+  }
   private hear = (m: FromWorker) => {
     if (!this.on) return
     if (m.type === "progress") { if (m.total) this.onstatus?.("Downloading the speech model: " + mb(m.loaded) + " of " + mb(m.total) + " MB. This happens once.") }
-    else if (m.type === "ready") this.onstatus?.("Listening on this device. Say a few sentences out loud.")
+    else if (m.type === "ready") { this.onstatus?.("Listening on this device. Say a few sentences out loud."); this.fetchPending() }
     else if (m.type === "error") this.fail("whisper", m.message)
     else if (m.type === "result") {
       const k = m.id

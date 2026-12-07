@@ -23,7 +23,7 @@ export type Mine = { mine: Lesson[]; extra: Extra; prefs: Prefs; history: Entry[
 export const HISTORY_SHOWN = 200
 
 // these two depend on the computer (is there a graphics card, does the browser have Chrome's speech service), not the teacher
-const DEVICE_PREFS = ["onDevice", "accurateVoice"] as const
+const DEVICE_PREFS = ["onDevice", "quickVoice"] as const
 function teacherPrefs(p: Partial<Prefs>): Partial<Prefs> {
   const o = { ...p }
   for (const k of DEVICE_PREFS) delete o[k]

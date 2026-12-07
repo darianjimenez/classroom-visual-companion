@@ -12,6 +12,7 @@ standInBrowser(1_700_000_000_000)
 const { useApp } = await import("../src/app/store/index.ts")
 const talk = await import("../src/app/store/talk.ts")
 const { flowUnits } = await import("../src/app/store/flow.ts")
+const { termsIn } = await import("../src/app/store/voice.ts")
 const a = () => useApp.getState().actions
 const S = () => useApp.getState()
 let firstIntro
@@ -483,4 +484,11 @@ test("the intro tour: it opens on every visit until it is finished or skipped", 
   assert.deepEqual([S().intro, S().talk, S().guideOpen], [0, false, false])
   a().finishIntro()
   assert.equal(S().home, false)
+})
+
+test("Chrome is told to expect a lesson's names and terms, not its everyday words", () => {
+  assert.deepEqual(termsIn(["Gregor Mendel crossed pea plants.", "He drew a Punnett square to show inheritance."]),
+    ["Gregor Mendel", "Punnett", "inheritance"])
+  // what Chrome writes in Just talk: lower case, with capitals only on names
+  assert.deepEqual(termsIn(["so photosynthesis happens in the leaves", "the Nile flooded every year", "The Romans built roads"]), ["photosynthesis", "Nile", "Romans"])
 })

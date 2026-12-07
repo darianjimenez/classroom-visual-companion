@@ -112,7 +112,7 @@ export function SettingsPanel() {
             <ToggleRow id="on-device" label="Keep voice on this device" hint="Turns speech into text in the browser instead of sending the audio to Google. Needs a one-time download." checked={p.onDevice} onChange={set("onDevice")} />
           )}
           {usesWhisper(p, voice.onDevice) && (
-            <ToggleRow id="accurate-voice" label="More accurate voice" hint="A larger speech model that mishears far fewer words: in a noisy classroom test, 6 in 100 instead of 25. A big first download (up to 360 MB), and best on a computer with a recent graphics card." checked={p.accurateVoice} onChange={set("accurateVoice")} />
+            <ToggleRow id="quick-voice" label="Smaller voice download" hint="Keeps to a small speech model (41 MB) instead of the most accurate one this computer keeps up with (up to 330 MB). It mishears more: 25 words in 100 in a noisy classroom test, against 6. For a slow connection." checked={p.quickVoice} onChange={set("quickVoice")} />
           )}
           <div className="flex items-center gap-3 py-2">
             <Button variant="outline" onClick={a.voiceButton} disabled={!voice.supported}>{listening ? "Stop listening" : "Start listening"}</Button>

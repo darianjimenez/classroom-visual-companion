@@ -33,5 +33,8 @@ microphone
 | [transcribe.ts](transcribe.ts) | Whisper with a hint of the words to expect, a confidence for each word, and a guard against repeating itself. |
 | [hint.ts](hint.ts) | What the hint says: the script around where the teacher is reading, or the last things said in Just talk. |
 
-The models come from Hugging Face the first time (about 70 MB, more with "More accurate voice") and are cached by the
-browser after that. Tests: [tests/whisper.test.js](../../../tests/whisper.test.js).
+The models come from Hugging Face the first time and are cached by the browser after that. Whisper's tiny model (41 MB) and
+Moonshine (28 MB) listen first; then the most accurate Whisper this computer runs (small on a graphics card that does 16-bit
+sums, otherwise base: `ladder` and `modelPlan` in [protocol.ts](protocol.ts)) downloads in the background and takes over. If
+the computer falls behind with it, a quicker one takes over, and is used from the start for a week. Settings → "Smaller voice
+download" keeps to tiny. Tests: [tests/whisper.test.js](../../../tests/whisper.test.js).

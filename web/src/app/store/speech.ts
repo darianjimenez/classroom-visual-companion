@@ -17,6 +17,8 @@ export interface Recognizer {
   onresult: ((e: { resultIndex: number; results: SpeechResults }) => void) | null
   onerror: ((e: { error: string; message?: string }) => void) | null
   onend: (() => void) | null
+  /** Chrome only (from about version 140): phrases to expect, as SpeechRecognitionPhrase objects */
+  phrases?: unknown[]
   /** Whisper only: download progress and the like, for the status line */
   onstatus?: ((msg: string) => void) | null
   start(): void
@@ -41,9 +43,9 @@ export function recognizerFor(prefs: Pick<Prefs, "onDevice">, nativeFailed = fal
 export const usesWhisper = (prefs: Pick<Prefs, "onDevice">, fellBack = false) => recognizerFor(prefs, fellBack) === WhisperRecognizer
 
 /** the line under Settings → Live voice */
-export function voiceBlurb(prefs: Pick<Prefs, "onDevice" | "accurateVoice">, fellBack = false): string {
+export function voiceBlurb(prefs: Pick<Prefs, "onDevice" | "quickVoice">, fellBack = false): string {
   if (!canListen) return "Live voice isn't supported in this browser. Try a recent Chrome, Edge, Safari or Firefox."
   if (!usesWhisper(prefs, fellBack)) return "Uses Chrome's speech service, which sends the audio to Google to turn it into text."
-  return "Runs on this device, so the audio never leaves the room: Moonshine shows words as they're said, and Whisper writes each finished sentence. The first time, it downloads the speech models (" +
-    (prefs.accurateVoice ? "up to 360 MB on computers with a recent graphics card, about 110 MB on others" : "about 70 MB") + "); after that it works offline."
+  return "Runs on this device, so the audio never leaves the room: Moonshine shows words as they're said, and Whisper writes each finished sentence. The first time, it downloads about 70 MB to start listening" +
+    (prefs.quickVoice ? "" : ", then the most accurate model this computer keeps up with (up to 330 MB) in the background, which takes over when it's ready") + "; after that it works offline."
 }
