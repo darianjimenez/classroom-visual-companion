@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils"
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
 
-/** target: the data-tour names of what to light up, the first one on screen wins; none (or none showing): the card sits in
- * the middle. account: only when sign-in is set up */
+/** target: the data-tour names of what to light up, the first one on screen wins (on a phone, the header's menu holds the
+ * buttons on the right); none (or none showing): the card sits in the middle. account: only when sign-in is set up */
 type Step = { target?: string[]; icon: LucideIcon; title: string; body: string; account?: boolean }
 const STEPS: Step[] = [
   { icon: Sparkles, title: "Welcome to Plato",
@@ -33,15 +33,15 @@ const STEPS: Step[] = [
     body: "No script needed. Turn on the microphone and teach the way you normally do: each idea becomes a picture the moment you say it, the pictures so far build into a flow chart under it, and at the end you get a slideshow to replay or save. No microphone? Type sentences instead." },
   { target: ["new-lesson"], icon: Plus, title: "Write your own",
     body: "Paste or upload your script, and add your own photos, diagrams or slides named with the words you'll say. Check the whole storyboard before class. Your work is saved to My lessons whenever you move on." },
-  { target: ["pictures"], icon: Images, title: "Pictures and diagrams",
+  { target: ["pictures", "menu"], icon: Images, title: "Pictures and diagrams",
     body: E.diagramCount + " labelled diagrams for whole topics: say “the water cycle” and it appears, with the part you mention highlighted. Browse them here with every drawing, and tap a diagram to start a lesson with it." },
-  { target: ["search"], icon: Search, title: "Search",
+  { target: ["search", "menu"], icon: Search, title: "Search",
     body: "Find any lesson, diagram or action. Press " + (isMac ? "⌘" : "Ctrl") + " K from anywhere." },
-  { target: ["settings"], icon: SlidersHorizontal, title: "Settings",
+  { target: ["settings", "menu"], icon: SlidersHorizontal, title: "Settings",
     body: "Reading pace, calm mode with no motion, drawing only new ideas, and keeping your voice on this computer if your school needs that." },
-  { target: ["account"], icon: LogIn, title: "Your account", account: true,
+  { target: ["account", "menu"], icon: LogIn, title: "Your account", account: true,
     body: "Signing in with Google is optional. It keeps your lessons and pictures on every computer you use. Without it, everything stays in this browser." },
-  { target: ["guide"], icon: CircleHelp, title: "Help is always here",
+  { target: ["guide", "menu"], icon: CircleHelp, title: "Help is always here",
     body: "The question mark opens the full guide, with tips for class and how Plato handles privacy. You can take this tour again from there." },
   { icon: Check, title: "You're ready",
     body: "Plato never records or keeps what's said in class. Next, choose how to start: just talk, pick a lesson, or write your own." },

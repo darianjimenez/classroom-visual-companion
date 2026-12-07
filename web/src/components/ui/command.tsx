@@ -53,7 +53,8 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          // on a phone it opens at the top, clear of the keyboard that comes up for the search box
+          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0 max-sm:top-4",
           className
         )}
         showCloseButton={showCloseButton}

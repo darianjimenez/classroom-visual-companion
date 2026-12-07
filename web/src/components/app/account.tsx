@@ -33,13 +33,14 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 }
 
 /** the header's button: Sign in, or the teacher's initials */
-export function AccountButton() {
+/** compact: on a phone, where Sign in is in the header's menu instead (only the teacher's picture shows) */
+export function AccountButton({ compact }: { compact?: boolean }) {
   const account = useApp((s) => s.account)
   const a = useApp((s) => s.actions)
   if (!account.on) return null
   if (account.status === "checking") return <span className="mx-0.5 size-7 animate-pulse rounded-full bg-muted" aria-hidden="true" />
   if (account.status === "out" || !account.teacher)
-    return <Button variant="outline" size="sm" onClick={() => a.openPanel("account")}><LogIn />Sign in</Button>
+    return compact ? null : <Button variant="outline" size="sm" onClick={() => a.openPanel("account")}><LogIn />Sign in</Button>
   const t = account.teacher
   return (
     <Tooltip>

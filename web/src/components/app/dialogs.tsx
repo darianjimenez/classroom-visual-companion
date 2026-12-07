@@ -31,8 +31,9 @@ export function GuideDialog() {
           <DialogDescription>It puts a simple picture of each idea on the board as you teach, so students can see what they hear.</DialogDescription>
           <Button size="sm" variant="outline" className="mt-2 self-start" onClick={a.startIntro}><Sparkles />Take the tour</Button>
         </DialogHeader>
-        <Tabs defaultValue="ways" className="min-h-0 gap-0">
-          <TabsList variant="line" className="w-full justify-start gap-2 border-b px-6">
+        {/* min-w-0 and the list's own scroll: on the narrowest phones the four tabs scroll sideways rather than widen the dialog */}
+        <Tabs defaultValue="ways" className="min-h-0 min-w-0 gap-0">
+          <TabsList variant="line" className="w-full justify-start gap-1 overflow-x-auto border-b px-4 sm:gap-2 sm:px-6">
             <TabsTrigger value="ways">Ways to use it</TabsTrigger>
             <TabsTrigger value="pictures">Pictures</TabsTrigger>
             <TabsTrigger value="class">In class</TabsTrigger>

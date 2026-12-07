@@ -14,4 +14,6 @@ export function splitSentences(text: string): string[] {
 export function sentenceCaption(t: string) { return t.split(/\s+/).length <= 16 ? t.replace(/[.!?;:,]+$/, "") : null }
 export function plural(n: number, one: string, many: string) { return n + " " + (n === 1 ? one : many) }
 function isNarrow() { return window.matchMedia("(max-width: 960px)").matches }
-export function scrollToBoard() { if (isNarrow()) document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" }) }
+/** on a narrow screen the board is above the lesson list: bring it up, just under the header. A jump, not a glide: the board
+ * redrawing for the new lesson cancels a smooth scroll for some lessons, which left the teacher looking at the list */
+export function scrollToBoard() { if (isNarrow()) document.getElementById("board")?.scrollIntoView({ block: "start" }) }

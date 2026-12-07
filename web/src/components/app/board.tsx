@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { FlowChart } from "./flow-chart"
 import { When } from "./when"
 
@@ -286,13 +287,16 @@ function TalkBar() {
   const hasPictures = useApp((s) => s.frames.length > 0)
   const a = useApp((s) => s.actions)
   const [text, setText] = React.useState("")
+  // a phone has no Enter key to mention, and no room for it
+  const keyboard = useMediaQuery("(min-width: 640px)")
   return (
     <div className="flex shrink-0 flex-col gap-2 border-t border-board-line pt-3">
-      <p className={cn("flex min-w-0 items-center gap-2 text-sm text-board-foreground", live.miss && "text-board-muted")} aria-live="polite" title={live.msg}>
-        <span className="live-dot size-2.5 shrink-0 rounded-full" /><span className="truncate">{live.msg}</span>
+      {/* a phone shows the whole message (how to allow the microphone, say), the picture above giving up the room */}
+      <p className={cn("flex min-w-0 items-start gap-2 text-sm text-board-foreground sm:items-center", live.miss && "text-board-muted")} aria-live="polite" title={live.msg}>
+        <span className="live-dot mt-[5px] size-2.5 shrink-0 rounded-full sm:mt-0" /><span className="sm:truncate">{live.msg}</span>
       </p>
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); a.sayTyped(text); setText("") }}>
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Or type a sentence and press Enter" aria-label="Type a sentence to show as a picture"
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={keyboard ? "Or type a sentence and press Enter" : "Or type a sentence"} aria-label="Type a sentence to show as a picture"
           className="min-w-[180px] flex-1 border-board-edge bg-board-field text-board-foreground placeholder:text-board-muted dark:bg-board-field" />
         <Button type="submit" variant="ghost" className={cn("border border-board-edge", onBoard)}>Show</Button>
         {/* only the main action once there is something to show; until then the microphone is */}
@@ -396,7 +400,7 @@ export function Board() {
   const chart = useApp((s) => s.boardIsTalk && s.prefs.flow)
   return (
     <section id="board" aria-label="Storyboard" data-tour="board"
-      className={cn("board relative flex h-[calc(100svh-6.25rem)] min-h-[560px] flex-col rounded-xl border border-board-line bg-board px-4 pt-4 pb-4 text-board-foreground shadow-[var(--shadow-board)] sm:px-5",
+      className={cn("board relative flex scroll-mt-16 h-[calc(100svh-6.25rem)] min-h-[560px] flex-col rounded-xl border border-board-line bg-board px-4 pt-4 pb-4 text-board-foreground shadow-[var(--shadow-board)] sm:px-5",
         talk && "talking", listening && "mic-on", fullscreen && "is-fullscreen", !prefs.labels && "no-labels", prefs.calm && "calm",
         prefs.unsure && "show-unsure")}>
       <BoardHeader />

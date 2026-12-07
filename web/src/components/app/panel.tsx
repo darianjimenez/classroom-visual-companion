@@ -1,11 +1,13 @@
 // The frame every side panel uses (Script, Settings, Pictures, the account).
 import type * as React from "react"
+import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Button } from "@/components/ui/button"
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 
-/** A side sheet on larger screens, a bottom drawer you can swipe away on phones. */
+/** A side sheet on larger screens, a bottom drawer on phones: its handle says it swipes away, and the × closes it too. */
 export function Panel({
   open, onClose, title, description, wide, children,
 }: {
@@ -32,9 +34,10 @@ export function Panel({
     )
   }
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
       <DrawerContent className="max-h-[90svh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader className="relative pt-3 text-left">
+          <DrawerClose render={<Button variant="ghost" size="icon" aria-label="Close" className="absolute top-1 right-2 text-muted-foreground" />}><X /></DrawerClose>
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
