@@ -16,7 +16,7 @@ export default defineConfig({
       injectRegister: false,
       filename: "sw.js",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,woff2,json}"],
+        globPatterns: ["**/*.{js,css,html,png,webp,svg,woff2,json}"],
         // about 1,500 symbol pictures and the diagram files: each is cached the first time a lesson shows it, not all at install
         // (the small table of which word shows which symbol, symbols/index.json, is cached at install)
         // on-device voice (the workers, below) is fetched by the people who use it, not by everyone at install

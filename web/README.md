@@ -75,6 +75,7 @@ engine/           a sentence in, its scene and SVG out
 | `src/app/visuals/` | The teacher's own pictures: where they go in the storyboard, keeping their files in the browser, and reading a script from a file. |
 | `src/app/whisper/` | Speech recognition on the device ([README](src/app/whisper/README.md)). |
 | `src/engine/` | The picture engine and the lesson library ([README](src/engine/README.md)). |
+| `src/assets/` | Plato's logo (the header) and the picture on the home screen. |
 | `src/index.css` | Tailwind, the colours and the board's own styles. |
 | `public/` | Icons, the OpenMoji bundle, symbol and diagram pictures, the credits and privacy pages, and `classroom-visual-companion.html` (old links to the first version land there and are sent on). |
 | `supabase/` | The account database's tables and access rules ([migrations/](supabase/migrations/)), and the local test setup. |

@@ -1,7 +1,8 @@
-// The home screen: where the app opens (after the first visit's tour) and where the logo goes. One question, three ways to
-// start, and the teacher's own lessons to pick up again. Nothing goes on the board until they choose.
+// The home screen: where the app opens (after the first visit's tour) and where the logo goes. A picture of what Plato does,
+// one question, three ways to start, and the teacher's own lessons to pick up again. Nothing goes on the board until they choose.
 import { BookOpen, ChevronRight, Mic, PenLine } from "lucide-react"
 import { LESSONS, plural, splitSentences, useApp } from "@/app/store"
+import teacher from "@/assets/home-teacher.webp"
 
 const WAYS = [
   { how: "talk", icon: Mic, title: "Just talk", body: "Teach out loud. Pictures appear as you speak." },
@@ -15,6 +16,11 @@ export function Home() {
   const mine = useApp((s) => s.mine)
   return (
     <main className="mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-3xl flex-col justify-center px-4 py-10 sm:px-6">
+      {/* what Plato does, as a picture: a teacher talking, and what they say appearing as pictures for the class. The drawing
+          has its own white background (faces and the speech bubble's pictures are white too), so it sits on a white card */}
+      <img src={teacher} width={880} height={657} draggable={false}
+        alt="A teacher explains the water cycle, and a picture of each step appears beside them for the class to see."
+        className="mx-auto mb-8 w-full max-w-xs rounded-2xl bg-white ring-1 ring-black/5 sm:max-w-sm dark:ring-white/10" />
       <h1 className="text-center font-caption text-3xl font-semibold tracking-tight text-balance sm:text-4xl">What are you teaching today?</h1>
       <p className="mx-auto mt-3 max-w-lg text-center text-pretty text-muted-foreground">
         Plato puts a simple picture of each idea on the board as you teach, so your class can see what they hear.
