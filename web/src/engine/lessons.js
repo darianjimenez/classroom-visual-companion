@@ -63,8 +63,8 @@ export const LESSONS = [
   // ---------------- Getting started ----------------
   // Plato telling a class (or a room of teachers) what it is, in its own pictures. Last here, so the water cycle stays the
   // first lesson (the one the tour shows as its example); the lesson list puts it at the top, under Getting started.
-  { id: "welcome", subject: "Getting started", grade: "About a minute", title: "Welcome to Plato", text:
-    "Welcome to Plato: as you teach, it draws your ideas on the board. Students see what they hear, so new ideas are easier to follow and remember. Pick a ready-made lesson, and Plato plays it at your pace. Or read it aloud, and the microphone follows along in the script. In Just talk there's no script at all: teach the way you always do. Each idea links to the one before, building a flow chart of the whole talk. Name a big topic, like the water cycle, and its labelled diagram appears. If a drawing misses the mark, tap its word and choose another. Write lessons of your own too, with your photos and slides. Nothing said in class is ever recorded or kept. Now it's your turn: start talking, open a lesson, or write one." }
+  { id: "welcome", subject: "Getting started", grade: "About a minute", title: "Welcome to Plato", pace: 120, rest: 2, text:
+    "Welcome to Plato: as you teach, it draws your ideas on the board. Students see what they hear, so new ideas are easier to remember. Pick a ready-made lesson, and Plato plays it at your pace. Or just talk, with no script at all: teach the way you always do. Each idea links to the one before, building a flow chart of the whole talk. Name a big topic, like the water cycle, and its labelled diagram appears. If a drawing misses the mark, tap its word and choose another. Nothing said in class is ever recorded or kept. Now it's your turn: start talking, open a lesson, or write one." }
 ];
 
 // Hand-tuned scenes for the library lessons (same shape as Claude's plan).
@@ -79,18 +79,17 @@ export const LESSONS = [
   }
   var PLANS = {
     "welcome": {
-      // one storyboard on lined paper, and no picture twice: each sentence shows something the others don't (7 is the water
-      // cycle's own diagram, which naming the topic brings up)
+      // one storyboard on lined paper, two pictures at most, and no picture twice: each sentence shows something the others
+      // don't (6 is the water cycle's own diagram, which naming the topic brings up). pace and rest, above: nobody reads
+      // along to this one, so it goes no faster than 120 words a minute and each finished scene stays up a moment
       1: P(["person"], "leads", "draws", ["chalkboard"], { person: "you teach", chalkboard: "the board" }, { set: "class" }),
-      2: P(["eye", "ear"], "leads", "easier to follow", ["brain"], { eye: "see", ear: "hear", brain: "remember" }, { set: "class" }),
+      2: P(["eye"], "leads", "", ["brain"], { eye: "see what they hear", brain: "remember" }, { set: "class" }),
       3: P(["book"], "leads", "plays at", ["speedometer"], { book: "ready-made lesson", speedometer: "your pace" }, { set: "class" }),
-      4: P(["microphone"], "leads", "follows along", ["scroll"], { microphone: "read aloud", scroll: "script" }, { set: "class" }),
-      5: P(["speech", "notebook"], "not", "no", [], { speech: "just talk", notebook: "script" }, { set: "class" }),
-      6: P(["idea2"], "becomes", "links into", ["sorting"], { idea2: "each idea", sorting: "flow chart" }, { set: "class" }),
-      8: P(["hand"], "leads", "choose another", ["thumbsup"], { hand: "tap its word", thumbsup: "a better one" }, { set: "class" }),
-      9: P(["pencil", "camera", "easel"], "and", "", [], { pencil: "lessons", camera: "photos", easel: "slides" }, { set: "class" }),
-      10: P(["group", "video"], "not", "never", [], { group: "class", video: "recorded" }, { set: "class" }),
-      11: P(["choice"], null, "", [], { choice: "your turn" }, { set: "class" })
+      4: P(["speech", "notebook"], "not", "no", [], { speech: "just talk", notebook: "script" }, { set: "class" }),
+      5: P(["idea2"], "becomes", "links into", ["sorting"], { idea2: "each idea", sorting: "flow chart" }, { set: "class" }),
+      7: P(["hand"], "leads", "choose another", ["thumbsup"], { hand: "tap its word", thumbsup: "a better one" }, { set: "class" }),
+      8: P(["group", "video"], "not", "never", [], { group: "class", video: "recorded" }, { set: "class" }),
+      9: P(["choice"], null, "", [], { choice: "your turn" }, { set: "class" })
     },
     "photosynthesis": {
       1: P(["sprout"], "becomes", "make their own", ["apple"], { sprout: "plants", apple: "food" }),

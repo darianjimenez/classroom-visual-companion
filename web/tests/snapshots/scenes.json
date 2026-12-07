@@ -591,9 +591,9 @@
    "svg": "5d43379d5fe0"
   },
   "welcome 2": {
-   "tuned": "see=i:eye + hear=i:ear easier to follow→ remember=i:brain ‹Students see what they hear, so new ideas are easier to follow and remember›",
-   "rule": "students=i:person · ideas=i:bulb ‹Students see what they hear, so new ideas are easier to follow and remember›",
-   "svg": "a709c0c2521b"
+   "tuned": "see what they hear=i:eye → remember=i:brain ‹Students see what they hear, so new ideas are easier to remember›",
+   "rule": "students=i:person · ideas=i:bulb ‹Students see what they hear, so new ideas are easier to remember›",
+   "svg": "550339b700f2"
   },
   "welcome 3": {
    "tuned": "ready-made lesson=i:book plays at→ your pace=i:speedometer ‹Pick a ready-made lesson, and Plato plays it at your pace›",
@@ -601,41 +601,31 @@
    "svg": "8f45cc244a86"
   },
   "welcome 4": {
-   "tuned": "read aloud=i:microphone follows along→ script=i:scroll ‹Or read it aloud, and the microphone follows along in the script›",
-   "rule": "read=s:read · microphone=i:microphone ‹Or read it aloud, and the microphone follows along in the script›",
-   "svg": "a8808fc212cf"
+   "tuned": "just talk=i:speech —no— script=i:notebook ‹Or just talk, with no script at all: teach the way you always do›",
+   "rule": "[Key idea] Or just talk, with no SCRIPT at all: teach the way you always do",
+   "svg": "688bb50d7fdf"
   },
   "welcome 5": {
-   "tuned": "just talk=i:speech —no— script=i:notebook ‹In Just talk there's no script at all: teach the way you always do›",
-   "rule": "[Key idea] In Just talk there's no SCRIPT at all: teach the way you always do",
-   "svg": "46de78214382"
-  },
-  "welcome 6": {
    "tuned": "each idea=i:idea2 links into→ flow chart=i:sorting ‹Each idea links to the one before, building a flow chart of the whole talk›",
    "rule": "idea=i:bulb · chart=i:chart ‹Each idea links to the one before, building a flow chart of the whole talk›",
    "svg": "6328dd3cc171"
   },
-  "welcome 7": {
+  "welcome 6": {
    "tuned": null,
    "rule": "DIAGRAM watercycle ‹Name a big topic, like the water cycle, and its labelled diagram appears›",
    "svg": "c4d52f71b9af"
   },
-  "welcome 8": {
+  "welcome 7": {
    "tuned": "tap its word=i:hand choose another→ a better one=i:thumbsup ‹If a drawing misses the mark, tap its word and choose another›",
    "rule": "drawing=i:pencil ‹If a drawing misses the mark, tap its word and choose another›",
    "svg": "2281ea9e9b10"
   },
-  "welcome 9": {
-   "tuned": "lessons=i:pencil · photos=i:camera · slides=i:easel ‹Write lessons of your own too, with your photos and slides›",
-   "rule": "write=s:write · photos=i:camera ‹Write lessons of your own too, with your photos and slides›",
-   "svg": "44cd910f8589"
-  },
-  "welcome 10": {
+  "welcome 8": {
    "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is ever recorded or kept›",
    "rule": "[Key idea] Nothing said in class is ever RECORDED or kept",
    "svg": "d1ba84ce32d7"
   },
-  "welcome 11": {
+  "welcome 9": {
    "tuned": "your turn=i:choice ‹It's your turn: start talking, open a lesson, or write one›",
    "rule": "write=s:write ‹It's your turn: start talking, open a lesson, or write one›",
    "svg": "1be1508f089b"

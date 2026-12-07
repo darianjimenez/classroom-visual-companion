@@ -14,6 +14,8 @@ export const rt = {
   words: [] as string[],
   wordMap: [] as { s: number; k: number; last: boolean }[],
   idx: 0, timer: undefined as Timer | undefined, scriptText: "", loaded: false,
+  /** beats of the reading pace still to wait before the next sentence (a lesson's rest after each one) */
+  resting: 0,
   // scenes worked out so far (by sentence and where they came from), and lesson-card icons
   cache: {} as Record<string, Scene>, icons: {} as Record<string, string[]>,
   // what has been on the board, so repeats can be left out

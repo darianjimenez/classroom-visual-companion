@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { finishActive, hideRecap, refreshFrames, revealTo, startFrame, talkHeading } from "./board.ts"
 import { E, get, set } from "./core.ts"
 import { EXTRA_DEFAULTS, KEYS, save } from "./persist.ts"
-import { onTimer, pause, resetPlayback } from "./playback.ts"
+import { onTimer, pause, resetPlayback, wordsAMinute } from "./playback.ts"
 import { rt } from "./runtime.ts"
 import { curLesson, renderUnsure, updateSource } from "./scenes.ts"
 import { voiceBlurb } from "./speech.ts"
@@ -18,7 +18,7 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
     if (get().listening) stopListening()
     set((s) => ({ voice: { ...s.voice, status: voiceBlurb(s.prefs, s.voice.onDevice) } }))
   }
-  if (key === "speed" && get().playing) { clearInterval(rt.timer); rt.timer = setInterval(onTimer, 60000 / (value as number)) }
+  if (key === "speed" && get().playing) { clearInterval(rt.timer); rt.timer = setInterval(onTimer, 60000 / wordsAMinute()) }
 }
 
 export function showDiagram(key: string, title: string) {

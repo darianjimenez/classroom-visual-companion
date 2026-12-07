@@ -22,6 +22,10 @@ export interface Lesson {
   plan?: Record<number, PlanItem>
   /** the teacher's own pictures for this lesson */
   visuals?: Visual[]
+  /** for a lesson watched rather than read along to: the fastest it plays, in words a minute, whatever the reading pace */
+  pace?: number
+  /** ...and seconds each finished scene stays up before the next sentence starts */
+  rest?: number
 }
 
 export declare const LESSONS: Lesson[]
