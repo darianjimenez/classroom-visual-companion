@@ -13,6 +13,7 @@ import type { Extra, Prefs, WordNow } from "./types.ts"
 import { exitTalk } from "./talk.ts"
 import { stopListening } from "./voice.ts"
 
+/** a setting changed; the voice settings stop the microphone, and a new reading pace takes effect at once */
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   set((s) => ({ prefs: { ...s.prefs, [key]: value } }))
   if (key === "onDevice" || key === "quickVoice") {
@@ -22,6 +23,7 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   if (key === "speed" && get().playing) { clearInterval(rt.timer); rt.timer = setInterval(onTimer, 60000 / wordsAMinute()) }
 }
 
+/** a diagram chosen in search or the Pictures panel, up on the board as a scene of its own */
 export function showDiagram(key: string, title: string) {
   const sc = E.diagramScene(title, key)
   if (!sc) return
@@ -71,6 +73,7 @@ export function setWordPicture(w: string, val: string | null) {
   refreshFrames(); renderUnsure()
   toast(val == null ? "“" + w + "” is back to automatic" : val === "-" ? "No picture for “" + w + "”" : "Saved a picture for “" + w + "”")
 }
+/** the Pictures panel: a word the teacher gives an emoji to. False if either is missing */
 export function addWord(word: string, emoji: string) {
   const w = String(word).trim().toLowerCase().replace(/[^a-z]/g, ""), em = String(emoji).trim()
   if (!w || !em) return false

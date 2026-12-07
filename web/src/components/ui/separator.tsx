@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add separator`): a thin dividing line.
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
 import { cn } from "cn"
 

@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add slider`): a slider.
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "cn"
 

@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add command`): the searchable list inside the search dialog (⌘K), built on
+// cmdk.
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"

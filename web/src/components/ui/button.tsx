@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add button`): the app's buttons, in their variants and sizes.
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"

@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add sheet`): a panel that slides in from the side: the side panels on a
+// wide screen (app/panel.tsx).
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"

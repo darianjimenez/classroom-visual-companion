@@ -18,7 +18,7 @@
 //   core.ts      the store itself (get, set), the picture engine and fixed lists
 //   runtime.ts   working state React never draws (timers, the loaded script, what has been shown)
 //   persist.ts   what is remembered on this device
-//   text.ts      small helpers for sentences
+//   text.ts      small helpers: splitting sentences, plurals, ids, bringing the board into view
 // The parts call each other directly (board.ts → account.ts → lessons.ts …); this file only puts them together.
 import { create } from "zustand"
 import { ACCOUNT_START, deleteAccount, initAccount, openFromHistory, signIn, signOut } from "./account.ts"
@@ -45,6 +45,7 @@ export { MAX_VISUALS, visualURL } from "../visuals/files.ts"
 export { SCRIPT_TYPES } from "../visuals/script-file.ts"
 export type * from "./types.ts"
 
+/** start: called by App when the page opens */
 function init() {
   // a first visit opens on the tour, which points at a lesson on the board; after that the app opens on the home screen
   if (get().intro != null) { set({ home: false }); if (LESSONS[0]) selectLesson(LESSONS[0], true) }

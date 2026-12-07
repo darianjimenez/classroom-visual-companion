@@ -44,7 +44,6 @@ export function clearLesson() {
  * to come back to */
 export function clearForNew() {
   const txt = get().script.trim(), L = curLesson()
-  // a library or saved lesson is safe to clear; unsaved writing is kept
   if (!txt || (L && L.text.trim() === txt)) clearLesson()
 }
 /** the Lesson panel, open on a new script */
@@ -53,6 +52,7 @@ export function newLesson() {
   if (get().talk) exitTalk(false)
   set({ home: false, panel: "script" })
 }
+/** the script changed (typed, pasted or read from a file): the board, the storyboard choices and Claude's plan follow */
 export function setScript(script: string) {
   const before = get().script
   set({ script })

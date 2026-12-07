@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add drawer`): a panel that slides up from the bottom: the side panels on a
+// phone (app/panel.tsx).
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "cn"

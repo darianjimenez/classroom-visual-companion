@@ -372,6 +372,7 @@ function wcText(lines, size, y0, lh){
     return el(ln[0].at, '<text x="160" y="' + f(y0 + i * lh) + '" text-anchor="middle" font-size="' + size + '" font-family="Figtree, Arial, sans-serif">' + wcLine(ln) + '</text>');
   }).join("");
 }
+/** the small round sign at the top left of a word card, for its kind (a question mark, a tick for something to do…) */
 function wcGlyph(kind, color){
   var g = circ(32, 30, 11, color, 0), wht = "#FFFDF6";
   switch (kind){
@@ -405,6 +406,8 @@ function cardPictures(kp){
   });
   return pics;
 }
+/** a word card as SVG: its kind's sign and label, pictures of its key words, then its words with the key ones bold. Each
+ * part comes in as its word is said */
 function drawWords(sc){
   var kp = sc.words, K = WC_KINDS[kp.kind], out = "", maxW = 272;
   out += el(kp.first, wcGlyph(kp.kind, K.color) +

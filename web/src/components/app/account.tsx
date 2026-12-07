@@ -24,6 +24,7 @@ function GoogleMark() {
 const initials = (name: string) => name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?"
 const viaName = (p: string) => (p === "google" ? "Google" : "")
 
+/** the teacher's initials in a circle */
 function Avatar({ name, className }: { name: string; className?: string }) {
   return (
     <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground", className)}>
@@ -55,6 +56,7 @@ export function AccountButton({ compact }: { compact?: boolean }) {
   )
 }
 
+/** the line that says whether everything is saved in the account, on its way, or waiting for a connection */
 function SyncLine({ account }: { account: AccountState }) {
   const { sync, waiting, error } = account
   const [Icon, text, tone] =
@@ -72,12 +74,14 @@ function SyncLine({ account }: { account: AccountState }) {
 
 // ---------- the classes taught, by day ----------
 const dayKey = (d: Date) => d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate()
+/** "Today", "Yesterday", or the date */
 function dayName(d: Date) {
   const today = new Date(), yesterday = new Date(Date.now() - 864e5)
   if (dayKey(d) === dayKey(today)) return "Today"
   if (dayKey(d) === dayKey(yesterday)) return "Yesterday"
   return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" })
 }
+/** the classes taught, grouped by day; a lesson that still exists opens again */
 function HistoryList() {
   const history = useApp((s) => s.history)
   const mine = useApp((s) => s.mine)
@@ -127,6 +131,7 @@ function HistoryList() {
   )
 }
 
+/** "Continue with Google", with a spinner while the page goes there */
 function SignInButton({ busy }: { busy: AccountState["busy"] }) {
   const a = useApp((s) => s.actions)
   return (
@@ -137,6 +142,7 @@ function SignInButton({ busy }: { busy: AccountState["busy"] }) {
   )
 }
 
+/** deleting the account, which asks once more first */
 function DeleteAccount({ busy }: { busy: AccountState["busy"] }) {
   const a = useApp((s) => s.actions)
   const [confirming, setConfirming] = React.useState(false)

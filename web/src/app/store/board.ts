@@ -8,10 +8,12 @@ import { plural, splitSentences } from "./text.ts"
 import type { Frame, Scene } from "./types.ts"
 
 // ---------- heading and start card ----------
+/** the heading in Just talk: how many scenes so far */
 export function talkHeading() {
   const n = get().frames.length
   set({ heading: { tag: "Just talk", color: "var(--live)", title: n ? plural(n, "scene so far", "scenes so far") : "Live slideshow" } })
 }
+/** the heading over the board: the lesson's subject and title, or "Your script" for writing that isn't a saved lesson */
 export function setBoardHeading() {
   if (get().talk) { talkHeading(); return }
   const txt = get().script.trim(), L = curLesson()
@@ -19,6 +21,7 @@ export function setBoardHeading() {
   else set({ heading: { tag: "Your script", color: "var(--sub-mine)", title: txt ? "Custom lesson" : "No lesson yet" } })
   renderStart()
 }
+/** the card the board shows before anything has been played: the lesson's first pictures, its title and length */
 function renderStart() {
   if (get().listening || get().talk) return
   const txt = get().script.trim(), L0 = curLesson()
@@ -36,6 +39,7 @@ function renderStart() {
 
 // ---------- scenes ----------
 const newOnly = () => get().prefs.calm || get().prefs.drawMode === "new"
+/** a scene's signature: the pictures and the action it shows. Two scenes with the same one look the same on the board */
 export const sceneSig = (sc: Scene) => E.sceneKeys(sc).join("|")
 // Teachers repeat themselves: the same picture twice in a row, or a diagram that was up in the last 20 scenes, adds nothing.
 function isRepeat(sc: Scene) {
@@ -123,6 +127,7 @@ export function finishActive() {
   updateDots()
 }
 function showEmpty() { set({ stage: "empty" }) }
+/** an empty board: every scene taken down, and everything remembered about what was shown or is waiting to be drawn forgotten */
 export function clearBoard() {
   clearTimeout(rt.settleTimer); clearTimeout(rt.recapTimer)
   rt.active = null; rt.frameCount = 0
@@ -153,10 +158,13 @@ export function refreshFrames() {
     }),
   }))
 }
+/** a scene from the strip, the flow chart or the storyboard, brought back up on the board */
 export function viewFrame(n: number) { finishActive(); hideRecap(); renderHero(n, false) }
+/** the scene of sentence i (a progress dot), brought back up */
 export function viewSentence(i: number) { const rec = get().frames.find((r) => r.si === i); if (rec) { finishActive(); hideRecap(); renderHero(rec.n, false) } }
 
 // ---------- the storyboard ----------
+/** every scene so far, at the end of a lesson or a talk: the storyboard, or the slideshow after Just talk */
 export function showRecap() {
   if (!get().frames.length) { toast("No scenes yet. Press play first."); return }
   finishActive()
@@ -174,6 +182,8 @@ export const toggleRecap = () => (get().recapOpen ? hideRecap() : showRecap())
 
 // ---------- the spoken-word line ----------
 let tickSeq = 0
+/** a word onto the spoken-word line. hit: it got a picture; misheard: the recogniser wasn't sure of it. The line keeps the
+ * last 18 */
 export function tick(raw: string, hit?: boolean, misheard?: boolean) {
   set((s) => {
     const t = s.ticker.concat({ t: raw, hit: !!hit, unsure: !!misheard || E.isUnsure(raw, s.extra), id: ++tickSeq })
@@ -182,6 +192,7 @@ export function tick(raw: string, hit?: boolean, misheard?: boolean) {
 }
 
 // ---------- dots and progress ----------
+/** a dot for each sentence: said, being said, and whether it put a scene up */
 export function updateDots() {
   const cur = rt.idx < rt.words.length ? rt.wordMap[rt.idx].s : rt.sentences.length
   const started = rt.idx > 0 ? rt.wordMap[rt.idx - 1].s : -1
@@ -194,6 +205,7 @@ export function updateDots() {
     })),
   })
 }
+/** the sentence count on the board, and the line that says where playback is */
 export function updateProgress() {
   if (!rt.words.length) { set({ count: null, progress: "" }); return }
   const cur = rt.idx > 0 ? rt.wordMap[rt.idx - 1].s + 1 : 1

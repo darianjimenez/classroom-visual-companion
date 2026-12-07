@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add input`): a one-line text field.
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"

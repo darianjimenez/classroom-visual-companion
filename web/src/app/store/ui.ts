@@ -28,11 +28,14 @@ export function toggleFullscreen() {
   const p = req.call(board)
   if (p && typeof p.catch === "function") p.catch(() => toast("Full screen isn't available here."))
 }
+/** the board went in or out of full screen (also by Escape): the state follows */
 export function syncFullscreen() { const el = fsElement(); set({ fullscreen: !!el && el.id === "board" }) }
 
 // ---------- panels and dialogs ----------
+/** a side panel; its button again closes it */
 export const openPanel = (panel: Exclude<Panel, null>) => set((s) => ({ panel: s.panel === panel ? null : panel }))
 export const closePanel = () => set({ panel: null })
+/** the Lessons tab in the header */
 export function showLessons() { set({ panel: null, home: false }); if (get().talk) exitTalk(false) }
 /** the logo: back to the home screen, with nothing playing, listening, open or chosen. (index.ts saves the teacher's work
  * before this runs: lessons.ts leaving.) */

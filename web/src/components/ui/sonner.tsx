@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add sonner`): the notices at the bottom of the screen (toasts), in the
+// app's colours and following light or dark.
 "use client"
 
 import { useTheme } from "@/components/theme-provider"

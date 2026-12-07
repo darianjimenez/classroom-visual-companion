@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
+/** a titled part of the panel */
 function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
@@ -88,6 +89,7 @@ function VisualCard({ v, where, crowded }: { v: Visual; where: number | null; cr
   )
 }
 
+/** the teacher's pictures: dropped or chosen, each named, and where in the storyboard it went */
 function VisualsPart({ rows, crowded }: { rows: StoryboardRow[]; crowded: string[] }) {
   const visuals = useApp((s) => s.visuals)
   const signedIn = useApp((s) => s.account.status === "in")
@@ -161,6 +163,7 @@ function CardEditor({ row, onDone }: { row: StoryboardRow; onDone: () => void })
   )
 }
 
+/** one sentence of the storyboard: its scene, and a choice of what it shows instead (items) */
 function StoryRow({ row, items }: { row: StoryboardRow; items: { value: string; label: string }[] }) {
   const a = useApp((s) => s.actions)
   const [editing, setEditing] = React.useState(false)
@@ -191,6 +194,7 @@ function StoryRow({ row, items }: { row: StoryboardRow; items: { value: string; 
   )
 }
 
+/** the storyboard: every sentence with the scene it will show, and the pictures no sentence names */
 function StoryboardPart({ rows, unplaced }: { rows: StoryboardRow[]; unplaced: string[] }) {
   const visuals = useApp((s) => s.visuals)
   const items = React.useMemo(() => [
@@ -239,6 +243,7 @@ function UnsurePart() {
   )
 }
 
+/** "Plan with Claude": only where the page can reach Claude */
 function ClaudePart() {
   const ai = useApp((s) => s.ai)
   const a = useApp((s) => s.actions)
@@ -258,6 +263,7 @@ function ClaudePart() {
   )
 }
 
+/** the lesson's title, and saving it (as a new lesson, or over the teacher's own one that is open) */
 function SavePart() {
   const saveTitle = useApp((s) => s.saveTitle)
   const signedIn = useApp((s) => s.account.status === "in")

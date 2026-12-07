@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add textarea`): a text box of several lines.
 import * as React from "react"
 import { cn } from "cn"
 

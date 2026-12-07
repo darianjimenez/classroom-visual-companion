@@ -15,6 +15,7 @@ import { startListening, stopListening } from "./voice.ts"
 /** the status line under the board in Just talk; miss marks it as a problem */
 export const setLive = (msg: string, miss?: boolean) => set({ live: { msg, miss: !!miss } })
 const liveHold = () => 1000 * (get().prefs.calm ? Math.max(get().prefs.liveSeconds, 10) : get().prefs.liveSeconds)
+/** a live picture goes up on the board, drawn in full at once (its words have been said already) */
 function showLiveScene(sc: Scene) {
   finishActive()
   startFrame("v" + ++rt.voiceSeq, sc, -1)
@@ -30,6 +31,7 @@ const flowing = () => get().prefs.flow
 // (a long stretch without a pause becomes several ideas at once) goes up 2 seconds apart. Without that, a 13-second
 // run-on left the last picture 16 seconds behind. The newest few are kept. Calm mode never hurries.
 const queuedAt = new WeakMap<Scene, number>()
+/** puts up the next waiting picture when its turn comes, and sets a timer for the one after */
 function pumpLive() {
   clearTimeout(rt.liveTimer)
   const q = rt.liveQueue
@@ -47,6 +49,7 @@ function pumpLive() {
 }
 // finishing: anything still waiting goes straight into the slideshow
 function flushLive() { clearTimeout(rt.liveTimer); while (rt.liveQueue.length) showLiveScene(rt.liveQueue.shift()!) }
+/** a live picture, ready: it waits its turn (pumpLive), or with the flow chart goes up now */
 function queueScene(sc: Scene) {
   if (!get().talk) set({ heading: { tag: "Live", color: "var(--live)", title: "Listening…" } })
   const q = rt.liveQueue
@@ -78,6 +81,7 @@ function dropLatest(old: Scene) {
   dropFrameScene(old)
   return true
 }
+/** take down a picture put up while its sentence was being said: it had no picture after all */
 function dropEarly(old: Scene) {
   const i = rt.liveQueue.indexOf(old)
   if (i >= 0) rt.liveQueue.splice(i, 1)
@@ -148,6 +152,7 @@ function remember(text: string, before: typeof rt.talkCtx, next: string[], found
 // paintbrush; "the bat" turns out to be baseball. The last few pictures are read again with everything said since, and one
 // that comes out differently from the first reading is changed where it is.
 const REVISE = 3
+/** the last few pictures read again with the words just said; one that comes out differently is changed where it is */
 function reviseRecent(words: string[]) {
   for (const r of rt.liveRecent) {
     r.after = r.after.concat(words).slice(0, 40)
@@ -298,6 +303,8 @@ const LOOKAHEAD_MS = 1200
 const HALF_MS = 3000, HALF_MAX_MS = 10000
 /** the phrase waiting stops mid-idea, so it waits for the rest */
 const waits = () => rt.pendingOpen || E.dangling(rt.pending)
+/** the teacher is still talking: the half sentence waiting waits a little longer (up to HALF_MAX_MS in all). more: wait
+ * even if it doesn't look unfinished */
 function holdHalf(more?: boolean) {
   if (!rt.pending || !(more || waits())) return
   const left = rt.pendingAt + HALF_MAX_MS - Date.now()
@@ -329,6 +336,9 @@ function unused(key: number | undefined, text: string) {
   const ws = text.split(/\s+/), same = used.every((w, k) => E.normalize(w) === E.normalize(ws[k] || ""))
   return same ? ws.slice(used.length).join(" ") : text
 }
+/** A finished phrase from the recogniser (key: its number for the sentence; unsure: words it wasn't sure of). It is joined
+ * to what came before or after where it is only half a thought, and waits a moment for what comes next before it is drawn
+ * (flushPending). */
 export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   const mine = key != null && rt.early[key] ? rt.early[key].scs.filter((x): x is Scene => !!x) : []
   if (key != null) delete rt.early[key]
@@ -378,6 +388,7 @@ export function voicePhrase(raw: string, unsure: string[] = [], key?: number) {
   showHearing()
   rt.pendingTimer = setTimeout(flushPending, open ? HALF_MS : LOOKAHEAD_MS)
 }
+/** the flow chart puts a whole thought's picture up straight away, as a first guess, while the phrase waits */
 function showNow(text: string) {
   const now = Date.now(), doubt = text.split(/\s+/).map(E.normalize).filter((w) => rt.doubt[w] > now)
   const sc = E.analyze(text, get().extra, { ...rt.talkCtx, next: [], doubt })
@@ -407,12 +418,15 @@ function sayWhen(text: string, time: { kind: string; short: string }, key: numbe
   holdTime(text, go ? null : { key, before, end, kind: time.kind })
   return true
 }
+/** the time goes into the scene before it; false if that scene can't take it */
 function timeBack(text: string) {
   const rest = amendLast(text)
   if (rest == null || rest) return false
   showHearing()
   return true
 }
+/** the time waits for the pause after it (t: what settleTime needs), or, where it goes is already known (t null), for what's
+ * said next */
 function holdTime(text: string, t: typeof rt.pendingTime) {
   clearTimeout(rt.pendingTimer)
   rt.pending = text; rt.pendingEarly = []; rt.pendingAt = Date.now(); rt.pendingOpen = true; rt.pendingTime = t
@@ -422,6 +436,8 @@ function holdTime(text: string, t: typeof rt.pendingTime) {
   // the next sentence may have started already
   if (t) { const later = Object.keys(rt.heardFirst).map(Number).filter((k) => k > t.key); if (later.length) { const k = Math.min(...later); settleTime(rt.heardFirst[k] - t.end, rt.heard[k] || "") } }
 }
+/** the pause after a time said on its own is known (after: how long it was, or null if nothing more was said): it goes
+ * with the side of the shorter pause, as sayWhen says */
 function settleTime(after: number | null, next: string) {
   const t = rt.pendingTime
   if (!t || !rt.pending) return
@@ -434,6 +450,7 @@ function settleTime(after: number | null, next: string) {
   rt.pendingTimer = setTimeout(flushPending, HALF_MS)
 }
 
+/** the phrase waiting is drawn now, with nothing after it as context */
 export function flushPending() {
   clearTimeout(rt.pendingTimer)
   const t = rt.pending, early = rt.pendingEarly
@@ -442,6 +459,7 @@ export function flushPending() {
   showHearing()
 }
 
+/** Just talk: an empty board, and the microphone on (or typing, where the browser can't listen) */
 export function enterTalk() {
   if (get().talk) { if (canListen && !get().listening) startListening(); return }
   pause(); hideRecap()
@@ -455,6 +473,7 @@ export function enterTalk() {
   else setLive("Live voice doesn't work in this browser. You can type sentences below instead.", true)
   scrollToBoard()
 }
+/** Just talk ends: anything still waiting is drawn, and the talk stays on the board. showSlides: show every scene of it */
 export function exitTalk(showSlides?: boolean) {
   if (!get().talk) return
   if (get().listening) stopListening()
@@ -466,11 +485,14 @@ export function exitTalk(showSlides?: boolean) {
   set({ heading: { tag: "Your talk", color: "var(--live)", title: plural(n, "scene", "scenes") } })
   if (showSlides) showRecap()
 }
+/** the microphone button (M): off if it's on; otherwise reading the script aloud, or Just talk if that's already open,
+ * there's no script, or Settings says not to follow along */
 export function micToggle() {
   if (get().listening) { stopListening(); return }
   if (get().talk || !get().prefs.follow || !get().script.trim()) enterTalk()
   else if (canListen) startListening()
 }
+/** the big microphone in Just talk */
 export function talkOrb() {
   if (!canListen) { setLive("Live voice doesn't work in this browser. Type sentences below instead.", true); return }
   micToggle()
@@ -482,7 +504,9 @@ export function sayTyped(raw: string) {
   const ss = splitSentences(t)
   ss.forEach((x, k) => drawPhrase(x, ss[k + 1] || ""))
 }
+/** one of the example sentences Just talk offers, drawn as if it was said */
 export function sayExample(t: string) { flushPending(); drawPhrase(t, "") }
+/** Just talk's Finish button: the last things said go up, and the slideshow of the whole talk opens */
 export function finishTalk() {
   // the last thing said goes up, a time into the last scene
   finishing = true

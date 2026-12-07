@@ -15,7 +15,10 @@ function logVoice(msg: string) {
   set((s) => ({ voice: { ...s.voice, log: s.voice.log.concat(new Date().toTimeString().slice(0, 8) + "  " + msg).slice(-40) } }))
 }
 const setVoice = (patch: Partial<AppData["voice"]>) => set((s) => ({ voice: { ...s.voice, ...patch } }))
+/** a word as follow-along compares it: lower case, no punctuation, no "'s" */
 function normWord(w: string) { return String(w).toLowerCase().replace(/[^a-z0-9']/g, "").replace(/'s$/, "").replace(/'/g, "") }
+/** the word heard is the script's word: the same, the same without a plural ending, or one the start of the other
+ * ("photosynthesis" heard as "photosynth") */
 function sameWord(a: string, b: string) {
   if (!a || !b) return false
   if (a === b) return true
@@ -25,11 +28,13 @@ function sameWord(a: string, b: string) {
 }
 
 // ---------- follow-along: match what's spoken to the loaded script ----------
+/** the script read up to word n: its scenes go up as they would have when played */
 function followTo(n: number) {
   while (rt.idx < n && rt.idx < rt.words.length) stepCore()
   updateDots(); updateProgress()
   if (rt.idx >= rt.words.length) { finished(); toast("That's the end of the script.") }
 }
+/** a word heard while the teacher reads aloud: moves the place in the script to it, if it's just ahead */
 function followWord(w: string) {
   const f = rt.follow
   if (!w || rt.idx >= rt.words.length) return
@@ -51,6 +56,7 @@ function followWord(w: string) {
 /** below this, Whisper is guessing: in tests "Peace" for "Bees" scored 0.25 and "Upon its" for "Punnett" 0.16, while 99% of
  * words it got right scored higher */
 const DOUBT = 0.4
+/** what Whisper is told came just before what it's hearing (whisper/hint.ts) */
 function hint(): string {
   // reading aloud: the script around where the teacher is
   if (rt.follow.on && rt.sentences.length) {
@@ -88,6 +94,7 @@ export function termsIn(sentences: string[]): string[] {
   }
   return [...out]
 }
+/** the names and terms Chrome's recogniser is told to expect */
 function expected(): string[] {
   // reading aloud: the script from a sentence back onwards; Just talk: what was said so far, without the words Whisper doubted
   if (rt.follow.on && rt.sentences.length) {
@@ -98,6 +105,8 @@ function expected(): string[] {
 }
 
 // ---------- the recogniser ----------
+/** a recogniser, of the browser's kind or Whisper, wired to the store: what it hears goes to follow-along or to Just talk,
+ * and when it stops by itself it is started again (unless it keeps stopping) */
 function makeRecognizer(Rec: RecognizerClass) {
   const r = new Rec()
   r.continuous = true; r.interimResults = true; r.lang = "en-US"
@@ -184,6 +193,7 @@ function makeRecognizer(Rec: RecognizerClass) {
   }
   return r
 }
+/** a new recogniser, listening */
 function startRecognizer() {
   const Rec = recognizerFor(get().prefs, rt.nativeFailed)
   if (!Rec) return
@@ -194,6 +204,8 @@ function startRecognizer() {
     logVoice("start() threw: " + name); stopListening("Couldn't start speech recognition (" + name + ").")
   }
 }
+/** the microphone on: asks for it first, then starts the recogniser. With a script and follow-along on, it reads along;
+ * otherwise what's said is drawn as in Just talk */
 export function startListening() {
   if (!recognizerFor(get().prefs, rt.nativeFailed)) return
   pause(); rt.restarts = []
@@ -217,6 +229,7 @@ export function startListening() {
       : err.name === "NotFoundError" ? "No microphone found." : "Couldn't open the microphone (" + err.name + ").")
   })
 }
+/** the microphone off. msg: why it stopped, if it wasn't the teacher's choice */
 export function stopListening(msg?: string) {
   set({ listening: false }); clearTimeout(rt.restartTimer)
   flushPending(); forgetEarly()
@@ -236,4 +249,5 @@ export function stopListening(msg?: string) {
 }
 /** "Read it aloud" on the board: follow along the script */
 export function readAloud() { set((s) => ({ prefs: { ...s.prefs, follow: true } })); startListening() }
+/** the microphone button on the board */
 export const voiceButton = () => (get().listening ? stopListening() : startListening())

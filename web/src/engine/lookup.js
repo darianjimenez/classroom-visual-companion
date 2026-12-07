@@ -25,6 +25,8 @@ function looseWord(w){ var fs = forms(w); for (var i = 0; i < fs.length; i++) if
 // "talk", "words", "class" or "a piece" never are
 var LOOSE_FALLBACK = { home: 1, shelter: 1, day: 1, week: 1, month: 1, year: 1, season: 1, air: 1 };
 function fairLoose(w){ var fs = forms(w); for (var i = 0; i < fs.length; i++) if (LOOSE_FALLBACK[fs[i]]) return true; return false; }
+/** the teacher's own picture for a word (the Pictures panel), in any of its forms: an emoji, a drawing ("@" and its name),
+ * null if they turned the word's picture off ("-"), or undefined if they gave it none */
 function extraConcept(w, extra){
   if (!extra) return undefined;
   var fs = forms(w);
@@ -55,6 +57,7 @@ function labelOf(raw){
   var t = String(raw).replace(/[^A-Za-z0-9'%-]/g, "").replace(/^'+|'+$/g, "").replace(/'s$/i, "");
   return (/^[A-Z0-9]{2,}$/.test(t)) ? t : t.toLowerCase();
 }
+/** a scene's things without repeats: two words for the same picture become one, labelled with both ("ice & snow") */
 function uniq(list){
   var out = [], seen = {};
   list.forEach(function(c){

@@ -14,7 +14,7 @@ export type Op =
   | { t: "history"; entry: Entry }
   | { t: "visual"; id: string }
   | { t: "unvisual"; id: string }
-/** the account's copy. pictures: the ids of the pictures it has (their files are fetched only where needed) */
+/** the account's copy. visuals: the ids of the teacher's pictures it has (their files are fetched only where needed) */
 export type Snapshot = { lessons: { lesson: Lesson; at: string }[]; settings: Settings | null; history: Entry[]; visuals: string[] }
 /** the teacher's things as the device has them */
 export type Mine = { mine: Lesson[]; extra: Extra; prefs: Prefs; history: Entry[] }

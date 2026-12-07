@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add dialog`): a dialog over the page (the guide, a word's picture, search).
 "use client"
 
 import * as React from "react"

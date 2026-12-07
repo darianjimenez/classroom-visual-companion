@@ -63,6 +63,7 @@ export async function addVisuals(files: File[]) {
   }
 }
 
+/** a picture's name: the words that put it on a sentence */
 export function renameVisual(id: string, name: string) {
   set((s) => ({ visuals: s.visuals.map((v) => (v.id === id ? { ...v, name: name.slice(0, 120) } : v)) }))
   changed()

@@ -22,6 +22,7 @@ export function loadScript() {
   clearBoard()
   updateDots(); updateProgress(); setBoardHeading(); renderUnsure()
 }
+/** the script was never loaded, or was changed since */
 export const needsReload = () => !rt.loaded || rt.scriptText !== get().script.trim()
 // word k of sentence si has just been said
 function advanceScene(si: number, k: number, last: boolean) {
@@ -50,6 +51,7 @@ export function stepCore() {
   advanceScene(m.s, m.k, m.last)
   return m
 }
+/** the end of the lesson: the last scene is drawn in full, and after a moment every scene shows (if Settings says so) */
 export function finished() {
   finishActive(); pause(); updateDots(); updateProgress()
   if (get().prefs.autoRecap && get().frames.length > 1) {
@@ -57,8 +59,8 @@ export function finished() {
     rt.recapTimer = setTimeout(() => { if (!get().playing && rt.idx >= rt.words.length) showRecap() }, 2200)
   }
 }
-// A lesson watched rather than read along to (the welcome) can keep its own pace: never faster than its pace, and a rest
-// after each sentence, so each finished scene stays up a moment before the next one starts
+// A lesson watched rather than read along to (the welcome) can keep its own pace: it never plays faster than that, even
+// when the teacher has chosen Fast
 const thisLesson = () => { const L = curLesson(); return L && L.text.trim() === rt.scriptText ? L : null }
 /** words a minute: the reading pace, or the lesson's own if that's slower */
 export const wordsAMinute = () => Math.min(get().prefs.speed, thisLesson()?.pace ?? Infinity)
@@ -70,6 +72,7 @@ export function onTimer() {
   if (rt.idx >= rt.words.length) { finished(); return }
   if (m.last && get().prefs.pauseEach) pause()
 }
+/** plays the script at the reading pace, a word each beat, from where it is (or from the start, once it has ended) */
 export function play() {
   if (get().talk) exitTalk(false)
   if (needsReload() || rt.idx >= rt.words.length) loadScript()
@@ -83,8 +86,10 @@ export function play() {
 }
 export function pause() { clearInterval(rt.timer); if (get().playing) set({ playing: false }) }
 export const togglePlay = () => (get().playing ? pause() : play())
+/** back to the start of the script, with an empty board */
 export function resetPlayback() { pause(); rt.loaded = false; loadScript() }
 const indexOfViewing = () => get().frames.findIndex((f) => f.n === get().viewing)
+/** the next sentence all at once (→, or a clicker): forward through the scenes being looked back at first */
 export function nextSentence() {
   // looking back at an older scene? step forward through history first
   const frames = get().frames
@@ -102,6 +107,7 @@ export function nextSentence() {
   updateDots(); updateProgress()
   if (rt.idx >= rt.words.length) finished()
 }
+/** the scene before the one on the board (←) */
 export function prevScene() {
   const frames = get().frames
   if (!frames.length) return
@@ -115,6 +121,7 @@ export function start() {
   if (!get().script.trim()) { set({ panel: null }); document.getElementById("lesson-search")?.focus(); return }
   play()
 }
+/** Start over: the lesson from its first sentence, or in Just talk an empty board to talk again */
 export function restart() {
   if (get().talk) {
     clearBoard(); rt.transcript = []; rt.talkCtx = { words: [], subject: null, recent: [], diagram: null }; set({ ticker: [] }); talkHeading()

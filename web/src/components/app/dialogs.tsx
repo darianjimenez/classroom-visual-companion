@@ -108,6 +108,7 @@ export function WordDialog() {
   )
 }
 
+/** the word dialog's list: Plato's drawings to search, or an emoji typed in, for the word's picture */
 function WordPicker() {
   const d = useApp((s) => s.wordDialog)
   const a = useApp((s) => s.actions)

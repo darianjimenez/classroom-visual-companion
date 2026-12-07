@@ -714,6 +714,8 @@ function mend(parts){
   return out;
 }
 var LONG = 22;
+/** a run of words too long to read as one scene (more than LONG), cut where both sides are whole thoughts, and again if
+ * a side is still too long */
 function halve(words){
   if (words.length <= LONG) return [words];
   var ws = words.map(said), best = -1;

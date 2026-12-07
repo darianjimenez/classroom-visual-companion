@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add select`): a drop-down list.
 "use client"
 
 import * as React from "react"

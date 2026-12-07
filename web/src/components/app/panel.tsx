@@ -1,4 +1,4 @@
-// The frame every side panel uses (Script, Settings, Pictures, the account).
+// The frame every side panel uses (the Lesson panel, Settings, Pictures, the account).
 import type * as React from "react"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"

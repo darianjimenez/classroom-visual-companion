@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const FILTERS = [{ value: "All", label: "All subjects" }].concat(SUBJECTS.filter((s) => s !== "My lessons" && s !== "Getting started").map((s) => ({ value: s, label: s })))
 
+/** a lesson in the list: its first pictures, title and length; the teacher's own can be deleted */
 function LessonRow({ L, active, showSubject }: { L: Lesson; active: boolean; showSubject: boolean }) {
   const a = useApp((s) => s.actions)
   useApp((s) => s.omVersion)

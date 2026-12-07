@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add badge`): a small label (a count or a tag beside a heading).
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"

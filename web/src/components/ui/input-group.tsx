@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add input-group`): a text field with an icon or a button inside it (the
+// search fields).
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"

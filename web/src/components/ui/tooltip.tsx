@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add tooltip`): the hint that shows when the pointer rests on something.
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "cn"
 

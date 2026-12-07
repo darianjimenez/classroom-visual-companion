@@ -1,10 +1,11 @@
+// How the site is built (Vite): React, Tailwind, and the service worker and app manifest that let Plato be installed and
+// work offline. https://vite.dev/config/
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
-// https://vite.dev/config/
 export default defineConfig({
   // relative paths, so the same build works on GitHub Pages (a sub-folder) or anywhere else
   base: "./",

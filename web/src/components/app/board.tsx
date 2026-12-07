@@ -17,9 +17,10 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 import { FlowChart } from "./flow-chart"
 import { When } from "./when"
 
-// buttons that sit on the dark board
+// buttons that sit on the board, in its colours (white in light mode, deep indigo in dark mode)
 const onBoard = "text-board-foreground/85 hover:bg-board-hover hover:text-board-foreground aria-pressed:bg-board-press aria-pressed:text-board-foreground dark:hover:bg-board-hover"
 
+/** an icon button on the board, with its name as a tooltip */
 function BoardButton({ label, onClick, pressed, disabled, className, children }: {
   label: string; onClick: () => void; pressed?: boolean; disabled?: boolean; className?: string; children: React.ReactNode
 }) {
@@ -38,6 +39,7 @@ function BoardButton({ label, onClick, pressed, disabled, className, children }:
   )
 }
 
+/** the board's heading: the subject or mode, the lesson's title, how far it has got, and the buttons at the top right */
 function BoardHeader() {
   const heading = useApp((s) => s.heading)
   const count = useApp((s) => s.count)
@@ -70,6 +72,7 @@ function BoardHeader() {
   )
 }
 
+/** a dot for each sentence of the lesson: said, being said, and which put up a scene (those bring it back) */
 function Dots() {
   const dots = useApp((s) => s.dots)
   const talk = useApp((s) => s.talk)
@@ -89,6 +92,8 @@ function Dots() {
   )
 }
 
+/** what the board shows before a lesson starts: its first pictures and the Start button, or, with the microphone on, a
+ * prompt to start reading or talking */
 function StartCard() {
   const start = useApp((s) => s.start)
   const voice = useApp((s) => s.voice)
@@ -137,6 +142,7 @@ const EXAMPLES = [
   "Volcanoes erupt when hot magma rises.",
 ]
 
+/** Just talk before anything has been said: the big microphone, and example sentences to try without one */
 function TalkScreen() {
   const talkBig = useApp((s) => s.talkBig)
   const listening = useApp((s) => s.listening)
@@ -164,6 +170,7 @@ function TalkScreen() {
   )
 }
 
+/** the scene on the board, large, with its caption: drawn in part by part as its words are said */
 function Hero() {
   const frames = useApp((s) => s.frames)
   const viewing = useApp((s) => s.viewing)
@@ -219,6 +226,7 @@ function Caption({ text, bold }: { text: string; bold?: string[] }) {
   return <>{text.split(/(\s+)/).map((w, i) => (w.trim() && bold.includes(E.boldWord(w)) ? <strong key={i} className="font-semibold">{w}</strong> : w))}</>
 }
 
+/** every scene so far as a grid (the storyboard, or the slideshow after Just talk); each one brings its scene back up */
 function Recap() {
   const frames = useApp((s) => s.frames)
   const recap = useApp((s) => s.recap)
@@ -246,6 +254,7 @@ function Recap() {
   )
 }
 
+/** the strip of earlier pictures under the scene (when the flow chart is off, or for a lesson) */
 function Filmstrip() {
   const frames = useApp((s) => s.frames)
   const viewing = useApp((s) => s.viewing)
@@ -282,6 +291,7 @@ function Filmstrip() {
   )
 }
 
+/** Just talk's line under the board: what was just heard, a box to type a sentence, and Finish */
 function TalkBar() {
   const live = useApp((s) => s.live)
   const hasPictures = useApp((s) => s.frames.length > 0)
@@ -348,6 +358,8 @@ function Ticker() {
   )
 }
 
+/** the controls along the bottom: the microphone, start over, back, play or pause, next, and the reading pace (the last two
+ * not in Just talk) */
 function Controls() {
   const playing = useApp((s) => s.playing)
   const listening = useApp((s) => s.listening)

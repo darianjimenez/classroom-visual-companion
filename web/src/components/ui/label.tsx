@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add label`): a form field's label.
 "use client"
 
 import * as React from "react"

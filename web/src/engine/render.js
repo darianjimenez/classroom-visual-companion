@@ -9,6 +9,8 @@ import { drawWords } from "./word-cards.js"
 // ---------- scene rendering (320 x 200) ----------
 var W = 320, H = 200;
 
+/** the backdrop behind a scene's pictures (sky, land, sea, space, a lab, a classroom…). Its gradients are named with the
+ * scene's id, so scenes side by side on one page don't take each other's */
 function background(setting, id){
   var sky = '<linearGradient id="' + id + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F5"/><stop offset="1" stop-color="#F1F9FC"/></linearGradient>';
   var skyRect = '<rect width="320" height="200" fill="url(#' + id + 'sky)"/>';
@@ -93,6 +95,8 @@ function makeGroup(items, cx, cy, size, dir){
   });
   return { pl: pl, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, hw: Math.max(8, (maxX - minX) / 2), hh: Math.max(8, (maxY - minY) / 2) };
 }
+/** one picture at its place and size (p), with its label under it, or to its right (side). faded: greyed, as what something
+ * is not */
 function drawItem(p, showLabel, side, faded){
   var s = Math.round(p.size / 100 * 1000) / 1000;
   var g = sub(iconArt(p.item), p.x, p.y, s);
@@ -126,6 +130,8 @@ function arrowHead(x, y, ang, color, size){
   return poly([[x, y], [x - size * Math.cos(ang - 0.45), y - size * Math.sin(ang - 0.45)], [x - size * Math.cos(ang + 0.45), y - size * Math.sin(ang + 0.45)]], color, 1.5);
 }
 var REL_COLOR = { heats: "#E06D3A", cools: "#4A90C8", powers: "#E9A23B", rises: "#3F7FAF", falls: "#3F7FAF", becomes: INK, pulls: INK, leads: INK, needs: "#4F9D78", splits: "#D9674B" };
+/** the arrow between two pictures (e: where it starts and ends), drawn in the colour and style of its kind of action
+ * (rel: wavy for heat, dashed for a pull…), with the words said for it on it, or under it (below) */
 function connector(e, rel, text, below, fontSize){
   var x1 = e.x1, y1 = e.y1, x2 = e.x2, y2 = e.y2;
   var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
@@ -182,6 +188,8 @@ function connector(e, rel, text, below, fontSize){
 }
 
 var sceneVerb = "";
+/** where a scene's pictures go and how they're joined: one big picture, a row, a thing in or on a place, or the doer, an
+ * arrow and what it acts on, with a third picture after "then" */
 function layoutScene(sc){
   var S = sc.subjects || [], O = sc.objects || [], T = sc.then ? sc.then.objects : [];
   sceneVerb = sc.verb || "";

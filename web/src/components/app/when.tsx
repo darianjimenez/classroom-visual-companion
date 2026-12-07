@@ -1,3 +1,4 @@
+// The time tag on a scene ("65 million years ago", "1770"): on the board's picture and on the flow chart's boxes.
 import { CalendarDays } from "lucide-react"
 import { cn } from "@/lib/utils"
 

@@ -40,6 +40,7 @@ export function FlowChart() {
   )
 }
 
+/** one box of the chart with the join that leads into it; it brings its scene back up on the board */
 function Step({ u, current }: { u: FlowUnit; current: boolean }) {
   const b = u.box
   const view = useApp((s) => s.actions.viewFrame)
@@ -68,6 +69,7 @@ function Step({ u, current }: { u: FlowUnit; current: boolean }) {
   )
 }
 
+/** one picture in a box, with its word under it */
 function Item({ it, faded }: { it: SceneItem; faded: boolean }) {
   const svg = React.useMemo(() => E.itemSVG(it, faded), [it, faded])
   return (

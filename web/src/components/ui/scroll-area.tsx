@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add scroll-area`): a scrolling area with a thin scroll bar.
 "use client"
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"

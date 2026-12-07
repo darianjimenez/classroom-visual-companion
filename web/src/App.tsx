@@ -14,6 +14,7 @@ import { PicturesPanel, SettingsPanel } from "@/components/app/panels"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
+/** the keyboard shortcuts the guide lists (Space, the arrows, T, M, R, F, ?, ⌘K), ignored while typing or with a dialog open */
 function useShortcuts() {
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

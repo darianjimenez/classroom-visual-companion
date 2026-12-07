@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add switch`): an on/off switch.
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { cn } from "cn"
 

@@ -58,6 +58,7 @@ function findTarget(names?: string[]) {
   return null
 }
 
+/** the tour, over everything else, while the store says which step is showing (the account step only where accounts are on) */
 export function IntroTour() {
   const step = useApp((s) => s.intro)
   const accountOn = useApp((s) => s.account.on)
@@ -66,6 +67,7 @@ export function IntroTour() {
   return createPortal(<Tour steps={steps} i={Math.min(step, steps.length - 1)} />, document.body)
 }
 
+/** one step: the part of the screen it's about lit up, and a card beside it saying what it does */
 function Tour({ steps, i }: { steps: Step[]; i: number }) {
   const a = useApp((s) => s.actions)
   const calm = useApp((s) => s.prefs.calm)

@@ -1,7 +1,8 @@
 // Just talk's scenes so far as a flow chart, under the picture on the board: each scene's pictures joined by what was said between them ("the sun
 // —heats→ the ocean"), and each new idea carries on from the one before. When a sentence starts with the thing the last one
 // ended on ("…forms clouds" + "the clouds get heavy…"), the chart goes on from that picture instead of drawing it again,
-// so the water cycle reads as one chain. This only works out what to draw, from the board's scenes; board.tsx draws it.
+// so the water cycle reads as one chain. This only works out what to draw, from the board's scenes; components/app/flow-chart.tsx
+// draws it.
 import type { Frame, Scene, SceneItem } from "./types.ts"
 
 /** how one box is joined to the one before it. arrow: an action that was said (rel: its kind, for its colour and style);

@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add kbd`): a keyboard key, as shortcuts show it.
 import { cn } from "cn"
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {

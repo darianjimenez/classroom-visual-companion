@@ -30,6 +30,8 @@ function coversAll(sc, raw, c){
   var words = " " + c.toLowerCase() + " ";
   return allItems(sc).every(function(x){ return words.indexOf(" " + String(raw[x.at] || "").toLowerCase().replace(/[.,;:!?]+$/, "") + " ") >= 0; });
 }
+/** the caption under a scene, always the words that were said: the whole sentence when it's short (11 words or fewer),
+ * otherwise the part of it, at most 16 words and a whole thought, that holds the most of what the scene shows */
 function shortCaption(sc, raw){
   var n = raw.length;
   if (n <= 11) return cap(trimPunct(raw.join(" ")));

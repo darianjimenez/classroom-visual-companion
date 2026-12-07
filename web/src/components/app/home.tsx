@@ -116,6 +116,7 @@ function Pic({ k, className, style }: { k: string; className?: string; style?: R
 // Just talk: a sentence being said, its words lighting up as they're heard and each one's picture coming up with it
 const SAID: [string, string | null][] = [["The", null], ["sun", "sun"], ["warms", null], ["the", null], ["sea", "wave"], ["and", null], ["makes", null], ["clouds.", "cloud"]]
 const STEP = 0.2
+/** the Just talk card's preview: SAID's words light up one by one, and their pictures come up with them */
 function TalkPreview() {
   const calm = useApp((s) => s.prefs.calm)
   let pic = 0

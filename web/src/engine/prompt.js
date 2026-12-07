@@ -14,6 +14,8 @@ var ICON_HINT = {
   muscle: "muscle/force", cocoon: "chrysalis/cocoon", fox: "fox/predator", rabbit: "rabbit/prey", grass: "grass/producer", mushroom: "mushroom/decomposer",
   shield: "protection/immune system", pill: "medicine/vaccine", plug: "wire/circuit", note: "music", sound: "sound", house: "home/house", city: "city/town"
 };
+/** the prompt that asks Claude to plan a scene for each numbered sentence, as JSON the engine reads with sceneFromAI: it
+ * lists the drawings Plato has (with what some of them can stand for), the teacher's own words, and the kinds of action */
 function buildPlanPrompt(sentences, extraWords){
   var icons = Object.keys(I).map(function(k){ return ICON_HINT[k] ? k + " (" + ICON_HINT[k] + ")" : k; }).join(", ");
   var extra = extraWords && extraWords.length ? "\nExtra words the teacher added (also usable as icon keys): " + extraWords.join(", ") : "";

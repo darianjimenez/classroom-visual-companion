@@ -11,11 +11,14 @@ declare global {
   interface Window { claude?: { use(capability: string): Promise<Sample | null> } }
 }
 
+/** the Claude part of the state: whether Claude can be reached, the line the Lesson panel shows, and whether its plan is used */
 export const setAi = (patch: Partial<AppData["ai"]>) => set((s) => ({ ai: { ...s.ai, ...patch } }))
+/** start: asks the page for Claude; the "Plan scenes" button only shows when it's there */
 export function initSample() {
   if (!window.claude || typeof window.claude.use !== "function") return
   window.claude.use("sample").then((sample) => { if (sample) { rt.sample = sample; setAi({ available: true }) } }).catch(() => {})
 }
+/** use Claude's plan, or go back to Plato's own pictures */
 export function setUseAi(useAi: boolean) { rt.cache = {}; setAi({ useAi }); updateSource() }
 
 const UNAVAILABLE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]
@@ -27,6 +30,8 @@ const FAILED: Record<string, string> = {
   empty_completion: "Claude returned nothing for this script. Try a shorter lesson.",
   prompt_too_large: "That script is too long to plan in one go. Try a shorter section.",
 }
+/** "Plan scenes": Claude reads the whole script and plans a scene for each sentence. Its plan is used until the script
+ * changes */
 export function planWithClaude() {
   if (!rt.sample || rt.planning) return
   const text = get().script.trim(), sents = splitSentences(text)

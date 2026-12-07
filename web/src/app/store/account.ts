@@ -153,10 +153,12 @@ function show(m: Mine) {
 }
 
 // ---------- the outbox ----------
+/** the outbox kept on the device, and its count shown */
 function keep() {
   save(KEYS.outbox, inflight.concat(outbox))
   setAccount({ waiting: inflight.length + outbox.length })
 }
+/** changes into the outbox, to go up with the next flush */
 function queue(ops: Op[]) {
   if (!ops.length) return
   outbox = enqueue(outbox, ops)
@@ -170,6 +172,7 @@ function send(ops: Op[]) {
   clearTimeout(flushTimer)
   flushTimer = setTimeout(() => { void flush() }, 2000)
 }
+/** sends what's in the outbox (one send at a time: a second call waits for the first) */
 export function flush(): Promise<void> {
   if (flushing) return flushing
   if (!svc || !signedIn() || !outbox.length) return Promise.resolve()
@@ -198,6 +201,7 @@ async function filesFor(ops: Op[]): Promise<Record<string, VisualFile>> {
   }
   return files
 }
+/** the account couldn't be reached, or refused: shown in the account panel, and tried again later */
 function failed(e: unknown) {
   const msg = e instanceof Error ? e.message : String(e)
   const offline = (typeof navigator !== "undefined" && navigator.onLine === false) || /fetch|network|load failed|offline/i.test(msg)
@@ -209,6 +213,7 @@ function failed(e: unknown) {
 }
 
 // ---------- the account panel's buttons ----------
+/** the account panel's sign-in button: the page goes to Google and comes back signed in (arrive) */
 export async function signIn(p: Provider) {
   if (!svc) { toast("Sign-in is still loading. Try again in a moment."); return }
   if (typeof navigator !== "undefined" && navigator.onLine === false) { toast("Connect to the internet to sign in."); return }
@@ -217,6 +222,7 @@ export async function signIn(p: Provider) {
   // on success the page is on its way to Google
   if (err) { setAccount({ busy: "" }); toast("Couldn't start signing in", { description: err }) }
 }
+/** signs out once everything has reached the account, then takes the teacher's things off this computer */
 export async function signOut() {
   if (!svc || !signedIn()) return
   setAccount({ busy: "out" })
@@ -231,6 +237,7 @@ export async function signOut() {
   setAccount({ status: "out", teacher: null, busy: "", sync: "saved", error: "" })
   toast("Signed out", { ...NEAR_LIST, description: "Your lessons are in your account, and no longer on this computer." })
 }
+/** deletes the account and everything in it, and the teacher's things on this computer */
 export async function deleteAccount() {
   if (!svc || !signedIn()) return
   setAccount({ busy: "delete" })
@@ -263,6 +270,7 @@ function forget() {
 
 // ---------- the history: what was taught, and when ----------
 const SAME_CLASS_MS = 30 * 60 * 1000
+/** a class into the history, newest first (replacing the entry with its id, if there is one) */
 function addEntry(e: Entry) { set((s) => ({ history: [e, ...s.history.filter((h) => h.id !== e.id)].slice(0, HISTORY_SHOWN) })) }
 
 /** a picture is going up on the board (from board.ts): the first one of a lesson, or of a talk, starts a history entry */
@@ -284,6 +292,7 @@ export function noteFrame(si: number) {
   if (last && last.kind === "lesson" && last.lessonId === (lesson?.id ?? null) && last.title === title && Date.now() - Date.parse(last.at) < SAME_CLASS_MS) return
   addEntry({ id: randomId(), at: now(), kind: "lesson", lessonId: lesson?.id ?? null, title, scenes: rt.sentences.length })
 }
+/** the talk being recorded now has n pictures */
 function countTalk(n: number) {
   const h = get().history.find((x) => x.id === talkEntry)
   if (h && h.scenes !== n) addEntry({ ...h, scenes: n })

@@ -1,4 +1,4 @@
-// Small helpers for sentences and the page.
+// Small helpers the store shares: sentences, plurals, ids, and bringing the board into view.
 // "Martin Luther King Jr. led…", "Dr. Lee said…": a title's full stop doesn't end the sentence
 const TITLE = /(^|\s)(Mr|Mrs|Ms|Dr|Jr|Sr|St|Mt|Prof|Gen|Capt|Lt|Sgt|Rev|Gov|Sen|Rep|Pres)\.$/
 export function splitSentences(text: string): string[] {

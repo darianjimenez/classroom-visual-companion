@@ -28,6 +28,8 @@ var MAIL = toSet(SENSES.mailCues), FOOD_CHAIN = toSet(SENSES.foodChainCues), BOD
 function em(e){ return { emoji: e, key: "m:" + e }; }
 function ic(k){ return { icon: k, key: "i:" + k }; }
 function isNum(t){ return t != null && (/^\d/.test(t) || !!NUM_WORD[normalize(t)]); }
+/** a word whose picture depends on the subject being taught (cues: the words of the sentence and around it): the
+ * picture it gets here, null for none, or undefined to look it up as usual */
 function contextual(w, i, raw, cues){
   var pv = normalize(raw[i - 1] || ""), nx = normalize(raw[i + 1] || "");
   switch (w){
@@ -136,6 +138,8 @@ Object.keys(SENSES.cues).forEach(function(k){ CUE[k] = toSet(SENSES.cues[k]); })
 var BIO = toSet(SENSES.bio);
 var COMPUTER_CUES = toSet(SENSES.computerCues);
 
+/** a word with two meanings ("bat", "bank", "cell"): the picture for the one the talk points to, null when it can't
+ * tell, or undefined when the word isn't one of these */
 function senseOf(w, i, norm, cues){
   var pv = norm[i - 1] || "", nx = norm[i + 1] || "";
   function L(set){ return hasCue(norm, set); }

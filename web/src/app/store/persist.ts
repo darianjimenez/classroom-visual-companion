@@ -35,6 +35,7 @@ export function save(key: string, val: unknown) { try { localStorage.setItem(key
 export function drop(key: string) { try { localStorage.removeItem(key) } catch { /* blocked */ } }
 
 const DEFAULT_PREFS: Prefs = { speed: 130, pauseEach: false, drawMode: "new", calm: false, labels: true, tickerOn: true, unsure: false, autoRecap: true, follow: true, liveSeconds: 4, flow: true, onDevice: false, quickVoice: false }
+/** the settings this device remembers (or the first version of the app saved), with the defaults for any it doesn't */
 export function loadPrefs(): Prefs {
   const p = load<Partial<Prefs> | null>(KEYS.prefs, null)
   // "More accurate voice" (off unless turned on) became the default: the setting it left behind is dropped

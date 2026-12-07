@@ -1,3 +1,5 @@
+/* The app's styles: Tailwind and shadcn/ui's base, Plato's colours (light and dark), and the board's own classes, which
+   the components and the engine's SVG use (scenes drawing in as their words are said, the flow chart, the home screen). */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

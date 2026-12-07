@@ -19,6 +19,7 @@ import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
+/** a titled part of a panel */
 function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("flex flex-col gap-1", className)}>
@@ -28,6 +29,7 @@ function Section({ title, children, className }: { title: string; children: Reac
   )
 }
 
+/** a setting that is on or off, with a line saying what it does */
 function ToggleRow({ id, label, hint, checked, onChange, disabled }: {
   id: string; label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean
 }) {
@@ -178,6 +180,7 @@ function DiagramGrid() {
   )
 }
 
+/** every hand-drawn picture, with the words that bring it up */
 function DrawingGrid() {
   const [q, setQ] = React.useState("")
   const all = React.useMemo(() => E.iconGallery() as { key: string; name: string; words: string[]; svg: string }[], [])
@@ -201,6 +204,7 @@ function DrawingGrid() {
   )
 }
 
+/** the teacher's own word pictures: adding, removing and going back to the ones every teacher starts with */
 function WordList() {
   const extra = useApp((s) => s.extra)
   const a = useApp((s) => s.actions)

@@ -1,3 +1,5 @@
+// ESLint (`npm run lint`): the recommended rules for the TypeScript app, plus React's hook rules, and the plain recommended
+// rules for the JavaScript engine, tests and tools.
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

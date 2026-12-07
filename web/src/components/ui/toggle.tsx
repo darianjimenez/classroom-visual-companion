@@ -1,3 +1,4 @@
+// From shadcn/ui, as generated (`npx shadcn add toggle`): a button that stays pressed (toggle-group uses it).
 "use client"
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"

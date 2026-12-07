@@ -1,3 +1,5 @@
+// From shadcn/ui, as generated (`npx shadcn add toggle-group`): a row of buttons where one is pressed (the reading pace
+// under the board).
 "use client"
 
 import * as React from "react"
