@@ -15,6 +15,8 @@
     --default-transition-duration: 160ms;
     --color-brand: var(--brand);
     --color-brand-foreground: var(--brand-foreground);
+    --color-chalk: var(--chalk);
+    --color-chalk-foreground: var(--chalk-foreground);
     --color-link: var(--link);
     --color-live: var(--live);
     --color-board: var(--board);
@@ -79,6 +81,9 @@
     --brand-foreground: #FFFFFF;
     --link: #3F4FC1;
     --live: oklch(0.64 0.17 32);
+    /* the yellow-green of Plato's own pictures (the home screen's drawing), with the drawing's near-black on it */
+    --chalk: #DBDA3A;
+    --chalk-foreground: #252830;
     /* the board is a white card like the lesson list; pictures sit on it as paper cards */
     --board: #FFFFFF;
     --board-foreground: #2A2A2A;
@@ -123,6 +128,8 @@
     --brand-foreground: #FFFFFF;
     --link: #93A0F0;
     --live: oklch(0.68 0.16 32);
+    --chalk: #DBDA3A;
+    --chalk-foreground: #252830;
     /* in dark mode a white board would glare: it stays a deep indigo stage */
     --board: #1B1F3E;
     --board-foreground: #FDFBF7;
@@ -223,6 +230,14 @@
 @media (prefers-reduced-motion: reduce) { .board .flow-box, .board .flow-item, .board .flow-line, .board .flow-verb { animation: none; } }
 
 .thumb-scroll { scrollbar-width: thin; scrollbar-color: var(--board-line) transparent; }
+/* the home screen's Just talk card: the sentence's words light up as they're "heard", and each picture comes up with its word,
+   once when the screen opens and again when the pointer comes onto the card (home.tsx remounts it) */
+.home-talk .word { animation: talk-word 240ms var(--ease-out) both; }
+.home-talk .pic { animation: talk-pic 360ms var(--ease-out) both; }
+@keyframes talk-word { from { color: var(--muted-foreground); opacity: 0.45; } }
+@keyframes talk-pic { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+.home-talk.calm .word, .home-talk.calm .pic { animation: none; }
+@media (prefers-reduced-motion: reduce) { .home-talk .word, .home-talk .pic { animation: none; } }
 /* buttons answer the press */
 @media (hover: hover) and (pointer: fine) { .press { transition: transform 160ms var(--ease-out); } }
 .press:active { transform: scale(0.97); }
