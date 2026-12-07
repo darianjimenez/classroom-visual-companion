@@ -1,11 +1,13 @@
 # Plato: the app
 
-Turns what a teacher says into a live picture storyboard for the class. A static site: React and TypeScript, built with
-Vite, published to GitHub Pages, and working offline after the first visit.
+Turns what a teacher says into a live picture storyboard for the class. A static site: React and TypeScript, with Zustand
+for the state and Tailwind with shadcn/ui for the look, built with Vite, published to GitHub Pages, and working offline after
+the first visit. [The README one folder up](../README.md) says what Plato does and lists its features; this one is for
+working on the code.
 
 ## Commands
 
-Run these in `web/` (Node 20.19 or later).
+Run these in `web/` (Node 20.19 or later; the deploy uses 22).
 
 ```bash
 npm install
@@ -41,7 +43,7 @@ engine/           a sentence in, its scene and SVG out
   for each sentence's scene; [store/board.ts](src/app/store/board.ts) puts scenes on the board as their words are said;
   [components/app/board.tsx](src/components/app/board.tsx) draws them.
 - **A lesson made before class.** In the Lesson panel ([components/app/lesson-panel.tsx](src/components/app/lesson-panel.tsx))
-  a teacher writes, pastes or uploads a script (.txt or Word) and adds pictures of their own. Each picture goes on the
+  a teacher writes, pastes or uploads a script (.txt, .md or Word) and adds pictures of their own. Each picture goes on the
   sentence that says its name ([visuals/storyboard.ts](src/app/visuals/storyboard.ts)); the teacher looks over the whole
   storyboard and can change any sentence, or rewrite a word card and choose its bold words. Saved with the lesson, it plays
   exactly as reviewed
@@ -69,7 +71,8 @@ engine/           a sentence in, its scene and SVG out
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Where the page starts, and the page itself. |
 | `src/components/app/` | The screens: header, the home screen the app opens on ([home.tsx](src/components/app/home.tsx)), board (and the flow chart under Just talk's picture, [flow-chart.tsx](src/components/app/flow-chart.tsx)), lesson list, the Lesson panel, the other side panels, dialogs, the account panel, and the intro tour that opens on first use, which a teacher can go through or skip ([intro.tsx](src/components/app/intro.tsx)). |
-| `src/components/ui/` | shadcn/ui components on Base UI, as generated (`npx shadcn add …`). |
+| `src/components/ui/` | shadcn/ui components on Base UI, as generated (`npx shadcn add …`). `src/components/theme-provider.tsx` (light or dark, from the device) and `src/lib/utils.ts` (the class-name helper) come with them. |
+| `src/hooks/` | `useMediaQuery`: whether a screen-size query matches, kept up to date (a phone gets drawers instead of side sheets). |
 | `src/app/store/` | The app's state and behaviour. |
 | `src/app/account/` | Teacher accounts: the Supabase service, and the sync bookkeeping. |
 | `src/app/visuals/` | The teacher's own pictures: where they go in the storyboard, keeping their files in the browser, and reading a script from a file. |

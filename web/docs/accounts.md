@@ -6,8 +6,8 @@ keeps everything on the device.
 
 **What is stored:** lessons the teacher saves and the pictures they add to them, word pictures, settings, and for each class
 the time, the lesson's title and how many scenes or pictures it had. **What is never stored:** audio, or anything said in class. A Just talk becomes a lesson only if
-the teacher presses Save. The two voice settings that depend on the computer ("Keep voice on this device" and "More accurate
-voice") stay on each computer.
+the teacher presses Save. The two voice settings that depend on the computer ("Keep voice on this device" and "Smaller
+voice download") stay on each computer.
 
 ## How it works
 

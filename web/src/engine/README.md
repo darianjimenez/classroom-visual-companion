@@ -57,6 +57,7 @@ pauses around it (app/store/talk.ts, `sayWhen`).
 | [keywords.js](keywords.js) | A card's key words: the ones the lesson defines, names or comes back to, not everyday words ([words/everyday.json](words/everyday.json)). |
 | [photos.js](photos.js) | The teacher's own pictures: the words that name one (`photoWords`), and one as a scene. |
 | [render.js](render.js), [primitives.js](primitives.js) | Drawing a scene as SVG, and the small SVG helpers everything is drawn with. |
+| [sets.js](sets.js) | `toSet`: a word list as a lookup table, which the other files use for their lists. |
 | [drawings.js](drawings.js) | The hand-drawn pictures (`I`, each in a 100×100 box), and the ones drawn with OpenMoji artwork instead. |
 | [openmoji.js](openmoji.js) | The OpenMoji artwork, which arrives after the first screen (public/openmoji-bundle.json). |
 | [diagrams/](diagrams/) | `registry.js`: how diagrams are defined, found and drawn. `drawn.js`: the diagrams drawn in code. `images.js`: the ones kept as files (Wikimedia Commons). |
