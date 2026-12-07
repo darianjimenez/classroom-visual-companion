@@ -586,64 +586,59 @@
    "svg": "4df215f02a77"
   },
   "welcome 1": {
-   "tuned": "you teach=i:speech draws→ pictures=m:🖼️ ‹Welcome to Plato, an app that draws pictures while you teach›",
-   "rule": "app=i:phone · draws=s:draw · pictures=m:🖼️ ‹Welcome to Plato, an app that draws pictures while you teach›",
-   "svg": "53204e64477e"
+   "tuned": "you teach=i:person draws→ the board=i:chalkboard ‹Welcome to Plato: as you teach, it draws your ideas on the board›",
+   "rule": "draws=s:draw · ideas=i:bulb ‹Welcome to Plato: as you teach, it draws your ideas on the board›",
+   "svg": "5d43379d5fe0"
   },
   "welcome 2": {
-   "tuned": "each idea=i:idea2 goes up on→ the board=i:chalkboard ‹Each idea goes up on the board the moment you say it›",
-   "rule": "[Key idea] Each IDEA goes up on the board the moment you say it",
-   "svg": "8b48e83815bc"
-  },
-  "welcome 3": {
-   "tuned": "hear=i:ear + see=i:eye hear & see→ remember=i:brain ‹Students see what they hear, so new ideas are easier to follow and remember›",
+   "tuned": "see=i:eye + hear=i:ear easier to follow→ remember=i:brain ‹Students see what they hear, so new ideas are easier to follow and remember›",
    "rule": "students=i:person · ideas=i:bulb ‹Students see what they hear, so new ideas are easier to follow and remember›",
    "svg": "a709c0c2521b"
   },
+  "welcome 3": {
+   "tuned": "ready-made lesson=i:book plays at→ your pace=i:speedometer ‹Pick a ready-made lesson, and Plato plays it at your pace›",
+   "rule": "[To do] Pick a READY-MADE LESSON, and PLATO plays it at your PACE",
+   "svg": "8f45cc244a86"
+  },
   "welcome 4": {
-   "tuned": "ready-made lesson=i:book at your pace→ pictures=m:🖼️ ‹Pick a ready-made lesson, and Plato reads it at your pace›",
-   "rule": "reads=s:read ‹Pick a ready-made lesson, and Plato reads it at your pace›",
-   "svg": "820a3cbddc6c"
+   "tuned": "read aloud=i:microphone follows along→ script=i:scroll ‹Or read it aloud, and the microphone follows along in the script›",
+   "rule": "read=s:read · microphone=i:microphone ‹Or read it aloud, and the microphone follows along in the script›",
+   "svg": "a8808fc212cf"
   },
   "welcome 5": {
-   "tuned": "your voice=i:speech heard by→ microphone=i:microphone → keeps your place book=i:book ‹Or read it aloud yourself, and the microphone follows your voice›",
-   "rule": "read=s:read · microphone=i:microphone ‹Or read it aloud yourself, and the microphone follows your voice›",
-   "svg": "45571fedea00"
+   "tuned": "just talk=i:speech —no— script=i:notebook ‹In Just talk there's no script at all: teach the way you always do›",
+   "rule": "[Key idea] In Just talk there's no SCRIPT at all: teach the way you always do",
+   "svg": "46de78214382"
   },
   "welcome 6": {
-   "tuned": "Just talk=i:microphone just teach→ pictures=m:🖼️ ‹In Just talk there's no script at all: you just teach, and the pictures follow›",
-   "rule": "[Key idea] In Just talk there's no script at all: you just teach, and the PICTURES follow",
-   "svg": "dbdf6b89abcb"
+   "tuned": "each idea=i:idea2 links into→ flow chart=i:sorting ‹Each idea links to the one before, building a flow chart of the whole talk›",
+   "rule": "idea=i:bulb · chart=i:chart ‹Each idea links to the one before, building a flow chart of the whole talk›",
+   "svg": "6328dd3cc171"
   },
   "welcome 7": {
-   "tuned": "pictures=m:🖼️ build into→ flow chart=i:sorting ‹They build into a flow chart that shows how the ideas connect›",
-   "rule": "chart=i:chart · ideas=i:bulb ‹They build into a flow chart that shows how the ideas connect›",
-   "svg": "f379412206b6"
+   "tuned": null,
+   "rule": "DIAGRAM watercycle ‹Name a big topic, like the water cycle, and its labelled diagram appears›",
+   "svg": "c4d52f71b9af"
   },
   "welcome 8": {
-   "tuned": null,
-   "rule": "DIAGRAM watercycle ‹Say the water cycle, and its labelled diagram appears›",
-   "svg": "3163a9166201"
+   "tuned": "tap its word=i:hand choose another→ a better one=i:thumbsup ‹If a drawing misses the mark, tap its word and choose another›",
+   "rule": "drawing=i:pencil ‹If a drawing misses the mark, tap its word and choose another›",
+   "svg": "2281ea9e9b10"
   },
   "welcome 9": {
-   "tuned": "tap the word=i:hand tap to change→ a better picture=m:🖼️ ‹If a picture is wrong, tap the word and choose a better one›",
-   "rule": "[Key idea] If a PICTURE is wrong, tap the word and choose a better one",
-   "svg": "703da9033b92"
+   "tuned": "lessons=i:pencil · photos=i:camera · slides=i:easel ‹Write lessons of your own too, with your photos and slides›",
+   "rule": "write=s:write · photos=i:camera ‹Write lessons of your own too, with your photos and slides›",
+   "svg": "44cd910f8589"
   },
   "welcome 10": {
-   "tuned": "your lessons=i:pencil · your photos=i:camera ‹You can write your own lessons and add your own photos and slides›",
-   "rule": "write=s:write · photos=i:camera ‹You can write your own lessons and add your own photos and slides›",
-   "svg": "bb84a09efaee"
+   "tuned": "class=i:group —never— recorded=i:video ‹Nothing said in class is ever recorded or kept›",
+   "rule": "[Key idea] Nothing said in class is ever RECORDED or kept",
+   "svg": "d1ba84ce32d7"
   },
   "welcome 11": {
-   "tuned": "what's said=i:speech —not recorded— recording=i:microphone ‹Plato never records or keeps what is said in class›",
-   "rule": "[Key idea] PLATO never records or keeps what is said in class",
-   "svg": "b6c91a42f496"
-  },
-  "welcome 12": {
-   "tuned": "just talk=i:microphone · a lesson=i:book · your own=i:pencil ‹It's your turn: just talk, pick a lesson, or write your own›",
-   "rule": "write=s:write ‹It's your turn: just talk, pick a lesson, or write your own›",
-   "svg": "b7edd71798e8"
+   "tuned": "your turn=i:choice ‹It's your turn: start talking, open a lesson, or write one›",
+   "rule": "write=s:write ‹It's your turn: start talking, open a lesson, or write one›",
+   "svg": "1be1508f089b"
   }
  },
  "lectures": {
