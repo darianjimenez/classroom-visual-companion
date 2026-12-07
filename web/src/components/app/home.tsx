@@ -1,6 +1,7 @@
 // The home screen: where the app opens (after the first visit's tour) and where the logo goes. A picture of what Plato does,
-// one question, three ways to start, and the teacher's own lessons to pick up again. Nothing goes on the board until they choose.
-import { BookOpen, ChevronRight, Mic, PenLine } from "lucide-react"
+// one question, the Welcome to Plato lesson for someone new, three ways to start, and the teacher's own lessons to pick up
+// again. Nothing goes on the board until they choose.
+import { BookOpen, ChevronRight, Mic, PenLine, Play } from "lucide-react"
 import { LESSONS, plural, splitSentences, useApp } from "@/app/store"
 import teacher from "@/assets/home-teacher.webp"
 
@@ -25,8 +26,14 @@ export function Home() {
       <p className="mx-auto mt-3 max-w-lg text-center text-pretty text-muted-foreground">
         Plato puts a simple picture of each idea on the board as you teach, so your class can see what they hear.
       </p>
+      {/* Plato saying what it is, in its own pictures: it starts playing on the board */}
+      <button type="button" onClick={() => a.enterApp("welcome")}
+        className="press mx-auto mt-5 inline-flex items-center gap-2 rounded-full border bg-card py-2 pr-4 pl-3 text-sm font-medium outline-none transition-colors hover:border-brand/60 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+        <span className="flex size-6 items-center justify-center rounded-full bg-brand text-brand-foreground"><Play className="size-3 fill-current" aria-hidden="true" /></span>
+        New here? Watch the one-minute welcome
+      </button>
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-3">
+      <div className="mt-8 grid gap-3 sm:grid-cols-3">
         {WAYS.map((w) => (
           <button key={w.how} type="button" onClick={() => a.enterApp(w.how)}
             className="press flex items-center gap-4 rounded-xl border bg-card p-4 text-left outline-none transition-colors hover:border-brand/60 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:flex-col sm:gap-3 sm:px-5 sm:py-7 sm:text-center">

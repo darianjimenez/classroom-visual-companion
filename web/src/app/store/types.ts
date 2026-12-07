@@ -158,8 +158,9 @@ export interface Actions {
   showLessons(): void
   /** the logo: the home screen, with nothing playing, open or chosen (what was being worked on is saved first) */
   goHome(): void
-  /** a way in from the home screen: Just talk, the lesson list (or My lessons), or a new script */
-  enterApp(how: "talk" | "lessons" | "mine" | "write"): void
+  /** a way in from the home screen: Just talk, the lesson list (or My lessons), a new script, or the Welcome to Plato lesson,
+   * playing */
+  enterApp(how: "talk" | "lessons" | "mine" | "write" | "welcome"): void
   openGuide(): void
   closeGuide(): void
   /** the intro tour: from the start (the guide's "Take the tour"), to a step, and finished (its last step's button, or

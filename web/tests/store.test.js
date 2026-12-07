@@ -253,6 +253,11 @@ test("the logo goes to the home screen: nothing playing, open or chosen; each wa
   // Write your own: a blank script in the Lesson panel
   a().enterApp("write"); assert.deepEqual([S().home, S().panel, S().script], [false, "script", ""])
   a().goHome()
+  // Welcome to Plato: playing straight away, and not kept in My lessons once watched
+  const mine = S().mine.length
+  a().enterApp("welcome"); mock.timers.tick(Math.ceil(60000 / 130) * 12)
+  assert.deepEqual([S().home, S().lessonId, S().playing, S().frames.length > 0], [false, "welcome", true, true])
+  a().goHome(); assert.equal(S().mine.length, mine)
   // the header's Lessons tab, and a lesson chosen from the home screen's own list
   a().showLessons(); assert.equal(S().home, false)
   a().goHome(); a().selectLesson(a().allLessons()[0]); assert.deepEqual([S().home, S().lessonId], [false, a().allLessons()[0].id])

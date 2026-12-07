@@ -46,9 +46,11 @@ export function goHome() {
   window.scrollTo({ top: 0 })
 }
 /** a way in from the home screen */
-export function enterApp(how: "talk" | "lessons" | "mine" | "write") {
+export function enterApp(how: "talk" | "lessons" | "mine" | "write" | "welcome") {
   if (how === "talk") { enterTalk(); return }
   if (how === "write") { newLesson(); return }
+  // the lesson about Plato itself, playing straight away: for someone new, or a room being shown what Plato is
+  if (how === "welcome") { const L = LESSONS.find((x) => x.id === "welcome"); if (L) { selectLesson(L); play() } return }
   set({ home: false, filter: how === "mine" ? "My lessons" : "All", query: "" })
   // side by side on a wide screen; on a narrow one the list is under the board, so bring it up
   if (!window.matchMedia("(min-width: 1024px)").matches)

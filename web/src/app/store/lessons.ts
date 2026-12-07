@@ -85,12 +85,12 @@ export function recapSave() {
 // ---------- autosave ----------
 /** Keep the teacher's work before the screen changes: a script nobody saved, changes to one of their lessons, or a premade
  * lesson that was played or changed (as a copy in My lessons; the original stays as it was). A premade lesson only looked at
- * is not copied. */
+ * is not copied, and neither is Welcome to Plato just watched: it isn't class material to come back to. */
 function autosave() {
   const s = get(), text = s.script.trim(), L = curLesson()
   if (!text || s.talk) return
   const premade = !!L && LESSONS.some((x) => x.id === L.id), same = !!L && L.text.trim() === text
-  if (premade && same && !s.frames.length) return
+  if (premade && same && (!s.frames.length || L?.subject === "Getting started")) return
   if (L && !premade) { if (!same || (L.visuals?.length ?? 0) !== s.visuals.length) saveLesson(true); return }
   const title = premade && L ? L.title : s.saveTitle.trim()
   if (s.mine.some((x) => x.text.trim() === text && (!title || x.title === title))) return
